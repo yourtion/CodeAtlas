@@ -14,6 +14,7 @@ import (
 	"github.com/yourtionguo/CodeAtlas/internal/parser"
 	"github.com/yourtionguo/CodeAtlas/internal/quality"
 	"github.com/yourtionguo/CodeAtlas/internal/quality/fixtures"
+	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
 	"github.com/yourtionguo/CodeAtlas/internal/schema"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
@@ -290,4 +291,59 @@ func filterValidEdges(out *schema.ParseOutput) []schema.DependencyEdge {
 		kept = append(kept, e)
 	}
 	return kept
+}
+
+// TestQualityGate_RetrievalMode 在真 DB + 真 embedding 下跑检索评估，建基线。
+// 本轮（Commit 1）用 t.Logf 观察，不卡阈值；Commit 2 升硬门禁。
+func TestQualityGate_RetrievalMode(t *testing.T) {
+	if testing.Short() {
+		t.Skip("Skipping integration test in short mode")
+	}
+	if !embeddingAvailable() {
+		t.Skip("检索评估需要 embedding 环境变量（EMBEDDING_API_KEY / EMBEDDING_API_ENDPOINT）")
+	}
+
+	testDB := SetupTestDB(t)
+	defer testDB.TeardownTestDB(t)
+
+	ctx := context.Background()
+	repoID := indexRealFixtures(t, testDB, ctx)
+
+	// 构造 HybridRetriever（vector mode 需要 embedder 做 query embedding）
+	vectorRepo := models.NewVectorRepository(testDB.DB)
+	edgeRepo := models.NewEdgeRepository(testDB.DB)
+	embedder := indexer.NewOpenAIEmbedder(indexer.DefaultEmbedderConfig(), vectorRepo)
+	retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, embedder, retrieval.DefaultHybridRetrieverConfig())
+
+	// 真值集：所有 query 的 Repos 都映射到 indexRealFixtures 的单一 repoID
+	truths := make([]quality.RetrievalGroundTruth, len(fixtures.RetrievalGroundTruths))
+	copy(truths, fixtures.RetrievalGroundTruths)
+	for i := range truths {
+		truths[i].Repos = []string{repoID}
+	}
+
+	retrievalEval := quality.NewRetrievalEvaluator(retriever, truths, []string{"hybrid", "vector", "keyword"})
+
+	// graphEval 必填（Evaluate 签名要求），但本轮只看检索指标
+	symbolRepo := models.NewSymbolRepository(testDB.DB)
+	fetcher := quality.NewDefaultGraphFetcher(edgeRepo, symbolRepo)
+	graphEval := quality.NewGraphEvaluator(fetcher, nil)
+
+	report, err := quality.Evaluate(ctx, quality.EvaluateConfig{
+		Mode:           quality.EvalModeFixture,
+		FixtureSet:     "retrieval",
+		RepoID:         repoID,
+		RepoIDs:        []string{repoID},
+		RunRetrieval:   true,
+		RetrievalModes: []string{"hybrid", "vector", "keyword"},
+	}, graphEval, retrievalEval)
+	require.NoError(t, err)
+
+	// Commit 1：仅观察，不卡阈值
+	t.Logf("=== Retrieval 模式报告（建基线，不卡阈值）===")
+	for _, m := range report.Metrics {
+		if m.Category == quality.CategoryRetrieval {
+			t.Logf("  %s (bucket=%s) = %.4f threshold=%.2f", m.Name, m.Bucket, m.Value, m.Threshold)
+		}
+	}
 }
