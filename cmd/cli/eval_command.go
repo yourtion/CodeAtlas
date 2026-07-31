@@ -145,7 +145,7 @@ func runEval(c *cli.Context) error {
 				return fmt.Errorf("检索评估需要 EMBEDDING_API_KEY / EMBEDDING_API_ENDPOINT 环境变量")
 			}
 			vectorRepo := models.NewVectorRepository(modelsDB)
-			embedder := indexer.NewOpenAIEmbedder(indexer.DefaultEmbedderConfig(), vectorRepo)
+			embedder := indexer.NewOpenAIEmbedder(indexer.EmbedderConfigFromEnv(), vectorRepo)
 			retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, embedder, retrieval.DefaultHybridRetrieverConfig())
 
 			truths := make([]quality.RetrievalGroundTruth, len(fixtures.RetrievalGroundTruths))
