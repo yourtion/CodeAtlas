@@ -9,8 +9,10 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v2"
+	"github.com/yourtionguo/CodeAtlas/internal/indexer"
 	"github.com/yourtionguo/CodeAtlas/internal/quality"
 	"github.com/yourtionguo/CodeAtlas/internal/quality/fixtures"
+	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -133,17 +135,37 @@ func runEval(c *cli.Context) error {
 		}
 		graphEval := quality.NewGraphEvaluator(fetcher, truth)
 
-		cfg := quality.EvaluateConfig{
-			Mode:         quality.EvalModeFixture,
-			FixtureSet:   "call_analysis",
-			RepoID:       repoID,
-			RunRetrieval: false, // CLI 暂不支持 retrieval（需 embedder）
-		}
-		if only == "retrieval" {
-			fmt.Fprintln(os.Stderr, "注意：retrieval 评估需 embedder 配置，请用 make test-integration 跑。")
+		// 构造检索评估器（仅 fixture 模式 + --only retrieval/空）。
+		// CLI 不自行索引 fixture——用户先用 codeatlas index 索引，再用 --repo <repoID> 传入。
+		// 故真值集 RetrievalGroundTruths 的 Repos（fixture 文件标识）需重映射为用户传入的 repoID。
+		runRetrieval := false
+		var retrievalEval *quality.RetrievalEvaluator
+		if only == "" || only == "retrieval" {
+			if os.Getenv("EMBEDDING_API_KEY") == "" && os.Getenv("EMBEDDING_API_ENDPOINT") == "" {
+				return fmt.Errorf("检索评估需要 EMBEDDING_API_KEY / EMBEDDING_API_ENDPOINT 环境变量")
+			}
+			vectorRepo := models.NewVectorRepository(modelsDB)
+			embedder := indexer.NewOpenAIEmbedder(indexer.DefaultEmbedderConfig(), vectorRepo)
+			retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, embedder, retrieval.DefaultHybridRetrieverConfig())
+
+			truths := make([]quality.RetrievalGroundTruth, len(fixtures.RetrievalGroundTruths))
+			copy(truths, fixtures.RetrievalGroundTruths)
+			for i := range truths {
+				truths[i].Repos = []string{repoID}
+			}
+			retrievalEval = quality.NewRetrievalEvaluator(retriever, truths, []string{"hybrid", "vector", "keyword"})
+			runRetrieval = true
 		}
 
-		report, err := quality.Evaluate(ctx, cfg, graphEval, nil)
+		cfg := quality.EvaluateConfig{
+			Mode:           quality.EvalModeFixture,
+			FixtureSet:     "call_analysis",
+			RepoID:         repoID,
+			RunRetrieval:   runRetrieval,
+			RetrievalModes: []string{"hybrid", "vector", "keyword"},
+		}
+
+		report, err := quality.Evaluate(ctx, cfg, graphEval, retrievalEval)
 		if err != nil {
 			return err
 		}
