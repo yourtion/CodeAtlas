@@ -312,7 +312,7 @@ func TestQualityGate_RetrievalMode(t *testing.T) {
 	// 构造 HybridRetriever（vector mode 需要 embedder 做 query embedding）
 	vectorRepo := models.NewVectorRepository(testDB.DB)
 	edgeRepo := models.NewEdgeRepository(testDB.DB)
-	embedder := indexer.NewOpenAIEmbedder(indexer.DefaultEmbedderConfig(), vectorRepo)
+	embedder := indexer.NewOpenAIEmbedder(indexer.EmbedderConfigFromEnv(), vectorRepo)
 	retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, embedder, retrieval.DefaultHybridRetrieverConfig())
 
 	// 真值集：所有 query 的 Repos 都映射到 indexRealFixtures 的单一 repoID

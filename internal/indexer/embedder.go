@@ -8,7 +8,9 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -249,6 +251,38 @@ func DefaultEmbedderConfig() *EmbedderConfig {
 		MaxRetryDelay:        5 * time.Second,
 		Timeout:              30 * time.Second,
 	}
+}
+
+// EmbedderConfigFromEnv 从环境变量构造 EmbedderConfig。
+// 读取 EMBEDDING_BACKEND/API_ENDPOINT/MODEL/DIMENSIONS/API_KEY/BATCH_SIZE 等，
+// 缺失时回退到 DefaultEmbedderConfig() 的默认值。
+// 生产代码与测试都应使用此函数，而非直接用 DefaultEmbedderConfig()，
+// 以确保 CI 注入的 embedding 配置真正生效。
+func EmbedderConfigFromEnv() *EmbedderConfig {
+	cfg := DefaultEmbedderConfig()
+	if v := os.Getenv("EMBEDDING_BACKEND"); v != "" {
+		cfg.Backend = v
+	}
+	if v := os.Getenv("EMBEDDING_API_ENDPOINT"); v != "" {
+		cfg.APIEndpoint = v
+	}
+	if v := os.Getenv("EMBEDDING_MODEL"); v != "" {
+		cfg.Model = v
+	}
+	if v := os.Getenv("EMBEDDING_API_KEY"); v != "" {
+		cfg.APIKey = v
+	}
+	if dimStr := os.Getenv("EMBEDDING_DIMENSIONS"); dimStr != "" {
+		if dim, err := strconv.Atoi(dimStr); err == nil && dim > 0 {
+			cfg.Dimensions = dim
+		}
+	}
+	if bsStr := os.Getenv("EMBEDDING_BATCH_SIZE"); bsStr != "" {
+		if bs, err := strconv.Atoi(bsStr); err == nil && bs > 0 {
+			cfg.BatchSize = bs
+		}
+	}
+	return cfg
 }
 
 // OpenAIEmbedder implements the Embedder interface using OpenAI-compatible API
