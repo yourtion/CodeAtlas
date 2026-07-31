@@ -3,8 +3,10 @@ package integration
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -13,6 +15,7 @@ import (
 	"github.com/yourtionguo/CodeAtlas/internal/parser"
 	"github.com/yourtionguo/CodeAtlas/internal/quality"
 	"github.com/yourtionguo/CodeAtlas/internal/quality/fixtures"
+	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
 	"github.com/yourtionguo/CodeAtlas/internal/schema"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
@@ -115,6 +118,29 @@ func TestQualityGate_RepoMode(t *testing.T) {
 			t.Errorf("质量门禁失败: %s (bucket=%s) = %.4f, 阈值 %.2f", m.Name, m.Bucket, m.Value, m.Threshold)
 		}
 	}
+}
+
+// embeddingAvailable 检测是否配置了 embedding 环境（CI 用 GitHub Models，本地用 LM Studio）。
+// 用于决定 indexRealFixtures 是否生成向量、检索评估测试是否跑。
+func embeddingAvailable() bool {
+	return os.Getenv("EMBEDDING_API_KEY") != "" || os.Getenv("EMBEDDING_API_ENDPOINT") != ""
+}
+
+// probeEmbedder 探测 embedding 服务是否真的可达。
+// embeddingAvailable() 只检查环境变量存在，但服务可能已退役/不可达
+// （如 GitHub Models 的 retirement brownout 返回 410）。本函数发一个探测请求，
+// 不可达时让测试 skip 而非无脑失败——这是外部依赖问题，不是代码问题。
+// 可达时返回可用的 embedder 供后续复用。
+func probeEmbedder(t *testing.T, testDB *TestDB) indexer.Embedder {
+	t.Helper()
+	vectorRepo := models.NewVectorRepository(testDB.DB)
+	emb := indexer.NewOpenAIEmbedder(indexer.EmbedderConfigFromEnv(), vectorRepo)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := emb.GenerateEmbedding(ctx, "probe"); err != nil {
+		t.Skipf("embedding 服务不可达，跳过检索评估（外部依赖问题，非代码缺陷）: %v", err)
+	}
+	return emb
 }
 
 // indexRealFixtures 解析真实 fixture 文件并索引到测试库，返回 repoID。
@@ -223,7 +249,7 @@ func indexRealFixtures(t *testing.T, testDB *TestDB, ctx context.Context) string
 		RepoName:        "quality-gate-test",
 		BatchSize:       10,
 		WorkerCount:     2,
-		SkipVectors:     true,
+		SkipVectors:     !embeddingAvailable(), // embedding 可用时生成向量，否则保持原行为
 		UseTransactions: true,
 	}
 	idx := indexer.NewIndexer(testDB.DB, config)
@@ -283,4 +309,64 @@ func filterValidEdges(out *schema.ParseOutput) []schema.DependencyEdge {
 		kept = append(kept, e)
 	}
 	return kept
+}
+
+// TestQualityGate_RetrievalMode 在真 DB + 真 embedding 下跑检索评估，建基线。
+// 本轮（Commit 1）用 t.Logf 观察，不卡阈值；Commit 2 升硬门禁。
+func TestQualityGate_RetrievalMode(t *testing.T) {
+	if testing.Short() {
+		t.Skip("Skipping integration test in short mode")
+	}
+	if !embeddingAvailable() {
+		t.Skip("检索评估需要 embedding 环境变量（EMBEDDING_API_KEY / EMBEDDING_API_ENDPOINT）")
+	}
+
+	testDB := SetupTestDB(t)
+	defer testDB.TeardownTestDB(t)
+
+	// 先探测 embedding 服务可达性——GitHub Models 等服务可能退役/限流，
+	// 此时环境变量都在但请求失败。不可达则 skip（外部依赖问题，非代码缺陷）。
+	// 探测必须在 indexRealFixtures 之前，否则索引阶段的 embedding 生成会失败。
+	probeEmbedder(t, testDB)
+
+	ctx := context.Background()
+	repoID := indexRealFixtures(t, testDB, ctx)
+
+	// 构造 HybridRetriever（vector mode 需要 embedder 做 query embedding）
+	vectorRepo := models.NewVectorRepository(testDB.DB)
+	edgeRepo := models.NewEdgeRepository(testDB.DB)
+	embedder := indexer.NewOpenAIEmbedder(indexer.EmbedderConfigFromEnv(), vectorRepo)
+	retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, embedder, retrieval.DefaultHybridRetrieverConfig())
+
+	// 真值集：所有 query 的 Repos 都映射到 indexRealFixtures 的单一 repoID
+	truths := make([]quality.RetrievalGroundTruth, len(fixtures.RetrievalGroundTruths))
+	copy(truths, fixtures.RetrievalGroundTruths)
+	for i := range truths {
+		truths[i].Repos = []string{repoID}
+	}
+
+	retrievalEval := quality.NewRetrievalEvaluator(retriever, truths, []string{"hybrid", "vector", "keyword"})
+
+	// graphEval 必填（Evaluate 签名要求），但本轮只看检索指标
+	symbolRepo := models.NewSymbolRepository(testDB.DB)
+	fetcher := quality.NewDefaultGraphFetcher(edgeRepo, symbolRepo)
+	graphEval := quality.NewGraphEvaluator(fetcher, nil)
+
+	report, err := quality.Evaluate(ctx, quality.EvaluateConfig{
+		Mode:           quality.EvalModeFixture,
+		FixtureSet:     "retrieval",
+		RepoID:         repoID,
+		RepoIDs:        []string{repoID},
+		RunRetrieval:   true,
+		RetrievalModes: []string{"hybrid", "vector", "keyword"},
+	}, graphEval, retrievalEval)
+	require.NoError(t, err)
+
+	// Commit 1：仅观察，不卡阈值
+	t.Logf("=== Retrieval 模式报告（建基线，不卡阈值）===")
+	for _, m := range report.Metrics {
+		if m.Category == quality.CategoryRetrieval {
+			t.Logf("  %s (bucket=%s) = %.4f threshold=%.2f", m.Name, m.Bucket, m.Value, m.Threshold)
+		}
+	}
 }

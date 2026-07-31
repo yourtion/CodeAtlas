@@ -126,7 +126,7 @@ func newIndexerInternal(db *models.DB, config *IndexerConfig, logger IndexerLogg
 
 	// Create embedder with config (if not skipping vectors and not provided)
 	if embedder == nil && !config.SkipVectors {
-		embedderConfig := DefaultEmbedderConfig()
+		embedderConfig := EmbedderConfigFromEnv()
 		if config.EmbeddingModel != "" {
 			embedderConfig.Model = config.EmbeddingModel
 		}

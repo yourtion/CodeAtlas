@@ -70,8 +70,10 @@ jobs:
         DB_PASSWORD: codeatlas
         DB_NAME: codeatlas
         # Use GitHub Models API for embeddings
+        # 旧 Azure 端点 models.inference.ai.azure.com 已于 2025-07-17 废弃（401），
+        # 改用现行原生 GitHub Models 端点 models.github.ai/inference。
         EMBEDDING_BACKEND: openai
-        EMBEDDING_API_ENDPOINT: https://models.inference.ai.azure.com/embeddings
+        EMBEDDING_API_ENDPOINT: https://models.github.ai/inference/embeddings
         EMBEDDING_API_KEY: ${{ secrets.GITHUB_TOKEN }}
         EMBEDDING_DIMENSIONS: 1024
         INDEXER_SKIP_VECTORS: false
