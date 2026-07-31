@@ -3,6 +3,7 @@ package integration
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -117,6 +118,12 @@ func TestQualityGate_RepoMode(t *testing.T) {
 	}
 }
 
+// embeddingAvailable 检测是否配置了 embedding 环境（CI 用 GitHub Models，本地用 LM Studio）。
+// 用于决定 indexRealFixtures 是否生成向量、检索评估测试是否跑。
+func embeddingAvailable() bool {
+	return os.Getenv("EMBEDDING_API_KEY") != "" || os.Getenv("EMBEDDING_API_ENDPOINT") != ""
+}
+
 // indexRealFixtures 解析真实 fixture 文件并索引到测试库，返回 repoID。
 // 使用 parser 解析 tests/fixtures/ 下的文件，经 SchemaMapper 转为 schema.ParseOutput。
 func indexRealFixtures(t *testing.T, testDB *TestDB, ctx context.Context) string {
@@ -223,7 +230,7 @@ func indexRealFixtures(t *testing.T, testDB *TestDB, ctx context.Context) string
 		RepoName:        "quality-gate-test",
 		BatchSize:       10,
 		WorkerCount:     2,
-		SkipVectors:     true,
+		SkipVectors:     !embeddingAvailable(), // embedding 可用时生成向量，否则保持原行为
 		UseTransactions: true,
 	}
 	idx := indexer.NewIndexer(testDB.DB, config)
