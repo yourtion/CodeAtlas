@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -123,6 +124,23 @@ func TestQualityGate_RepoMode(t *testing.T) {
 // 用于决定 indexRealFixtures 是否生成向量、检索评估测试是否跑。
 func embeddingAvailable() bool {
 	return os.Getenv("EMBEDDING_API_KEY") != "" || os.Getenv("EMBEDDING_API_ENDPOINT") != ""
+}
+
+// probeEmbedder 探测 embedding 服务是否真的可达。
+// embeddingAvailable() 只检查环境变量存在，但服务可能已退役/不可达
+// （如 GitHub Models 的 retirement brownout 返回 410）。本函数发一个探测请求，
+// 不可达时让测试 skip 而非无脑失败——这是外部依赖问题，不是代码问题。
+// 可达时返回可用的 embedder 供后续复用。
+func probeEmbedder(t *testing.T, testDB *TestDB) indexer.Embedder {
+	t.Helper()
+	vectorRepo := models.NewVectorRepository(testDB.DB)
+	emb := indexer.NewOpenAIEmbedder(indexer.EmbedderConfigFromEnv(), vectorRepo)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err := emb.GenerateEmbedding(ctx, "probe"); err != nil {
+		t.Skipf("embedding 服务不可达，跳过检索评估（外部依赖问题，非代码缺陷）: %v", err)
+	}
+	return emb
 }
 
 // indexRealFixtures 解析真实 fixture 文件并索引到测试库，返回 repoID。
@@ -305,6 +323,11 @@ func TestQualityGate_RetrievalMode(t *testing.T) {
 
 	testDB := SetupTestDB(t)
 	defer testDB.TeardownTestDB(t)
+
+	// 先探测 embedding 服务可达性——GitHub Models 等服务可能退役/限流，
+	// 此时环境变量都在但请求失败。不可达则 skip（外部依赖问题，非代码缺陷）。
+	// 探测必须在 indexRealFixtures 之前，否则索引阶段的 embedding 生成会失败。
+	probeEmbedder(t, testDB)
 
 	ctx := context.Background()
 	repoID := indexRealFixtures(t, testDB, ctx)
