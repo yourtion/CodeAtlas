@@ -185,6 +185,7 @@ func (p *ParserPool) worker(id int, jobs <-chan ParseJob, results chan<- ParseRe
 	objcParser := NewObjCParser(workerTSParser)
 	cParser := NewCParser(workerTSParser)
 	cppParser := NewCppParser(workerTSParser)
+	objCppParser := NewObjCppParser(workerTSParser)
 
 	for job := range jobs {
 		file := job.File
@@ -208,6 +209,8 @@ func (p *ParserPool) worker(id int, jobs <-chan ParseJob, results chan<- ParseRe
 			parsedFile, parseErr = swiftParser.Parse(file)
 		case "Objective-C":
 			parsedFile, parseErr = objcParser.Parse(file)
+		case "Objective-C++":
+			parsedFile, parseErr = objCppParser.Parse(file)
 		case "C":
 			parsedFile, parseErr = cParser.Parse(file)
 		case "C++":

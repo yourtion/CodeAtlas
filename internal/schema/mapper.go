@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	sitter "github.com/smacker/go-tree-sitter"
 	"github.com/yourtionguo/CodeAtlas/internal/parser"
@@ -24,6 +25,8 @@ type SchemaMapper struct {
 	fileImports map[string]map[string]bool
 	// 累积的待解析依赖（第一遍收集，第二遍解析）
 	pendingDeps []pendingDependency
+	// fileID → 语言，用于跨语言同名符号消歧（同语言优先于跨语言）
+	fileLang map[string]string
 	// 日志函数（消歧告警用），nil 则不记日志
 	warnLog func(format string, args ...interface{})
 }
@@ -32,6 +35,7 @@ type symbolCandidate struct {
 	SymbolID string
 	FileID   string
 	FilePath string
+	Language string
 }
 
 type pendingDependency struct {
@@ -47,6 +51,7 @@ func NewSchemaMapper() *SchemaMapper {
 		externalSymbols:  make(map[string]*Symbol),
 		symbolCandidates: make(map[string][]symbolCandidate),
 		fileImports:      make(map[string]map[string]bool),
+		fileLang:         make(map[string]string),
 	}
 }
 
@@ -72,6 +77,9 @@ func (m *SchemaMapper) CollectSymbols(parsed *parser.ParsedFile) (*File, error) 
 		Symbols:  []Symbol{},
 	}
 
+	// 记录文件语言，供跨语言同名符号消歧使用（同语言优先于跨语言）
+	m.fileLang[fileID] = parsed.Language
+
 	// 收集符号到候选集（累积，不覆盖）。
 	// 递归展平 Children：Java/Kotlin 解析器把方法/构造器放在类的 Children 字段里，
 	// 需要把它们也作为独立符号加入候选集，否则跨文件方法调用边无法消解。
@@ -80,7 +88,7 @@ func (m *SchemaMapper) CollectSymbols(parsed *parser.ParsedFile) (*File, error) 
 	// 首次出现的（顶层那条）保留，Children 里的重复条目跳过。
 	seenIDs := make(map[string]bool, len(parsed.Symbols))
 	for _, parsedSymbol := range parsed.Symbols {
-		m.collectSymbolRecursive(parsedSymbol, fileID, parsed.Path, file, seenIDs)
+		m.collectSymbolRecursive(parsedSymbol, fileID, parsed.Path, parsed.Language, file, seenIDs)
 	}
 
 	// 收集外部模块符号（保持现有逻辑）
@@ -113,7 +121,7 @@ func (m *SchemaMapper) CollectSymbols(parsed *parser.ParsedFile) (*File, error) 
 // 方法/构造器/字段等 Children 符号也作为独立符号加入，使跨文件方法调用边可消解。
 // seenIDs 记录文件内已收录的 symbol_id，跳过重复条目（部分解析器会把同一符号既放
 // 顶层又放 Children，span 一致导致确定性 ID 撞车）。
-func (m *SchemaMapper) collectSymbolRecursive(parsedSymbol parser.ParsedSymbol, fileID, filePath string, file *File, seenIDs map[string]bool) {
+func (m *SchemaMapper) collectSymbolRecursive(parsedSymbol parser.ParsedSymbol, fileID, filePath, lang string, file *File, seenIDs map[string]bool) {
 	symbol := m.mapSymbol(parsedSymbol, fileID)
 	if seenIDs[symbol.SymbolID] {
 		// 已收录过（如 C++ 同一方法既在顶层又在类 Children 里），跳过重复条目。
@@ -124,12 +132,12 @@ func (m *SchemaMapper) collectSymbolRecursive(parsedSymbol parser.ParsedSymbol, 
 	m.symbolIDMap[parsedSymbol.Name] = symbol.SymbolID // 向后兼容
 	m.symbolCandidates[parsedSymbol.Name] = append(
 		m.symbolCandidates[parsedSymbol.Name],
-		symbolCandidate{SymbolID: symbol.SymbolID, FileID: fileID, FilePath: filePath},
+		symbolCandidate{SymbolID: symbol.SymbolID, FileID: fileID, FilePath: filePath, Language: lang},
 	)
 
 	// 递归展平子符号
 	for _, child := range parsedSymbol.Children {
-		m.collectSymbolRecursive(child, fileID, filePath, file, seenIDs)
+		m.collectSymbolRecursive(child, fileID, filePath, lang, file, seenIDs)
 	}
 }
 
@@ -214,19 +222,22 @@ func (m *SchemaMapper) resolveEdge(pd pendingDependency) *DependencyEdge {
 
 // resolveCandidateWithFile 解析符号到 (symbolID, filePath)。
 // 与 resolveCandidateID 逻辑一致，但额外返回候选的 FilePath（用于填充 TargetFile）。
+// 若 name 是带 receiver 的限定名（如 "view.renderPage"），取最后一段（"renderPage"）
+// 查候选——符号候选集以方法短名为键，带 receiver 的 target 仍能按短名消解。
 func (m *SchemaMapper) resolveCandidateWithFile(name, sourceFileID, sourceFilePath string) (string, string) {
 	if name == "" {
 		return "", ""
 	}
-	candidates := m.symbolCandidates[name]
+	lookupName := candidateLookupName(name)
+	candidates := m.symbolCandidates[lookupName]
 	if len(candidates) == 0 {
-		return m.symbolIDMap[name], ""
+		return m.symbolIDMap[lookupName], ""
 	}
 	if len(candidates) == 1 {
 		return candidates[0].SymbolID, candidates[0].FilePath
 	}
 	// 多候选消歧——disambiguate 返回 ID，我们再反查 FilePath
-	resolvedID := m.disambiguate(name, candidates, sourceFileID, sourceFilePath)
+	resolvedID := m.disambiguate(lookupName, candidates, sourceFileID, sourceFilePath)
 	for _, c := range candidates {
 		if c.SymbolID == resolvedID {
 			return resolvedID, c.FilePath
@@ -237,22 +248,25 @@ func (m *SchemaMapper) resolveCandidateWithFile(name, sourceFileID, sourceFilePa
 
 // resolveCandidateID resolves a symbol name to its ID using the candidate set,
 // falling back to symbolIDMap (which contains external symbols).
+// 若 name 是带 receiver 的限定名（如 "view.renderPage"），取最后一段查候选。
 func (m *SchemaMapper) resolveCandidateID(name, sourceFileID, sourceFilePath string) string {
 	if name == "" {
 		return ""
 	}
-	candidates := m.symbolCandidates[name]
+	lookupName := candidateLookupName(name)
+	candidates := m.symbolCandidates[lookupName]
 	if len(candidates) == 0 {
-		return m.symbolIDMap[name] // 降级查旧 map（含外部符号）
+		return m.symbolIDMap[lookupName] // 降级查旧 map（含外部符号）
 	}
 	if len(candidates) == 1 {
 		return candidates[0].SymbolID
 	}
-	return m.disambiguate(name, candidates, sourceFileID, sourceFilePath)
+	return m.disambiguate(lookupName, candidates, sourceFileID, sourceFilePath)
 }
 
 // disambiguate picks a single candidate when multiple exist:
-// 1) same-file candidate, 2) import-path match, 3) first candidate with warning.
+// 1) same-file candidate, 2) import-path match,
+// 3) same-language candidate (跨语言同名消歧), 4) first candidate with warning.
 func (m *SchemaMapper) disambiguate(name string, candidates []symbolCandidate, sourceFileID, sourceFilePath string) string {
 	// 1. 同文件优先
 	var sameFile []symbolCandidate
@@ -293,7 +307,29 @@ func (m *SchemaMapper) disambiguate(name string, candidates []symbolCandidate, s
 		}
 	}
 
-	// 3. 首个候选 + 日志
+	// 3. 同语言优先（跨语言同名符号消歧）
+	// 多语言项目里同名符号跨语言很常见（如 Kotlin 的 Page 与 Swift 的 Page），
+	// 而跨语言文件之间通常没有 import 关系，会直接落到这一级。
+	// 优先选择与源文件同语言的候选，避免把 Kotlin 调用误关联到 Swift 实现上。
+	sourceLang := m.fileLang[sourceFileID]
+	if sourceLang != "" {
+		var sameLang []symbolCandidate
+		for _, c := range candidates {
+			if c.Language == sourceLang {
+				sameLang = append(sameLang, c)
+			}
+		}
+		if len(sameLang) == 1 {
+			return sameLang[0].SymbolID
+		}
+		if len(sameLang) > 1 {
+			sort.Slice(sameLang, func(i, j int) bool { return sameLang[i].SymbolID < sameLang[j].SymbolID })
+			m.logDisambiguation(name, sourceFilePath, len(sameLang), "same_lang_multiple")
+			return sameLang[0].SymbolID
+		}
+	}
+
+	// 4. 首个候选 + 日志
 	sort.Slice(candidates, func(i, j int) bool { return candidates[i].SymbolID < candidates[j].SymbolID })
 	m.logDisambiguation(name, sourceFilePath, len(candidates), "first_candidate")
 	return candidates[0].SymbolID
@@ -306,14 +342,62 @@ func (m *SchemaMapper) logDisambiguation(name, sourceFile string, count int, str
 	}
 }
 
-// resolveImportTarget resolves an import edge's target to a symbol ID
-// by matching the target module against collected candidate file paths.
-// 多文件同名时按 SymbolID 排序取首个，保证确定性。
+// resolveImportTarget resolves an import edge's target to a symbol ID.
+// 不同语言的 import TargetModule 语义不同，按以下优先级消解：
+// 1. FQN 直接查符号：Kotlin/Java 类符号的 name 是 FQN（如 com.x.Y），
+//    import target 也是 FQN，可直接命中 symbolCandidates[FQN]。
+// 2. FQN 末段查短名符号：函数/属性 import 的 target 是 FQN（com.x.Y.func），
+//    但函数符号 name 是短名（func），取末段查候选，并用包路径前缀校验。
+// 3. 文件路径匹配（兜底）：ObjC 头文件 import（MyClass.h）等 target 是文件名的场景。
 func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency) string {
 	if dep.TargetModule == "" {
 		return ""
 	}
 	target := dep.TargetModule
+
+	// 策略 1：FQN 直接查符号候选（Kotlin/Java 类 import）
+	if cands, ok := m.symbolCandidates[target]; ok {
+		if len(cands) == 1 {
+			return cands[0].SymbolID
+		}
+		if len(cands) > 1 {
+			sort.Slice(cands, func(i, j int) bool { return cands[i].SymbolID < cands[j].SymbolID })
+			m.logDisambiguation(target, "", len(cands), "import_fqn_multiple")
+			return cands[0].SymbolID
+		}
+	}
+
+	// 策略 2：FQN 末段查短名符号（函数/属性 import）
+	// com.x.Y.func → 取 "func"，并校验候选文件路径是否含 FQN 的包路径段
+	lastSeg := lastSegment(target)
+	pkgPrefix := packagePathPrefix(target) // "com/x/Y" 用于路径一致性校验
+	if lastSeg != "" && lastSeg != target {
+		if cands, ok := m.symbolCandidates[lastSeg]; ok {
+			// 优先选文件路径含包前缀的候选（路径一致性消歧）
+			var pathMatch []symbolCandidate
+			var rest []symbolCandidate
+			for _, c := range cands {
+				if pkgPrefix != "" && strings.Contains(filepath.ToSlash(c.FilePath), pkgPrefix) {
+					pathMatch = append(pathMatch, c)
+				} else {
+					rest = append(rest, c)
+				}
+			}
+			chosen := pathMatch
+			if len(chosen) == 0 {
+				chosen = rest
+			}
+			if len(chosen) >= 1 {
+				if len(chosen) > 1 {
+					sort.Slice(chosen, func(i, j int) bool { return chosen[i].SymbolID < chosen[j].SymbolID })
+					m.logDisambiguation(lastSeg, "", len(chosen), "import_lastseg_multiple")
+				}
+				return chosen[0].SymbolID
+			}
+		}
+	}
+
+	// 策略 3：文件路径匹配（兜底，ObjC 头文件等）
 	targetBase := filepath.Base(target)
 	var matches []symbolCandidate
 	for _, candidates := range m.symbolCandidates {
@@ -331,6 +415,43 @@ func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency) string {
 		sort.Slice(matches, func(i, j int) bool { return matches[i].SymbolID < matches[j].SymbolID })
 	}
 	return matches[0].SymbolID
+}
+
+// lastSegment 返回点分或斜杠分隔标识符的末段。
+// "com.x.Y.func" → "func"；"a/b/c" → "c"；"func" → "func"。
+func lastSegment(s string) string {
+	if s == "" {
+		return ""
+	}
+	// 同时处理点分（FQN）和斜杠（路径）
+	idxDot := strings.LastIndex(s, ".")
+	idxSlash := strings.LastIndex(s, "/")
+	idx := idxDot
+	if idxSlash > idx {
+		idx = idxSlash
+	}
+	if idx < 0 {
+		return s
+	}
+	return s[idx+1:]
+}
+
+// candidateLookupName 将带 receiver 的限定名（如 "view.renderPage"）转换为
+// 符号候选集的查找键（"renderPage"）。无 receiver 时原样返回。
+func candidateLookupName(name string) string {
+	return lastSegment(name)
+}
+
+// packagePathPrefix 从点分 FQN 取去掉末段后的包路径，转为斜杠形式用于文件路径校验。
+// "com.yourtion.dmind.adapter.KRFontAdapter" → "com/yourtion/dmind/adapter"
+// "com.yourtion.dmind.adapter.func" → "com/yourtion/dmind/adapter"
+// 若无点分则返回空。
+func packagePathPrefix(fqn string) string {
+	idx := strings.LastIndex(fqn, ".")
+	if idx < 0 {
+		return ""
+	}
+	return strings.ReplaceAll(fqn[:idx], ".", "/")
 }
 
 // MapToSchema transforms a ParsedFile into a schema.File (single-file backward-compat).

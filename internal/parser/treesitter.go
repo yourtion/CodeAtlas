@@ -155,14 +155,61 @@ func (p *TreeSitterParser) Parse(content []byte, language string) (*sitter.Node,
 		return nil, fmt.Errorf("tree has no root node")
 	}
 
-	// Check for parse errors in the tree
-	// We return the node even if it has errors (partial results)
-	// but indicate the error in the return value
+	// Check for parse errors in the tree.
+	// tree-sitter 的 HasError() 是全有/全无标志：只要解析树任何位置出现 ERROR/MISSING
+	// 节点就返回 true。对多语言项目（如 ArkTS、含装饰器的新语法）这会导致整文件被
+	// 标记为错误而丢弃——即使 99% 内容已正确解析。
+	// 这里改为按错误节点字节数占比阈值化：只有当错误占比超过 threshold 时才报错，
+	// 否则返回 rootNode + nil，让上层解析器照常提取（部分）符号。
 	if rootNode.HasError() {
-		return rootNode, fmt.Errorf("parse tree contains errors")
+		ratio := errorByteRatio(rootNode, content)
+		if ratio >= errorRatioThreshold {
+			return rootNode, fmt.Errorf("parse tree contains errors")
+		}
+		// 错误占比低：视为可接受的局部瑕疵，返回 node 不报错
 	}
 
 	return rootNode, nil
+}
+
+// errorRatioThreshold 是 HasError() 升级为错误的最小错误字节占比。
+// 单个不支持的语法构造（如 ArkTS 的 @Entry 装饰器）通常只占文件很小比例，
+// 而 grammar 完全无法解析的文件错误占比会接近 1.0。0.3 兼顾两端。
+const errorRatioThreshold = 0.3
+
+// errorByteRatio 计算 tree-sitter 解析树中 ERROR 节点覆盖的字节占比。
+// 递归遍历整棵树统计 ERROR 节点的字节跨度。MISSING 节点是 tree-sitter 为语法恢复
+// 插入的占位符（如缺失的 `}`），字节跨度为 0，不计入占比——它们通常意味着语法
+// 恢复成功（结构仍可提取），不应升级为整文件错误。
+// 递归时遇到 ERROR 节点即累计其字节并跳过其子树（ERROR 的内容整体算错误，避免
+// 重复计入嵌套的 ERROR）。
+func errorByteRatio(root *sitter.Node, content []byte) float64 {
+	total := len(content)
+	if total == 0 {
+		return 1.0
+	}
+
+	errorBytes := 0
+	var walk func(n *sitter.Node)
+	walk = func(n *sitter.Node) {
+		if n == nil {
+			return
+		}
+		if n.Type() == "ERROR" {
+			end := int(n.EndByte())
+			start := int(n.StartByte())
+			if end > start {
+				errorBytes += end - start
+			}
+			return // ERROR 的子树整体算错误，不重复计入
+		}
+		for i := 0; i < int(n.NamedChildCount()); i++ {
+			walk(n.NamedChild(i))
+		}
+	}
+	walk(root)
+
+	return float64(errorBytes) / float64(total)
 }
 
 // Query executes a Tree-sitter query on the given node and returns matches

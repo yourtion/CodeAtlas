@@ -946,14 +946,16 @@ func TestContainsObjCIndicators(t *testing.T) {
 			expected: true,
 		},
 		{
-			name:     "NSString usage",
+			// 裸类型名（NSString/NSArray/NSObject）不再作为 ObjC 指标——它们在 C++
+			// 跨平台 SDK 注释/字符串里常见，会误判。只有 @ 编译指令和框架 #import 算强信号。
+			name:     "NSString usage alone",
 			content:  "NSString *str = @\"hello\";",
-			expected: true,
+			expected: false,
 		},
 		{
-			name:     "NSArray usage",
+			name:     "NSArray usage alone",
 			content:  "NSArray *array = @[];",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "Plain C code",
@@ -1024,14 +1026,17 @@ func TestContainsCppIndicators(t *testing.T) {
 			expected: true,
 		},
 		{
-			name:     "Virtual method",
+			// "virtual" 不再作为 C++ 指标——它在 C++ 里不唯一（且 "virtual " 作为
+			// 子串在纯 C 注释里也常见）。需配合其他强信号（如 public:/std::）才判 C++。
+			name:     "Virtual method alone",
 			content:  "virtual void method();",
-			expected: true,
+			expected: false,
 		},
 		{
-			name:     "Override keyword",
+			// "override" 是常见英文词，不作为 C++ 指标。
+			name:     "Override keyword alone",
 			content:  "void method() override;",
-			expected: true,
+			expected: false,
 		},
 		{
 			name:     "nullptr",

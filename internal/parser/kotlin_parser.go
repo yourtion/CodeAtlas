@@ -1129,9 +1129,10 @@ func (p *KotlinParser) extractCallRelationships(rootNode *sitter.Node, parsedFil
 	}
 
 	// Also query for navigation expressions (method calls on objects)
-	navQuery := `(navigation_expression 
-		(navigation_suffix 
-			(simple_identifier) @call.target))`
+	// 捕获整个 navigation_expression 节点（而非仅 navigation_suffix 内的 simple_identifier），
+	// 保留 receiver（如 "view.renderPage"），避免不同 receiver 的同名方法塌缩为同一条边，
+	// 也减少跨语言同名裸名误关联。消解侧（mapper.resolveCandidate*）会取最后一段查符号候选。
+	navQuery := `(navigation_expression) @call.target`
 
 	matches, err = p.tsParser.Query(rootNode, navQuery, "kotlin")
 	if err != nil {

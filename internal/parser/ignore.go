@@ -27,6 +27,16 @@ func defaultIgnorePatterns() []string {
 		"node_modules/",
 		"vendor/",
 		"__pycache__/",
+		// Build output / tool caches（多平台、多语言常见产物目录）
+		"build/",
+		".gradle/",
+		".kotlin/",
+		"oh_modules/",      // HarmonyOS 依赖目录
+		"DerivedData/",     // Xcode 构建缓存
+		"dist/",
+		"out/",
+		".cxx/",            // Android NDK 构建缓存
+		".externalNativeBuild/",
 		"*.pyc",
 		"*.exe",
 		"*.dll",

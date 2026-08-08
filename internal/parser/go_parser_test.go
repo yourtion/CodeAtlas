@@ -91,6 +91,8 @@ func (p *Person) GetName() string {
 			wantError:     false,
 		},
 		{
+			// 轻微语法错误（参数列表括号不匹配）：tree-sitter 能恢复并提取函数符号，
+			// HasError 为 true 但 ERROR 节点字节占比低，阈值化后不再报 error。
 			name: "syntax error",
 			code: `package main
 
@@ -99,7 +101,7 @@ func broken( {
 }`,
 			wantSymbols:   2, // package + broken function (partial parse)
 			wantFunctions: 1, // The broken function is still extracted
-			wantError:     true,
+			wantError:     false,
 		},
 	}
 
@@ -576,23 +578,28 @@ func TestGoParser_ErrorHandling(t *testing.T) {
 		wantErr bool
 	}{
 		{
+			// 缺右括号：tree-sitter 语法恢复成功（函数结构完整），无 ERROR 节点，
+			// 阈值化后不报 error。
 			name: "missing closing brace",
 			code: `package main
 
 func broken() {
 	return
 `,
-			wantErr: true,
+			wantErr: false,
 		},
 		{
+			// `func ( {` 语法不完整：tree-sitter 仍尽力恢复，ERROR 占比低，不报 error。
 			name: "invalid syntax",
 			code: `package main
 
 func ( {
 }`,
-			wantErr: true,
+			wantErr: false,
 		},
 		{
+			// 结构体定义完全无法解析：根的直接子节点是大段 ERROR（占比约 70%），
+			// 超过阈值，仍报 error。
 			name: "incomplete struct",
 			code: `package main
 

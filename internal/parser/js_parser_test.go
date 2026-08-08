@@ -825,11 +825,12 @@ func TestJSParser_ErrorHandling(t *testing.T) {
 		wantErr bool
 	}{
 		{
+			// 缺右括号：tree-sitter 恢复成功，ERROR 占比低，阈值化后不报 error。
 			name: "missing closing brace",
 			code: `function broken() {
 	return "test"
 `,
-			wantErr: true,
+			wantErr: false,
 		},
 		{
 			name: "invalid syntax",

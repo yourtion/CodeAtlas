@@ -77,6 +77,8 @@ interface Clickable {
 			wantError:   false,
 		},
 		{
+			// 轻微语法错误（参数列表括号不匹配）：tree-sitter 恢复成功并提取函数符号，
+			// ERROR 占比低，阈值化后不报 error。
 			name: "syntax error",
 			code: `package com.example
 
@@ -84,7 +86,7 @@ fun broken( {
 	return
 }`,
 			wantSymbols: 2, // package + broken function (partial parse)
-			wantError:   true,
+			wantError:   false,
 		},
 	}
 
@@ -824,12 +826,13 @@ fun broken() {
 			wantErr: true,
 		},
 		{
+			// `fun ( {` 语法不完整：tree-sitter 仍尽力恢复，ERROR 占比低，阈值化后不报 error。
 			name: "invalid syntax",
 			code: `package com.example
 
 fun ( {
 }`,
-			wantErr: true,
+			wantErr: false,
 		},
 		{
 			name: "incomplete class",

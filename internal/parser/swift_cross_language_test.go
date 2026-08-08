@@ -3,6 +3,7 @@ package parser
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -86,11 +87,12 @@ func TestSwiftParser_CallsToObjC(t *testing.T) {
 		"fileExists",    // FileManager.fileExists
 	}
 
+	// navigation_expression 保留 receiver（如 "str.length"），按后缀匹配。
 	foundAPICalls := 0
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			for _, apiCall := range objcAPICalls {
-				if dep.Target == apiCall {
+				if dep.Target == apiCall || strings.HasSuffix(dep.Target, "."+apiCall) {
 					foundAPICalls++
 					t.Logf("Found Objective-C API call: %s", apiCall)
 					break

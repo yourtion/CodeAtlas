@@ -756,10 +756,11 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	}
 
 	// Query for navigation expressions (method calls with dot notation)
+	// 捕获整个 navigation_expression 节点，保留 receiver（如 "object.method"），
+	// 避免不同 receiver 的同名方法塌缩为同一条边，也减少跨语言同名裸名误关联。
+	// 消解侧（mapper.resolveCandidate*）会取最后一段查符号候选。
 	// This handles optional chaining as well (e.g., object?.method())
-	navQuery := `(navigation_expression 
-		(navigation_suffix 
-			(simple_identifier) @call.method))`
+	navQuery := `(navigation_expression) @call.target`
 
 	matches, err = p.tsParser.Query(rootNode, navQuery, "swift")
 	if err != nil {

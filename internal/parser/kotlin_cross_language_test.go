@@ -3,6 +3,7 @@ package parser
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -275,11 +276,13 @@ func TestKotlinParser_JavaCollections(t *testing.T) {
 		"size",
 	}
 
+	// 注意：navigation_expression 现在保留 receiver（如 "list.add"），
+	// 匹配时检查 target 是否以 ".<method>" 结尾。
 	foundMethods := 0
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			for _, method := range collectionMethods {
-				if dep.Target == method {
+				if dep.Target == method || strings.HasSuffix(dep.Target, "."+method) {
 					foundMethods++
 					break
 				}
@@ -327,10 +330,11 @@ func TestKotlinParser_JavaStaticMethods(t *testing.T) {
 	}
 
 	foundStaticCalls := 0
+	// navigation_expression 保留 receiver（如 "Math.max"），按后缀匹配。
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			for _, method := range staticMethods {
-				if dep.Target == method {
+				if dep.Target == method || strings.HasSuffix(dep.Target, "."+method) {
 					foundStaticCalls++
 					t.Logf("Found Java static method call: %s", method)
 					break

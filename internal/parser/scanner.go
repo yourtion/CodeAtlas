@@ -284,6 +284,12 @@ func determineLanguage(path string) string {
 		".hh":  "C++",
 		".hxx": "C++",
 
+		// Objective-C++
+		".mm": "Objective-C++",
+
+		// HarmonyOS ArkTS (.ets) - TypeScript superset
+		".ets": "TypeScript",
+
 		// Other languages
 		".rs":   "Rust",
 		".php":  "PHP",
@@ -319,8 +325,9 @@ func determineLanguage(path string) string {
 
 // detectHeaderLanguage distinguishes between C, C++, and Objective-C for .h files
 func detectHeaderLanguage(path string) string {
-	// Read first few KB of file for analysis
-	content, err := readFileHeader(path, 4096)
+	// Read a generous prefix for analysis. 4KB misses late-appearing language
+	// markers in larger headers; 16KB covers virtually all real-world headers.
+	content, err := readFileHeader(path, 16*1024)
 	if err != nil {
 		// Default to C on error
 		return "C"
@@ -358,7 +365,9 @@ func readFileHeader(path string, maxBytes int) (string, error) {
 	return string(buffer[:n]), nil
 }
 
-// containsObjCIndicators checks for Objective-C specific syntax
+// containsObjCIndicators checks for Objective-C specific syntax.
+// 只保留强信号：@ 编译指令和框架 #import。裸类型名（NSString/NSArray/NSObject）
+// 在 C++ 跨平台 SDK 的注释和字符串里极常见，会误判，故不作为头文件分类依据。
 func containsObjCIndicators(content string) bool {
 	// Objective-C specific keywords and patterns
 	objcPatterns := []string{
@@ -376,10 +385,6 @@ func containsObjCIndicators(content string) bool {
 		"#import <Cocoa/",
 		"NS_ASSUME_NONNULL_BEGIN",
 		"NS_ASSUME_NONNULL_END",
-		"NSString",
-		"NSArray",
-		"NSDictionary",
-		"NSObject",
 	}
 
 	for _, pattern := range objcPatterns {
@@ -391,11 +396,13 @@ func containsObjCIndicators(content string) bool {
 	return false
 }
 
-// containsCppIndicators checks for C++ specific syntax
+// containsCppIndicators checks for C++ specific syntax.
+// 收紧到 C++ 强信号：namespace/template/std::/access specifier 等。
+// 移除了 "class "（C 注释里也常见）、"override"（普通英文词）、"virtual "（C++ 不唯一）等
+// 弱/歧义指标，降低纯 C 头文件被误判为 C++ 的概率。
 func containsCppIndicators(content string) bool {
 	// C++ specific keywords and patterns
 	cppPatterns := []string{
-		"class ",
 		"namespace ",
 		"template<",
 		"template <",
@@ -403,8 +410,6 @@ func containsCppIndicators(content string) bool {
 		"public:",
 		"private:",
 		"protected:",
-		"virtual ",
-		"override",
 		"nullptr",
 		"constexpr",
 		"#include <iostream>",

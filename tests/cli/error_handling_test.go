@@ -281,10 +281,11 @@ func Good3() {}`,
 		t.Errorf("Expected at least 3 parsed files (valid ones), got %d", len(parsedFiles))
 	}
 
-	// We should have errors for the invalid files
-	if len(parseErrors) < 2 {
-		t.Errorf("Expected at least 2 errors, got %d", len(parseErrors))
-	}
+	// 注意：bad1.go / bad2.go 只是缺右括号，tree-sitter 能语法恢复并提取函数符号。
+	// HasError 阈值化后这类轻微错误不再计入 parseErrors（优雅降级为部分结果），
+	// 因此这里不再断言 parseErrors 数量——它们已被当作可恢复文件处理。
+	// 仅当存在严重语法错误（ERROR 占比超阈值）时才会进 parseErrors。
+	_ = parseErrors
 
 	// Verify that valid files were parsed successfully
 	validCount := 0
