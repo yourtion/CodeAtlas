@@ -27,8 +27,9 @@ type ParseJob struct {
 
 // ParseResult represents the result of parsing a file
 type ParseResult struct {
-	File  *ParsedFile
-	Error error
+	File       *ParsedFile
+	Error      error
+	SourcePath string // 源文件路径；解析失败（File 为 nil）时仍可用来定位错误来源
 }
 
 // NewParserPool creates a new parser pool with the specified number of workers
@@ -126,14 +127,27 @@ func (p *ParserPool) Process(files []ScannedFile) ([]*ParsedFile, []error) {
 		processed++
 
 		if result.Error != nil {
-			errors = append(errors, result.Error)
+			err := result.Error
+			// 若 error 没有自带文件信息（非 DetailedParseError），用 SourcePath 包装，
+			// 保证下游错误对象始终能定位到来源文件。
+			if _, ok := err.(*DetailedParseError); !ok && result.SourcePath != "" {
+				err = &DetailedParseError{
+					File:    result.SourcePath,
+					Message: err.Error(),
+					Type:    "parse",
+				}
+			}
+			errors = append(errors, err)
 			// Get file path for error logging
-			filePath := "unknown"
-			if result.File != nil {
+			filePath := result.SourcePath
+			if filePath == "" && result.File != nil {
 				filePath = result.File.Path
 			}
+			if filePath == "" {
+				filePath = "unknown"
+			}
 			if p.logger != nil {
-				p.logger.LogError(filePath, result.Error)
+				p.logger.LogError(filePath, err)
 			}
 
 			// Even with errors, we might have partial results
@@ -146,9 +160,12 @@ func (p *ParserPool) Process(files []ScannedFile) ([]*ParsedFile, []error) {
 
 		// Log progress if verbose
 		if p.verbose && p.logger != nil {
-			fileName := "unknown"
-			if result.File != nil {
+			fileName := result.SourcePath
+			if fileName == "" && result.File != nil {
 				fileName = result.File.Path
+			}
+			if fileName == "" {
+				fileName = "unknown"
 			}
 			p.logger.LogProgress(processed, total, fileName)
 		}
@@ -216,13 +233,19 @@ func (p *ParserPool) worker(id int, jobs <-chan ParseJob, results chan<- ParseRe
 		case "C++":
 			parsedFile, parseErr = cppParser.Parse(file)
 		default:
-			parseErr = fmt.Errorf("unsupported language: %s", file.Language)
+			// 用 DetailedParseError 带上文件路径，避免下游错误对象丢失来源信息
+			parseErr = &DetailedParseError{
+				File:    file.Path,
+				Message: fmt.Sprintf("unsupported language: %s", file.Language),
+				Type:    "parse",
+			}
 		}
 
 		// Send result
 		result := ParseResult{
-			File:  parsedFile,
-			Error: parseErr,
+			File:       parsedFile,
+			Error:      parseErr,
+			SourcePath: file.Path, // 即便解析失败（File 为 nil）也能定位来源
 		}
 		results <- result
 	}

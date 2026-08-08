@@ -101,6 +101,11 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 		// Non-fatal, continue
 	}
 
+	// Extract TypeScript type-level symbols (interface / type alias / enum)
+	if err := p.extractTypeScriptTypes(rootNode, parsedFile, content, language); err != nil {
+		// Non-fatal, continue
+	}
+
 	// Extract call relationships
 	if err := p.extractCallRelationships(rootNode, parsedFile, content, language); err != nil {
 		// Non-fatal, continue
@@ -118,9 +123,11 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 	return parsedFile, nil
 }
 
-// detectLanguage determines whether to use JavaScript or TypeScript parser
+// detectLanguage determines whether to use JavaScript or TypeScript parser.
+// 注意：scanner.DetermineLanguage 返回首字母大写形式（如 "TypeScript"），
+// 这里统一小写化后再匹配，避免大小写不一致导致 TS 被误判为 JS。
 func (p *JSParser) detectLanguage(lang string) string {
-	switch lang {
+	switch strings.ToLower(lang) {
 	case "typescript", "ts", "tsx":
 		return "typescript"
 	default:
@@ -489,6 +496,78 @@ func (p *JSParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile,
 				parsedFile.Dependencies = append(parsedFile.Dependencies, dependency)
 			}
 		}
+	}
+
+	return nil
+}
+
+// extractTypeScriptTypes 提取 TypeScript 特有的类型层符号：interface、type alias、enum。
+// 这些是 TS 项目的核心抽象（依赖注入接口、联合类型、枚举常量），但历史上因 grammar
+// 被错误选成 JavaScript 而无法提取。仅在 language == "typescript" 时执行。
+func (p *JSParser) extractTypeScriptTypes(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte, language string) error {
+	if language != "typescript" {
+		return nil
+	}
+
+	// tree-sitter typescript grammar 节点名：
+	//   interface_declaration  name: (type_identifier)
+	//   type_alias_declaration name: (type_identifier) value: ...
+	//   enum_declaration       name: (identifier)
+	// 用单条 query 一次匹配三类声明，按 capture index 区分。
+	query := `[
+		(interface_declaration name: (type_identifier) @ts.name) @ts.def
+		(type_alias_declaration name: (type_identifier) @ts.name) @ts.def
+		(enum_declaration name: (identifier) @ts.name) @ts.def
+	]`
+
+	matches, err := p.tsParser.Query(rootNode, query, language)
+	if err != nil {
+		return err
+	}
+
+	for _, match := range matches {
+		var declNode *sitter.Node
+		var name string
+		var declType string
+
+		// 同 extractClasses 的处理：capture.Index 0 = name, 1 = def
+		for _, capture := range match.Captures {
+			if capture.Index == 0 {
+				name = capture.Node.Content(content)
+			} else if capture.Index == 1 {
+				declNode = capture.Node
+				declType = declNode.Type() // interface_declaration / type_alias_declaration / enum_declaration
+			}
+		}
+
+		if declNode == nil || name == "" {
+			continue
+		}
+
+		docstring := p.extractJSDoc(declNode, content)
+
+		// 把 tree-sitter 节点类型映射成对用户友好的 symbol kind
+		kind := "type"
+		signature := fmt.Sprintf("type %s", name)
+		switch declType {
+		case "interface_declaration":
+			kind = "interface"
+			signature = fmt.Sprintf("interface %s", name)
+		case "enum_declaration":
+			kind = "enum"
+			signature = fmt.Sprintf("enum %s", name)
+		}
+
+		symbol := ParsedSymbol{
+			Name:      name,
+			Kind:      kind,
+			Signature: signature,
+			Span:      nodeToSpan(declNode),
+			Docstring: docstring,
+			Node:      declNode,
+		}
+
+		parsedFile.Symbols = append(parsedFile.Symbols, symbol)
 	}
 
 	return nil

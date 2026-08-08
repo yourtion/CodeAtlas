@@ -3,6 +3,7 @@ package parser
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	sitter "github.com/smacker/go-tree-sitter"
 	"github.com/smacker/go-tree-sitter/c"
@@ -112,7 +113,9 @@ func (p *TreeSitterParser) Parse(content []byte, language string) (*sitter.Node,
 	}
 
 	var parser *sitter.Parser
-	switch language {
+	// scanner.DetermineLanguage 返回首字母大写形式（如 "TypeScript"/"Go"），
+	// 统一小写化以匹配，避免大写语言标记落入 default 被当成不支持。
+	switch strings.ToLower(language) {
 	case "go":
 		parser = p.goParser
 	case "javascript", "js", "jsx":
@@ -223,7 +226,8 @@ func (p *TreeSitterParser) Query(node *sitter.Node, queryString string, language
 	}
 
 	var lang *sitter.Language
-	switch language {
+	// 与 Parse 一致，统一小写化以兼容 scanner 返回的大写语言标记。
+	switch strings.ToLower(language) {
 	case "go":
 		lang = p.goLang
 	case "javascript", "js", "jsx":
