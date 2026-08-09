@@ -59,8 +59,8 @@ func TestFileScanner_Scan_BasicDiscovery(t *testing.T) {
 		"main.go":     "package main",
 		"utils.js":    "function test() {}",
 		"app.py":      "def main(): pass",
-		"README.md":   "# Test",
-		"config.json": "{}",
+		"README.md":   "# Test",   // 无 grammar，扫描阶段跳过
+		"config.json": "{}",       // 无 grammar，扫描阶段跳过
 	}
 
 	for path, content := range testFiles {
@@ -77,9 +77,9 @@ func TestFileScanner_Scan_BasicDiscovery(t *testing.T) {
 		t.Fatalf("Scan failed: %v", err)
 	}
 
-	// Should find all files
-	if len(files) != len(testFiles) {
-		t.Errorf("Expected %d files, got %d", len(testFiles), len(files))
+	// 只有有 grammar 的 3 个代码文件会被扫描到（.md/.json 被跳过）
+	if len(files) != 3 {
+		t.Errorf("Expected 3 files (无 grammar 文件应被跳过), got %d", len(files))
 	}
 
 	// Verify file paths and languages
@@ -89,11 +89,9 @@ func TestFileScanner_Scan_BasicDiscovery(t *testing.T) {
 	}
 
 	expectedLanguages := map[string]string{
-		"main.go":     "Go",
-		"utils.js":    "JavaScript",
-		"app.py":      "Python",
-		"README.md":   "Markdown",
-		"config.json": "JSON",
+		"main.go":  "Go",
+		"utils.js": "JavaScript",
+		"app.py":   "Python",
 	}
 
 	for path, expectedLang := range expectedLanguages {
@@ -111,7 +109,8 @@ func TestFileScanner_Scan_BasicDiscovery(t *testing.T) {
 func TestFileScanner_Scan_LanguageDetection(t *testing.T) {
 	tempDir := t.TempDir()
 
-	testCases := []struct {
+	// 有 grammar 的语言：验证扫描保留 + 语言标记正确
+	scannedCases := []struct {
 		filename string
 		expected string
 	}{
@@ -124,6 +123,13 @@ func TestFileScanner_Scan_LanguageDetection(t *testing.T) {
 		{"test.java", "Java"},
 		{"test.cpp", "C++"},
 		{"test.c", "C"},
+	}
+
+	// 无 grammar 的语言：扫描阶段会被跳过，仅验证 DetermineLanguage 检测正确
+	detectOnlyCases := []struct {
+		filename string
+		expected string
+	}{
 		{"test.rs", "Rust"},
 		{"test.php", "PHP"},
 		{"test.rb", "Ruby"},
@@ -132,7 +138,13 @@ func TestFileScanner_Scan_LanguageDetection(t *testing.T) {
 		{"test.md", "Markdown"},
 	}
 
-	for _, tc := range testCases {
+	for _, tc := range scannedCases {
+		fullPath := filepath.Join(tempDir, tc.filename)
+		if err := os.WriteFile(fullPath, []byte("test content"), 0644); err != nil {
+			t.Fatalf("Failed to create test file %s: %v", tc.filename, err)
+		}
+	}
+	for _, tc := range detectOnlyCases {
 		fullPath := filepath.Join(tempDir, tc.filename)
 		if err := os.WriteFile(fullPath, []byte("test content"), 0644); err != nil {
 			t.Fatalf("Failed to create test file %s: %v", tc.filename, err)
@@ -150,7 +162,8 @@ func TestFileScanner_Scan_LanguageDetection(t *testing.T) {
 		fileMap[file.Path] = file
 	}
 
-	for _, tc := range testCases {
+	// 有 grammar 的文件应被扫描到，且语言标记正确
+	for _, tc := range scannedCases {
 		file, exists := fileMap[tc.filename]
 		if !exists {
 			t.Errorf("File %s not found", tc.filename)
@@ -158,6 +171,16 @@ func TestFileScanner_Scan_LanguageDetection(t *testing.T) {
 		}
 		if file.Language != tc.expected {
 			t.Errorf("File %s: expected language %s, got %s", tc.filename, tc.expected, file.Language)
+		}
+	}
+
+	// 无 grammar 的文件应被扫描跳过（不出现在结果中），但 DetermineLanguage 仍应正确识别
+	for _, tc := range detectOnlyCases {
+		if _, exists := fileMap[tc.filename]; exists {
+			t.Errorf("无 grammar 文件 %s 不应被扫描到", tc.filename)
+		}
+		if got := DetermineLanguage(filepath.Join(tempDir, tc.filename)); got != tc.expected {
+			t.Errorf("DetermineLanguage(%s): expected %s, got %s", tc.filename, tc.expected, got)
 		}
 	}
 }

@@ -121,8 +121,11 @@ func (s *FileScanner) Scan() ([]ScannedFile, error) {
 			}
 		}
 
-		// Skip unknown languages unless no filter is set
-		if language == "Unknown" && len(s.languages) == 0 {
+		// Skip languages without a tree-sitter grammar (e.g. Markdown/JSON/YAML/CSS)。
+		// 这些文件 scanner 能识别出语言名，但没有 grammar 无法解析，扫描阶段直接跳过，
+		// 避免它们走到 worker 的 default 分支产生 "unsupported language" 噪音错误。
+		// 当用户显式指定 --language 过滤时，仍尊重用户意图（即便该语言无 grammar）。
+		if !IsSupportedLanguage(language) && len(s.languages) == 0 {
 			return nil
 		}
 
@@ -321,6 +324,31 @@ func determineLanguage(path string) string {
 	}
 
 	return "Unknown"
+}
+
+// supportedLanguages 是 CodeAtlas 实际装配了 tree-sitter grammar 的语言集合。
+// 必须与 parser_pool.go worker 的 switch、treesitter.go 的 Parse/Query switch 保持一致。
+// scanner.DetermineLanguage 会为 .md/.json/.yaml/.css 等返回具体语言名（非 Unknown），
+// 但这些语言没有 grammar，最终会在 worker 的 default 分支报 "unsupported language"。
+// IsSupportedLanguage 提供统一的判定，让扫描阶段就能跳过这些文件，避免噪音错误。
+var supportedLanguages = map[string]bool{
+	"Go":             true,
+	"JavaScript":     true,
+	"TypeScript":     true,
+	"Python":         true,
+	"Kotlin":         true,
+	"Java":           true,
+	"Swift":          true,
+	"Objective-C":    true,
+	"Objective-C++":  true,
+	"C":              true,
+	"C++":            true,
+}
+
+// IsSupportedLanguage 判断某语言是否有对应的 tree-sitter grammar（即能否被解析）。
+// 大小写不敏感：scanner 返回首字母大写形式（"TypeScript"），但容忍小写输入。
+func IsSupportedLanguage(lang string) bool {
+	return supportedLanguages[lang]
 }
 
 // detectHeaderLanguage distinguishes between C, C++, and Objective-C for .h files

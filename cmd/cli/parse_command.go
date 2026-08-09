@@ -416,21 +416,9 @@ func (cmd *ParseCommand) scanSingleFile(logger *utils.Logger) ([]parser.ScannedF
 	// Detect language
 	language := parser.DetermineLanguage(cmd.File)
 
-	// Check if language is supported
-	supportedLanguages := map[string]bool{
-		"Go":          true,
-		"JavaScript":  true,
-		"TypeScript":  true,
-		"Python":      true,
-		"Kotlin":      true,
-		"Java":        true,
-		"Swift":       true,
-		"Objective-C": true,
-		"C":           true,
-		"C++":         true,
-	}
-
-	if !supportedLanguages[language] {
+	// Check if language is supported（复用 parser 包的统一判定，
+	// 避免与 scanner/worker 的支持集合脱节）
+	if !parser.IsSupportedLanguage(language) {
 		return nil, fmt.Errorf("unsupported language: %s", language)
 	}
 
