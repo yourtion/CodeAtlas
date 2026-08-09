@@ -961,6 +961,117 @@ const arrowCaller = () => {
 	}
 }
 
+// TestJSParser_ExtractNewExpressionCalls 验证 new 表达式（构造调用）被提取为 call 边。
+// 历史上 extractCallRelationships 的 query 只匹配 call_expression，完全漏掉 new Foo()，
+// 导致项目内类构造调用（如 new ServiceError()）无法建立到 class 符号的关联。
+func TestJSParser_ExtractNewExpressionCalls(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `class ServiceError extends Error {
+		constructor(msg) {
+			super(msg);
+		}
+	}
+
+	class Factory {
+		create() {
+			return new ServiceError("boom");
+		}
+	}
+
+	function build() {
+		const f = new Factory();
+		return f.create();
+	}
+	`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "test.ts")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "test.ts",
+		AbsPath:  tmpFile,
+		Language: "TypeScript", // 模拟真实数据流（scanner 返回首字母大写）
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	// 收集所有 call 依赖的 target
+	targets := make(map[string]bool)
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "call" {
+			targets[dep.Target] = true
+		}
+	}
+
+	// new ServiceError() → target "ServiceError"
+	// new Factory() → target "Factory"
+	// super(msg) → target "super"（构造器内的 super 调用）
+	for _, want := range []string{"ServiceError", "Factory"} {
+		if !targets[want] {
+			t.Errorf("期望 new 表达式产生 call target %q，未找到。所有 target: %v", want, targets)
+		}
+	}
+}
+
+// TestJSParser_ExtractNewExpressionMemberCall 验证 new obj.Foo() 这种带 receiver 的
+// 构造调用也被提取（target 为 "obj.Foo"，消解时取末段 Foo）。
+func TestJSParser_ExtractNewExpressionMemberCall(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `const mod = { Impl: class {} };
+function make() {
+	return new mod.Impl();
+}
+`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "test.ts")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "test.ts",
+		AbsPath:  tmpFile,
+		Language: "TypeScript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	found := false
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "call" && strings.Contains(dep.Target, "Impl") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Error("期望 new mod.Impl() 产生含 'Impl' 的 call target，未找到")
+	}
+}
+
 func TestJSParser_ComplexExample(t *testing.T) {
 	tsParser, err := NewTreeSitterParser()
 	if err != nil {

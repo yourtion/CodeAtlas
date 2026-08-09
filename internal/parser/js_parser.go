@@ -864,8 +864,13 @@ func (p *JSParser) isGeneratorFunction(funcNode *sitter.Node, content []byte) bo
 
 // extractCallRelationships extracts function call relationships
 func (p *JSParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte, language string) error {
-	// Query for call expressions
-	query := `(call_expression function: [(identifier) (member_expression)] @call.target)`
+	// Query for call expressions and new expressions（构造调用）。
+	// new Foo() 产生 new_expression 节点，其 constructor 子节点是被构造的类，
+	// 应建立到对应 class 符号的 call 边（如 new ServiceError() → class ServiceError）。
+	query := `[
+		(call_expression function: [(identifier) (member_expression)] @call.target)
+		(new_expression constructor: [(identifier) (member_expression)] @call.target)
+	]`
 
 	matches, err := p.tsParser.Query(rootNode, query, language)
 	if err != nil {
