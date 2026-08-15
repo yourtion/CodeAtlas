@@ -322,7 +322,7 @@ func multiply(x, y int) int {
 
 	// Query for function declarations
 	queryString := `(function_declaration name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "go")
+	matches, err := parser.Query(node, queryString, "go", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -351,7 +351,7 @@ const add = (a, b) => a + b;`
 
 	// Query for function declarations
 	queryString := `(function_declaration name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "javascript")
+	matches, err := parser.Query(node, queryString, "javascript", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -380,7 +380,7 @@ def add(a, b):
 
 	// Query for function definitions
 	queryString := `(function_definition name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "python")
+	matches, err := parser.Query(node, queryString, "python", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -406,7 +406,7 @@ func main() {}`
 	}
 
 	// Invalid query syntax
-	_, err = parser.Query(node, "(invalid query", "go")
+	_, err = parser.Query(node, "(invalid query", "go", []byte(content))
 	if err == nil {
 		t.Error("Expected error for invalid query")
 	}
@@ -418,7 +418,7 @@ func TestQuery_NilNode(t *testing.T) {
 		t.Fatalf("Failed to create parser: %v", err)
 	}
 
-	_, err = parser.Query(nil, "(function_declaration)", "go")
+	_, err = parser.Query(nil, "(function_declaration)", "go", nil)
 	if err == nil {
 		t.Error("Expected error for nil node")
 	}
@@ -436,7 +436,7 @@ func TestQuery_EmptyQuery(t *testing.T) {
 		t.Fatalf("Failed to parse content: %v", err)
 	}
 
-	_, err = parser.Query(node, "", "go")
+	_, err = parser.Query(node, "", "go", []byte(content))
 	if err == nil {
 		t.Error("Expected error for empty query")
 	}
@@ -454,7 +454,7 @@ func TestQuery_UnsupportedLanguage(t *testing.T) {
 		t.Fatalf("Failed to parse content: %v", err)
 	}
 
-	_, err = parser.Query(node, "(function_declaration)", "rust")
+	_, err = parser.Query(node, "(function_declaration)", "rust", []byte(content))
 	if err == nil {
 		t.Error("Expected error for unsupported language")
 	}

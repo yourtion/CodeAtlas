@@ -162,7 +162,7 @@ func (p *JavaParser) extractPackage(rootNode *sitter.Node, parsedFile *ParsedFil
 	// Query for package declaration
 	query := `(package_declaration (scoped_identifier) @package.name)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "java")
+	matches, err := p.tsParser.Query(rootNode, query, "java", content)
 	if err != nil {
 		return err
 	}
@@ -247,7 +247,7 @@ func (p *JavaParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFil
 	// Query for import statements
 	query := `(import_declaration (scoped_identifier) @import.path)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "java")
+	matches, err := p.tsParser.Query(rootNode, query, "java", content)
 	if err != nil {
 		return err
 	}
@@ -270,7 +270,7 @@ func (p *JavaParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFil
 
 	// Also handle wildcard imports
 	wildcardQuery := `(import_declaration (asterisk) @import.wildcard)`
-	matches, err = p.tsParser.Query(rootNode, wildcardQuery, "java")
+	matches, err = p.tsParser.Query(rootNode, wildcardQuery, "java", content)
 	if err == nil {
 		for _, match := range matches {
 			// Get the parent import_declaration to extract the full path
@@ -355,7 +355,7 @@ func (p *JavaParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFil
 	classQuery := `(class_declaration 
 		name: (identifier) @class.name) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, "java")
+	matches, err := p.tsParser.Query(rootNode, classQuery, "java", content)
 	if err != nil {
 		return err
 	}
@@ -639,7 +639,7 @@ func (p *JavaParser) extractInterfaces(rootNode *sitter.Node, parsedFile *Parsed
 	interfaceQuery := `(interface_declaration 
 		name: (identifier) @interface.name) @interface.def`
 
-	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "java")
+	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "java", content)
 	if err != nil {
 		return err
 	}
@@ -789,7 +789,7 @@ func (p *JavaParser) extractEnums(rootNode *sitter.Node, parsedFile *ParsedFile,
 	enumQuery := `(enum_declaration 
 		name: (identifier) @enum.name) @enum.def`
 
-	matches, err := p.tsParser.Query(rootNode, enumQuery, "java")
+	matches, err := p.tsParser.Query(rootNode, enumQuery, "java", content)
 	if err != nil {
 		return err
 	}
@@ -901,7 +901,7 @@ func (p *JavaParser) extractAnnotations(rootNode *sitter.Node, parsedFile *Parse
 	annotationQuery := `(annotation_type_declaration 
 		name: (identifier) @annotation.name) @annotation.def`
 
-	matches, err := p.tsParser.Query(rootNode, annotationQuery, "java")
+	matches, err := p.tsParser.Query(rootNode, annotationQuery, "java", content)
 	if err != nil {
 		return err
 	}
@@ -942,7 +942,7 @@ func (p *JavaParser) extractAnnotations(rootNode *sitter.Node, parsedFile *Parse
 	markerQuery := `(marker_annotation 
 		name: (identifier) @annotation.usage)`
 
-	matches, err = p.tsParser.Query(rootNode, markerQuery, "java")
+	matches, err = p.tsParser.Query(rootNode, markerQuery, "java", content)
 	if err == nil {
 		seenAnnotations := make(map[string]bool)
 		
@@ -1095,7 +1095,7 @@ func (p *JavaParser) extractCallRelationships(rootNode *sitter.Node, parsedFile 
 	callQuery := `(method_invocation 
 		name: (identifier) @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "java")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "java", content)
 	if err != nil {
 		return err
 	}
@@ -1122,7 +1122,7 @@ func (p *JavaParser) extractCallRelationships(rootNode *sitter.Node, parsedFile 
 	constructorQuery := `(object_creation_expression 
 		type: (type_identifier) @call.constructor)`
 
-	matches, err = p.tsParser.Query(rootNode, constructorQuery, "java")
+	matches, err = p.tsParser.Query(rootNode, constructorQuery, "java", content)
 	if err != nil {
 		return err
 	}

@@ -135,7 +135,7 @@ func (p *PythonParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedF
 	// Simple import: import module
 	importQuery := `(import_statement name: (dotted_name) @import.name)`
 
-	matches, err := p.tsParser.Query(rootNode, importQuery, "python")
+	matches, err := p.tsParser.Query(rootNode, importQuery, "python", content)
 	if err != nil {
 		return err
 	}
@@ -159,7 +159,7 @@ func (p *PythonParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedF
 	// From import: from module import name
 	fromImportQuery := `(import_from_statement module_name: (dotted_name) @import.module)`
 
-	matches, err = p.tsParser.Query(rootNode, fromImportQuery, "python")
+	matches, err = p.tsParser.Query(rootNode, fromImportQuery, "python", content)
 	if err != nil {
 		return err
 	}
@@ -218,7 +218,7 @@ func (p *PythonParser) extractFunctions(rootNode *sitter.Node, parsedFile *Parse
 	// Regular function definitions
 	funcQuery := `(function_definition name: (identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, "python")
+	matches, err := p.tsParser.Query(rootNode, funcQuery, "python", content)
 	if err != nil {
 		return err
 	}
@@ -277,7 +277,7 @@ func (p *PythonParser) extractFunctions(rootNode *sitter.Node, parsedFile *Parse
 func (p *PythonParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte) error {
 	classQuery := `(class_definition name: (identifier) @class.name) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, "python")
+	matches, err := p.tsParser.Query(rootNode, classQuery, "python", content)
 	if err != nil {
 		return err
 	}
@@ -625,7 +625,7 @@ func (p *PythonParser) extractCallRelationships(rootNode *sitter.Node, parsedFil
 	// Query for call expressions
 	query := `(call function: [(identifier) (attribute)] @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "python")
+	matches, err := p.tsParser.Query(rootNode, query, "python", content)
 	if err != nil {
 		return err
 	}

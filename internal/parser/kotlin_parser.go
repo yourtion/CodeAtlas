@@ -167,7 +167,7 @@ func (p *KotlinParser) extractPackage(rootNode *sitter.Node, parsedFile *ParsedF
 	// Query for package declaration
 	query := `(package_header (identifier) @package.name)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, query, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -255,7 +255,7 @@ func (p *KotlinParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedF
 	// Query for import statements
 	query := `(import_header (identifier) @import.path)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, query, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -340,7 +340,7 @@ func (p *KotlinParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedF
 	classQuery := `(class_declaration 
 		(type_identifier) @class.name) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, classQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -417,7 +417,7 @@ func (p *KotlinParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedF
 	objectQuery := `(object_declaration 
 		(type_identifier) @object.name) @object.def`
 
-	matches, err = p.tsParser.Query(rootNode, objectQuery, "kotlin")
+	matches, err = p.tsParser.Query(rootNode, objectQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -672,7 +672,7 @@ func (p *KotlinParser) extractFunctions(rootNode *sitter.Node, parsedFile *Parse
 	funcQuery := `(function_declaration 
 		(simple_identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, funcQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -816,7 +816,7 @@ func (p *KotlinParser) extractInterfaces(rootNode *sitter.Node, parsedFile *Pars
 		(modifiers)? 
 		(type_identifier) @interface.name) @interface.def`
 
-	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -948,7 +948,7 @@ func (p *KotlinParser) extractProperties(rootNode *sitter.Node, parsedFile *Pars
 		(variable_declaration 
 			(simple_identifier) @prop.name)) @prop.def`
 
-	matches, err := p.tsParser.Query(rootNode, propertyQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, propertyQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -997,7 +997,7 @@ func (p *KotlinParser) extractAnnotations(rootNode *sitter.Node, parsedFile *Par
 		(user_type 
 			(type_identifier) @annotation.name)) @annotation.def`
 
-	matches, err := p.tsParser.Query(rootNode, annotationQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, annotationQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -1105,7 +1105,7 @@ func (p *KotlinParser) extractCallRelationships(rootNode *sitter.Node, parsedFil
 	callQuery := `(call_expression 
 		(simple_identifier) @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "kotlin")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}
@@ -1134,7 +1134,7 @@ func (p *KotlinParser) extractCallRelationships(rootNode *sitter.Node, parsedFil
 	// 也减少跨语言同名裸名误关联。消解侧（mapper.resolveCandidate*）会取最后一段查符号候选。
 	navQuery := `(navigation_expression) @call.target`
 
-	matches, err = p.tsParser.Query(rootNode, navQuery, "kotlin")
+	matches, err = p.tsParser.Query(rootNode, navQuery, "kotlin", content)
 	if err != nil {
 		return err
 	}

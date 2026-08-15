@@ -1202,3 +1202,128 @@ export { App, Counter, fetchUser };
 		t.Errorf("Expected extends dependency from App to React.Component")
 	}
 }
+
+// TestJSParser_RequirePredicateFiltersNonRequireCalls 验证 CommonJS require 检测的
+// #eq? 谓词真正生效：带字符串参数的普通调用（如 emit("click")）不得被误判为 require 依赖。
+// 回归背景：Query 未调用 FilterPredicates 时，任何 ident("string") 调用都会被当成
+// require，把字符串参数当作 import 写入依赖图。
+func TestJSParser_RequirePredicateFiltersNonRequireCalls(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `const path = require('path');
+
+function setup(bus) {
+	bus.emit("click");
+	translate("greeting.key");
+	resolve("./local");
+}`
+	// 注意：resolve("./local") 是普通调用而非 require，其参数不应出现在依赖里。
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "predicate.js")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "predicate.js",
+		AbsPath:  tmpFile,
+		Language: "javascript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	var imports []ParsedDependency
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "import" {
+			imports = append(imports, dep)
+		}
+	}
+
+	if len(imports) != 1 {
+		t.Errorf("Expected exactly 1 import dependency (require('path')), got %d: %+v",
+			len(imports), imports)
+		return
+	}
+
+	if imports[0].Target != "path" {
+		t.Errorf("Expected import target 'path', got '%s'", imports[0].Target)
+	}
+}
+
+// TestJSParser_TSXFileUsesTSXGrammar 验证 .tsx 文件路由到 TSX grammar：
+// JSX 语法（<div>...</div>）仅 tsx grammar 支持，用 typescript grammar 解析会
+// 产生大量 ERROR 节点导致解析失败或符号提取质量差。
+func TestJSParser_TSXFileUsesTSXGrammar(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `import React from 'react';
+
+interface GreetingProps {
+	name: string;
+}
+
+export function Greeting({ name }: GreetingProps) {
+	return <div className="greeting">Hello, {name}!</div>;
+}
+
+export default function App() {
+	return <Greeting name="world" />;
+}`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "app.tsx")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	// scanner 对 .tsx 返回 "TypeScript"（与 .ts 相同），解析器需结合扩展名区分
+	scannedFile := ScannedFile{
+		Path:     "src/app.tsx",
+		AbsPath:  tmpFile,
+		Language: "TypeScript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed (tsx grammar routing broken?): %v", err)
+	}
+
+	if parsedFile.Language != "tsx" {
+		t.Errorf("Expected parsed language 'tsx', got '%s'", parsedFile.Language)
+	}
+
+	// JSX 组件应被提取为函数符号
+	found := map[string]bool{}
+	for _, sym := range parsedFile.Symbols {
+		found[sym.Name] = true
+	}
+	for _, expected := range []string{"Greeting", "App"} {
+		if !found[expected] {
+			t.Errorf("Component %q not found in symbols (got: %v)", expected, symbolNames(parsedFile))
+		}
+	}
+}
+
+func symbolNames(f *ParsedFile) []string {
+	names := make([]string, 0, len(f.Symbols))
+	for _, sym := range f.Symbols {
+		names = append(names, sym.Name)
+	}
+	return names
+}

@@ -31,8 +31,8 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 		}
 	}
 
-	// Determine language (js vs ts)
-	language := p.detectLanguage(file.Language)
+	// Determine language (js vs ts vs tsx)
+	language := p.detectLanguage(file.Language, file.Path)
 
 	// Parse with Tree-sitter
 	rootNode, parseErr := p.tsParser.Parse(content, language)
@@ -123,12 +123,17 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 	return parsedFile, nil
 }
 
-// detectLanguage determines whether to use JavaScript or TypeScript parser.
+// detectLanguage determines whether to use JavaScript, TypeScript or TSX parser.
 // 注意：scanner.DetermineLanguage 返回首字母大写形式（如 "TypeScript"），
 // 这里统一小写化后再匹配，避免大小写不一致导致 TS 被误判为 JS。
-func (p *JSParser) detectLanguage(lang string) string {
+// scanner 对 .ts 和 .tsx 返回相同的 "TypeScript"，无法凭语言标记区分，
+// 必须结合文件扩展名：.tsx 要用 tsx grammar（JSX 语法仅其支持）。
+func (p *JSParser) detectLanguage(lang string, path string) string {
+	if strings.HasSuffix(strings.ToLower(path), ".tsx") {
+		return "tsx"
+	}
 	switch strings.ToLower(lang) {
-	case "typescript", "ts", "tsx":
+	case "typescript", "ts":
 		return "typescript"
 	default:
 		return "javascript"
@@ -162,7 +167,7 @@ func (p *JSParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFile,
 	// ES6 imports
 	importQuery := `(import_statement source: (string) @import.source)`
 
-	matches, err := p.tsParser.Query(rootNode, importQuery, language)
+	matches, err := p.tsParser.Query(rootNode, importQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -188,7 +193,7 @@ func (p *JSParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFile,
 		function: (identifier) @func.name (#eq? @func.name "require")
 		arguments: (arguments (string) @require.source))`
 
-	matches, err = p.tsParser.Query(rootNode, requireQuery, language)
+	matches, err = p.tsParser.Query(rootNode, requireQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -233,7 +238,7 @@ func (p *JSParser) extractExports(rootNode *sitter.Node, parsedFile *ParsedFile,
 	// Export declarations (export function, export class, etc.)
 	exportQuery := `(export_statement) @export`
 
-	matches, err := p.tsParser.Query(rootNode, exportQuery, language)
+	matches, err := p.tsParser.Query(rootNode, exportQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -263,7 +268,7 @@ func (p *JSParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFil
 	// Regular function declarations
 	funcQuery := `(function_declaration name: (identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, language)
+	matches, err := p.tsParser.Query(rootNode, funcQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -312,7 +317,7 @@ func (p *JSParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFil
 		name: (identifier) @var.name
 		value: (function_expression) @func.def)`
 
-	matches, err = p.tsParser.Query(rootNode, funcExprQuery, language)
+	matches, err = p.tsParser.Query(rootNode, funcExprQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -376,7 +381,7 @@ func (p *JSParser) extractArrowFunctions(rootNode *sitter.Node, parsedFile *Pars
 		name: (identifier) @var.name
 		value: (arrow_function) @arrow.def)`
 
-	matches, err := p.tsParser.Query(rootNode, arrowQuery, language)
+	matches, err := p.tsParser.Query(rootNode, arrowQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -443,7 +448,7 @@ func (p *JSParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile,
 		classQuery = `(class_declaration name: (identifier) @class.name) @class.def`
 	}
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, language)
+	matches, err := p.tsParser.Query(rootNode, classQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -520,7 +525,7 @@ func (p *JSParser) extractTypeScriptTypes(rootNode *sitter.Node, parsedFile *Par
 		(enum_declaration name: (identifier) @ts.name) @ts.def
 	]`
 
-	matches, err := p.tsParser.Query(rootNode, query, language)
+	matches, err := p.tsParser.Query(rootNode, query, language, content)
 	if err != nil {
 		return err
 	}
@@ -872,7 +877,7 @@ func (p *JSParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *P
 		(new_expression constructor: [(identifier) (member_expression)] @call.target)
 	]`
 
-	matches, err := p.tsParser.Query(rootNode, query, language)
+	matches, err := p.tsParser.Query(rootNode, query, language, content)
 	if err != nil {
 		return err
 	}

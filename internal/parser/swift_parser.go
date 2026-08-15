@@ -179,7 +179,7 @@ func (p *SwiftParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFi
 	// Query for import declarations
 	query := `(import_declaration) @import.decl`
 
-	matches, err := p.tsParser.Query(rootNode, query, "swift")
+	matches, err := p.tsParser.Query(rootNode, query, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -219,7 +219,7 @@ func (p *SwiftParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFi
 	classQuery := `(class_declaration 
 		name: (type_identifier) @class.name) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, classQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -310,7 +310,7 @@ func (p *SwiftParser) extractStructs(rootNode *sitter.Node, parsedFile *ParsedFi
 	structQuery := `(class_declaration 
 		name: (type_identifier) @struct.name) @struct.def`
 
-	matches, err := p.tsParser.Query(rootNode, structQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, structQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -387,7 +387,7 @@ func (p *SwiftParser) extractEnums(rootNode *sitter.Node, parsedFile *ParsedFile
 	enumQuery := `(class_declaration 
 		name: (type_identifier) @enum.name) @enum.def`
 
-	matches, err := p.tsParser.Query(rootNode, enumQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, enumQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -466,7 +466,7 @@ func (p *SwiftParser) extractProtocols(rootNode *sitter.Node, parsedFile *Parsed
 	protocolQuery := `(protocol_declaration 
 		name: (type_identifier) @protocol.name) @protocol.def`
 
-	matches, err := p.tsParser.Query(rootNode, protocolQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, protocolQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -529,7 +529,7 @@ func (p *SwiftParser) extractExtensions(rootNode *sitter.Node, parsedFile *Parse
 	// Query for extension declarations (extensions use class_declaration node type)
 	extensionQuery := `(class_declaration) @extension.def`
 
-	matches, err := p.tsParser.Query(rootNode, extensionQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, extensionQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -622,7 +622,7 @@ func (p *SwiftParser) extractFunctions(rootNode *sitter.Node, parsedFile *Parsed
 	funcQuery := `(function_declaration 
 		name: (simple_identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, funcQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -674,7 +674,7 @@ func (p *SwiftParser) extractProperties(rootNode *sitter.Node, parsedFile *Parse
 		(pattern 
 			(simple_identifier) @prop.name)) @prop.def`
 
-	matches, err := p.tsParser.Query(rootNode, propertyQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, propertyQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -732,7 +732,7 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	callQuery := `(call_expression 
 		(simple_identifier) @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "swift")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "swift", content)
 	if err != nil {
 		return err
 	}
@@ -762,7 +762,7 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	// This handles optional chaining as well (e.g., object?.method())
 	navQuery := `(navigation_expression) @call.target`
 
-	matches, err = p.tsParser.Query(rootNode, navQuery, "swift")
+	matches, err = p.tsParser.Query(rootNode, navQuery, "swift", content)
 	if err != nil {
 		return err
 	}

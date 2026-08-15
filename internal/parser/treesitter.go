@@ -14,6 +14,7 @@ import (
 	"github.com/smacker/go-tree-sitter/kotlin"
 	"github.com/smacker/go-tree-sitter/python"
 	"github.com/smacker/go-tree-sitter/swift"
+	"github.com/smacker/go-tree-sitter/typescript/tsx"
 	"github.com/smacker/go-tree-sitter/typescript/typescript"
 	tree_sitter_objc "github.com/tree-sitter-grammars/tree-sitter-objc/bindings/go"
 )
@@ -24,6 +25,7 @@ type TreeSitterParser struct {
 	goParser     *sitter.Parser
 	jsParser     *sitter.Parser
 	tsParser     *sitter.Parser
+	tsxParser    *sitter.Parser
 	pythonParser *sitter.Parser
 
 	// Mobile language parsers
@@ -35,10 +37,11 @@ type TreeSitterParser struct {
 	cppParser    *sitter.Parser
 
 	// Existing languages
-	goLang *sitter.Language
-	jsLang *sitter.Language
-	tsLang *sitter.Language
-	pyLang *sitter.Language
+	goLang  *sitter.Language
+	jsLang  *sitter.Language
+	tsLang  *sitter.Language
+	tsxLang *sitter.Language
+	pyLang  *sitter.Language
 
 	// Mobile languages
 	kotlinLang *sitter.Language
@@ -67,6 +70,12 @@ func NewTreeSitterParser() (*TreeSitterParser, error) {
 	tsp.tsLang = typescript.GetLanguage()
 	tsp.tsParser = sitter.NewParser()
 	tsp.tsParser.SetLanguage(tsp.tsLang)
+
+	// Initialize TSX parser：JSX 语法仅 tsx grammar 支持，
+	// 用 typescript grammar 解析 .tsx 会产生大量 ERROR 节点
+	tsp.tsxLang = tsx.GetLanguage()
+	tsp.tsxParser = sitter.NewParser()
+	tsp.tsxParser.SetLanguage(tsp.tsxLang)
 
 	// Initialize Python parser
 	tsp.pyLang = python.GetLanguage()
@@ -120,8 +129,10 @@ func (p *TreeSitterParser) Parse(content []byte, language string) (*sitter.Node,
 		parser = p.goParser
 	case "javascript", "js", "jsx":
 		parser = p.jsParser
-	case "typescript", "ts", "tsx":
+	case "typescript", "ts":
 		parser = p.tsParser
+	case "tsx":
+		parser = p.tsxParser
 	case "python", "py":
 		parser = p.pythonParser
 	case "kotlin", "kt":
@@ -215,8 +226,11 @@ func errorByteRatio(root *sitter.Node, content []byte) float64 {
 	return float64(errorBytes) / float64(total)
 }
 
-// Query executes a Tree-sitter query on the given node and returns matches
-func (p *TreeSitterParser) Query(node *sitter.Node, queryString string, language string) ([]*sitter.QueryMatch, error) {
+// Query executes a Tree-sitter query on the given node and returns matches.
+// content 为节点所属的源文件内容，用于评估 query 谓词（如 #eq?）：
+// tree-sitter 的谓词由调用方过滤，不过滤的话带谓词的 query 会返回
+// 本应被谓词排除的 match（例如 require 检测会误匹配任意 foo("str") 调用）。
+func (p *TreeSitterParser) Query(node *sitter.Node, queryString string, language string, content []byte) ([]*sitter.QueryMatch, error) {
 	if node == nil {
 		return nil, fmt.Errorf("node is nil")
 	}
@@ -232,8 +246,10 @@ func (p *TreeSitterParser) Query(node *sitter.Node, queryString string, language
 		lang = p.goLang
 	case "javascript", "js", "jsx":
 		lang = p.jsLang
-	case "typescript", "ts", "tsx":
+	case "typescript", "ts":
 		lang = p.tsLang
+	case "tsx":
+		lang = p.tsxLang
 	case "python", "py":
 		lang = p.pyLang
 	case "kotlin", "kt":
@@ -268,6 +284,12 @@ func (p *TreeSitterParser) Query(node *sitter.Node, queryString string, language
 		match, ok := cursor.NextMatch()
 		if !ok {
 			break
+		}
+		// 丢弃不满足谓词的 match：FilterPredicates 原地过滤 captures，
+		// 全部被过滤掉的 match 没有剩余 capture，应跳过
+		match = cursor.FilterPredicates(match, content)
+		if len(match.Captures) == 0 {
+			continue
 		}
 		matches = append(matches, match)
 	}
