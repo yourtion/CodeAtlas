@@ -27,6 +27,10 @@ type SchemaMapper struct {
 	pendingDeps []pendingDependency
 	// fileID → 语言，用于跨语言同名符号消歧（同语言优先于跨语言）
 	fileLang map[string]string
+	// fileID → 文件级符号 ID（该文件的第一个符号，或为无符号文件创建的虚拟
+	// module 符号）。C/ObjC/Swift 的 import 依赖没有具体源符号（Source 为空），
+	// 回退挂到文件级符号——edges.source_id 是 UUID NOT NULL，空值会写入失败。
+	fileSymbols map[string]string
 	// 日志函数（消歧告警用），nil 则不记日志
 	warnLog func(format string, args ...interface{})
 }
@@ -52,6 +56,7 @@ func NewSchemaMapper() *SchemaMapper {
 		symbolCandidates: make(map[string][]symbolCandidate),
 		fileImports:      make(map[string]map[string]bool),
 		fileLang:         make(map[string]string),
+		fileSymbols:      make(map[string]string),
 	}
 }
 
@@ -89,6 +94,16 @@ func (m *SchemaMapper) CollectSymbols(parsed *parser.ParsedFile) (*File, error) 
 	seenIDs := make(map[string]bool, len(parsed.Symbols))
 	for _, parsedSymbol := range parsed.Symbols {
 		m.collectSymbolRecursive(parsedSymbol, fileID, parsed.Path, parsed.Language, file, seenIDs)
+	}
+
+	// 记录文件级符号（通常是解析器产出的第一个 module/package 符号）；
+	// 无符号文件若有依赖，补一个虚拟 module 符号，保证 import 边有 source 可挂。
+	if len(file.Symbols) > 0 {
+		m.fileSymbols[fileID] = file.Symbols[0].SymbolID
+	} else if len(parsed.Dependencies) > 0 {
+		fileSymbol := m.createFileSymbol(parsed.Path, fileID)
+		file.Symbols = append(file.Symbols, fileSymbol)
+		m.fileSymbols[fileID] = fileSymbol.SymbolID
 	}
 
 	// 收集外部模块符号（保持现有逻辑）
@@ -141,6 +156,28 @@ func (m *SchemaMapper) collectSymbolRecursive(parsedSymbol parser.ParsedSymbol, 
 	}
 }
 
+// createFileSymbol 为无符号文件创建虚拟 module 符号（如只有 #include 的 C 文件），
+// 作为该文件 import 边的 source 挂载点。
+func (m *SchemaMapper) createFileSymbol(path, fileID string) Symbol {
+	base := filepath.Base(path)
+	if ext := filepath.Ext(base); ext != "" {
+		base = base[:len(base)-len(ext)]
+	}
+	return Symbol{
+		SymbolID:  utils.GenerateDeterministicUUID(fmt.Sprintf("filesymbol:%s", fileID)),
+		FileID:    fileID,
+		Name:      base,
+		Kind:      SymbolModule,
+		Signature: fmt.Sprintf("file module: %s", path),
+		Span: Span{
+			StartLine: 1, // Validators 要求 start_line >= 1
+			EndLine:   1,
+			StartByte: 0,
+			EndByte:   0,
+		},
+	}
+}
+
 // collectFileImports records the import relations for a file
 func (m *SchemaMapper) collectFileImports(deps []parser.ParsedDependency, fileID string) {
 	for _, dep := range deps {
@@ -183,6 +220,11 @@ func (m *SchemaMapper) resolveEdge(pd pendingDependency) *DependencyEdge {
 	sourceID := m.resolveCandidateID(dep.Source, pd.SourceFileID, pd.SourceFilePath)
 
 	if dep.Type == "import" {
+		// C/ObjC/Swift 的 import 无具体源符号：回退到文件级符号，
+		// 保证 source_id 非空（edges.source_id 是 UUID NOT NULL）
+		if sourceID == "" {
+			sourceID = m.fileSymbols[pd.SourceFileID]
+		}
 		edgeType := m.mapEdgeType(dep.Type)
 		edgeID := utils.GenerateDeterministicUUID(fmt.Sprintf("edge:%s:%s:%s:%s", pd.SourceFilePath, dep.Type, dep.Target, dep.TargetModule))
 		targetID := m.resolveImportTarget(dep)
@@ -464,6 +506,8 @@ func (m *SchemaMapper) MapToSchema(parsed *parser.ParsedFile) (*File, []Dependen
 	m.symbolIDMap = make(map[string]string)
 	m.symbolCandidates = make(map[string][]symbolCandidate)
 	m.fileImports = make(map[string]map[string]bool)
+	m.fileLang = make(map[string]string)
+	m.fileSymbols = make(map[string]string)
 	m.pendingDeps = nil
 
 	file, err := m.CollectSymbols(parsed)

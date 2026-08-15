@@ -937,3 +937,84 @@ func TestCollectSymbols_DedupDuplicateChildren(t *testing.T) {
 		ids[s.SymbolID] = true
 	}
 }
+
+// TestResolveEdges_ImportEmptySourceFallsBackToFileSymbol 验证空 source 的
+// import 依赖（C/ObjC/Swift 的 #include/import 无具体源符号）回退挂到文件级符号：
+// edges.source_id 是 UUID NOT NULL，透传空值会导致整批边写入失败。
+func TestResolveEdges_ImportEmptySourceFallsBackToFileSymbol(t *testing.T) {
+	mapper := NewSchemaMapper()
+
+	// 场景 1：无符号文件（如只有 #include 的 C 头文件）——应创建虚拟 module 符号
+	parsedHeader := &parser.ParsedFile{
+		Path:     "utils.h",
+		Language: "c",
+		Content:  []byte("#include <stdio.h>\n"),
+		Symbols:  nil,
+		Dependencies: []parser.ParsedDependency{
+			{Type: "import", Source: "", Target: "stdio.h", TargetModule: "stdio.h", IsExternal: true},
+		},
+	}
+	file, err := mapper.CollectSymbols(parsedHeader)
+	if err != nil {
+		t.Fatalf("CollectSymbols 失败: %v", err)
+	}
+	if len(file.Symbols) != 1 {
+		t.Fatalf("无符号文件应补建 1 个虚拟 module 符号，got %d", len(file.Symbols))
+	}
+	if file.Symbols[0].Kind != SymbolModule {
+		t.Errorf("虚拟符号 kind 应为 module，got %s", file.Symbols[0].Kind)
+	}
+
+	edges, err := mapper.ResolveEdges()
+	if err != nil {
+		t.Fatalf("ResolveEdges 失败: %v", err)
+	}
+	if len(edges) != 1 {
+		t.Fatalf("应解析出 1 条 import 边，got %d", len(edges))
+	}
+	if edges[0].SourceID == "" {
+		t.Fatal("import 边 sourceID 不应为空（应回退到文件级符号）")
+	}
+	if edges[0].SourceID != file.Symbols[0].SymbolID {
+		t.Errorf("import 边 source 应回退到文件级符号 %s，got %s",
+			file.Symbols[0].SymbolID, edges[0].SourceID)
+	}
+}
+
+// TestResolveEdges_ImportEmptySourceUsesFirstSymbol 验证有符号文件的空 source
+// import 回退到该文件的第一个符号（通常是解析器产出的 module/package 符号）。
+func TestResolveEdges_ImportEmptySourceUsesFirstSymbol(t *testing.T) {
+	mapper := NewSchemaMapper()
+
+	parsedC := &parser.ParsedFile{
+		Path:     "main.c",
+		Language: "c",
+		Content:  []byte("#include \"utils.h\"\nint main() {}\n"),
+		Symbols: []parser.ParsedSymbol{
+			{Name: "main", Kind: "function",
+				Span: parser.ParsedSpan{StartLine: 2, StartByte: 20, EndLine: 2, EndByte: 32}},
+		},
+		Dependencies: []parser.ParsedDependency{
+			{Type: "import", Source: "", Target: "utils.h", TargetModule: "utils.h"},
+		},
+	}
+	file, err := mapper.CollectSymbols(parsedC)
+	if err != nil {
+		t.Fatalf("CollectSymbols 失败: %v", err)
+	}
+	if len(file.Symbols) != 1 {
+		t.Fatalf("有符号文件不应额外补建虚拟符号，got %d", len(file.Symbols))
+	}
+
+	edges, err := mapper.ResolveEdges()
+	if err != nil {
+		t.Fatalf("ResolveEdges 失败: %v", err)
+	}
+	if len(edges) != 1 {
+		t.Fatalf("应解析出 1 条 import 边，got %d", len(edges))
+	}
+	if edges[0].SourceID != file.Symbols[0].SymbolID {
+		t.Errorf("import 边 source 应回退到第一个符号，期望 %s got %s",
+			file.Symbols[0].SymbolID, edges[0].SourceID)
+	}
+}
