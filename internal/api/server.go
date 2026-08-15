@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -115,9 +114,6 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 		// File endpoints
 		v1.POST("/files", s.createFile)
 
-		// Commit endpoints
-		v1.POST("/commits", s.createCommit)
-
 		// QA endpoints
 		v1.POST("/qa", s.qaHandler.Ask)
 		v1.GET("/qa/chunks", s.qaHandler.GetChunks)
@@ -144,7 +140,9 @@ func (s *Server) healthCheck(c *gin.Context) {
 	})
 }
 
-// createRepository handles repository creation
+// createRepository handles repository creation.
+// 幂等：重名仓库直接返回已有记录（200），配合 CLI upload 的重复上传场景——
+// repositories.name 有唯一约束，直接 Create 会在二次上传时撞约束报 500。
 func (s *Server) createRepository(c *gin.Context) {
 	var req struct {
 		Name   string `json:"name" binding:"required"`
@@ -154,6 +152,17 @@ func (s *Server) createRepository(c *gin.Context) {
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx := c.Request.Context()
+
+	if existing, err := s.repoRepository.GetByName(ctx, req.Name); err != nil {
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create repository"})
+		return
+	} else if existing != nil {
+		c.JSON(http.StatusOK, existing)
 		return
 	}
 
@@ -169,36 +178,13 @@ func (s *Server) createRepository(c *gin.Context) {
 		Metadata: map[string]interface{}{},
 	}
 
-	ctx := context.Background()
 	if err := s.repoRepository.Create(ctx, repo); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create repository"})
 		return
 	}
 
 	c.JSON(http.StatusCreated, repo)
-}
-
-// getRepository retrieves a repository by ID
-func (s *Server) getRepository(c *gin.Context) {
-	repoID := c.Param("id")
-	if repoID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid repository ID"})
-		return
-	}
-
-	ctx := context.Background()
-	repo, err := s.repoRepository.GetByID(ctx, repoID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	if repo == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Repository not found"})
-		return
-	}
-
-	c.JSON(http.StatusOK, repo)
 }
 
 // createFile handles file creation
@@ -238,33 +224,12 @@ func (s *Server) createFile(c *gin.Context) {
 		Checksum: checksum,
 	}
 
-	ctx := context.Background()
+	ctx := c.Request.Context()
 	if err := s.fileRepository.Create(ctx, file); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create file"})
 		return
 	}
 
 	c.JSON(http.StatusCreated, file)
-}
-
-// createCommit handles commit creation
-func (s *Server) createCommit(c *gin.Context) {
-	var req struct {
-		RepositoryID int    `json:"repository_id" binding:"required"`
-		Hash         string `json:"hash" binding:"required"`
-		Author       string `json:"author" binding:"required"`
-		Email        string `json:"email" binding:"required"`
-		Message      string `json:"message" binding:"required"`
-		Timestamp    string `json:"timestamp" binding:"required"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	// Parse timestamp
-	// TODO: Implement proper timestamp parsing
-
-	c.JSON(http.StatusNotImplemented, gin.H{"error": "Not implemented yet"})
 }
