@@ -1327,3 +1327,66 @@ func symbolNames(f *ParsedFile) []string {
 	}
 	return names
 }
+
+// TestJSParser_ModernJSFileVariants 验证 .mjs/.cjs/.mts/.cts 文件能端到端解析：
+// 这些扩展名此前不在 scanner 的 languageMap，会被静默跳过不索引。
+func TestJSParser_ModernJSFileVariants(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+	jsParser := NewJSParser(tsParser)
+
+	tsContent := `export interface Config {
+	debug: boolean;
+}
+
+export function loadConfig(): Config {
+	return { debug: false };
+}`
+	jsContent := `import path from 'path';
+
+export default function resolve(base) {
+	return path.resolve(base);
+}`
+
+	cases := []struct {
+		ext         string
+		language    string // scanner 返回的语言标记
+		content     string
+		wantSymbol  string
+		wantKind    string
+	}{
+		{".mts", "TypeScript", tsContent, "loadConfig", "function"},
+		{".cts", "TypeScript", tsContent, "loadConfig", "function"},
+		{".mjs", "JavaScript", jsContent, "resolve", "function"},
+		{".cjs", "JavaScript", jsContent, "resolve", "function"},
+	}
+
+	for _, c := range cases {
+		t.Run(c.ext, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			tmpFile := filepath.Join(tmpDir, "file"+c.ext)
+			if err := os.WriteFile(tmpFile, []byte(c.content), 0644); err != nil {
+				t.Fatalf("write test file: %v", err)
+			}
+			scannedFile := ScannedFile{
+				Path:     "src/file" + c.ext,
+				AbsPath:  tmpFile,
+				Language: c.language,
+				Size:     int64(len(c.content)),
+			}
+			parsedFile, err := jsParser.Parse(scannedFile)
+			if err != nil {
+				t.Fatalf("Parse failed: %v", err)
+			}
+			for _, sym := range parsedFile.Symbols {
+				if sym.Name == c.wantSymbol && sym.Kind == c.wantKind {
+					return
+				}
+			}
+			t.Errorf("symbol %s (%s) not found in %s file (got: %v)",
+				c.wantSymbol, c.wantKind, c.ext, symbolNames(parsedFile))
+		})
+	}
+}

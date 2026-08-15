@@ -94,3 +94,33 @@ func TestScan_SkipsUnsupportedLanguages(t *testing.T) {
 		t.Errorf("扫描结果应只含 app.ts，实际: %v", paths)
 	}
 }
+
+// TestDetermineLanguage_ModernJSVariants 验证现代 JS/TS 扩展名不被误判为 Unknown：
+// .mjs/.cjs（ESM/CommonJS 变体）与 .mts/.cts（TS 变体）此前不在 languageMap，
+// 会被 IsSupportedLanguage 过滤而静默跳过不索引。
+func TestDetermineLanguage_ModernJSVariants(t *testing.T) {
+	cases := []struct {
+		ext  string
+		want string
+	}{
+		{".mjs", "JavaScript"},
+		{".cjs", "JavaScript"},
+		{".mts", "TypeScript"},
+		{".cts", "TypeScript"},
+		{".js", "JavaScript"},
+		{".ts", "TypeScript"},
+		{".tsx", "TypeScript"},
+		{".jsx", "JavaScript"},
+	}
+	for _, c := range cases {
+		t.Run(c.ext, func(t *testing.T) {
+			got := DetermineLanguage("src/file" + c.ext)
+			if got != c.want {
+				t.Errorf("DetermineLanguage(*%s) = %q, want %q", c.ext, got, c.want)
+			}
+			if !IsSupportedLanguage(got) {
+				t.Errorf("DetermineLanguage(*%s) = %q 应为受支持语言", c.ext, got)
+			}
+		})
+	}
+}

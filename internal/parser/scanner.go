@@ -258,7 +258,11 @@ func determineLanguage(path string) string {
 		// Existing languages
 		".go":  "Go",
 		".js":  "JavaScript",
+		".mjs": "JavaScript", // ES Module
+		".cjs": "JavaScript", // CommonJS
 		".ts":  "TypeScript",
+		".mts": "TypeScript", // TS ES Module
+		".cts": "TypeScript", // TS CommonJS
 		".jsx": "JavaScript",
 		".tsx": "TypeScript",
 		".py":  "Python",
