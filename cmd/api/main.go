@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"fmt"
+	"net/http"
 	"os"
 	"time"
 
@@ -137,7 +137,19 @@ func main() {
 		utils.Field{Key: "host", Value: cfg.API.Host},
 	)
 
-	if err := r.Run(fmt.Sprintf(":%d", cfg.API.Port)); err != nil {
+	// 显式 http.Server 而非 r.Run：
+	// - Addr 用 host:port（API_HOST 此前被忽略，配置 127.0.0.1 仍会监听所有接口）
+	// - ReadHeaderTimeout 防慢速 header 攻击（slowloris）；
+	//   Read/WriteTimeout 保持无限：索引 payload 巨大且 POST /index 同步长跑，
+	//   设有限超时会误杀正常请求，body 上限由路由层 MaxBytesReader 控制。
+	srv := &http.Server{
+		Addr:              address,
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		logger.ErrorWithFields("Failed to start server", err,
 			utils.Field{Key: "address", Value: address},
 		)

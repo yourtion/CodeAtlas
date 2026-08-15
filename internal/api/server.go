@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/yourtionguo/CodeAtlas/internal/api/handlers"
 	"github.com/yourtionguo/CodeAtlas/internal/api/middleware"
+	"github.com/yourtionguo/CodeAtlas/internal/utils"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -66,6 +67,9 @@ func (s *Server) SetupRouter() *gin.Engine {
 	// Add logging middleware
 	r.Use(middleware.Logging())
 
+	// Limit request body size. Gin 默认不限制 body，超大请求会耗尽内存。
+	r.Use(limitBodySize(maxRequestBodyBytes))
+
 	// Add CORS middleware
 	corsConfig := middleware.NewCORSConfig(s.config.CORSOrigins)
 	r.Use(middleware.CORS(corsConfig))
@@ -117,6 +121,18 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 		// QA endpoints
 		v1.POST("/qa", s.qaHandler.Ask)
 		v1.GET("/qa/chunks", s.qaHandler.GetChunks)
+	}
+}
+
+// maxRequestBodyBytes 限制单请求体大小（512MB）。索引端点的 parse_output JSON
+// 随仓库规模增长（AST 节点全量序列化），需要足够大；但无上限会被异常客户端撑爆内存。
+const maxRequestBodyBytes = 512 << 20
+
+// limitBodySize caps the request body at limit bytes
+func limitBodySize(limit int64) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
+		c.Next()
 	}
 }
 
@@ -200,13 +216,26 @@ func (s *Server) createFile(c *gin.Context) {
 		return
 	}
 
+	// checksum 从上传内容计算：增量索引依赖 checksum 对比，
+	// 空 checksum 会让该文件每次都被判定为"已变更"而重复处理。
+	checksum := utils.SHA256Checksum([]byte(req.Content))
+	size := req.Size
+	if size == 0 {
+		size = int64(len(req.Content))
+	}
+	language := req.Language
+	if language == "" {
+		// files.language 是 NOT NULL，空值插入会被数据库拒绝
+		language = "unknown"
+	}
+
 	file := &models.File{
 		FileID:   uuid.New().String(),
 		RepoID:   req.RepositoryID,
 		Path:     req.Path,
-		Language: req.Language,
-		Size:     req.Size,
-		Checksum: "", // TODO: Calculate checksum from content
+		Language: language,
+		Size:     size,
+		Checksum: checksum,
 	}
 
 	ctx := context.Background()
