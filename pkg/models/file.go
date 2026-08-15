@@ -232,6 +232,41 @@ func (r *FileRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, files []
 	return nil
 }
 
+// DeleteByRepoAndPathsTx deletes files by (repo_id, path) within a transaction.
+// symbols/ast_nodes/edges 通过外键 ON DELETE CASCADE 随文件行级联删除；
+// vectors/summaries 无外键，需在此手动清理（当前向量 entity_type 固定为 'symbol'）。
+// 用于重新索引前的 delete-then-insert：file_id 由 path+checksum 派生，
+// 内容变化会生成新 file_id，不先删旧行则新 file_id 的符号写入会违反外键。
+// 返回删除的文件行数。
+func (r *FileRepository) DeleteByRepoAndPathsTx(ctx context.Context, tx *sql.Tx, repoID string, paths []string) (int64, error) {
+	if len(paths) == 0 {
+		return 0, nil
+	}
+
+	_, err := tx.ExecContext(ctx, `
+		DELETE FROM vectors
+		WHERE entity_type = 'symbol'
+		  AND entity_id IN (
+			SELECT s.symbol_id FROM symbols s
+			JOIN files f ON s.file_id = f.file_id
+			WHERE f.repo_id = $1 AND f.path = ANY($2)
+		  )
+	`, repoID, pq.Array(paths))
+	if err != nil {
+		return 0, fmt.Errorf("failed to delete vectors of stale files: %w", err)
+	}
+
+	res, err := tx.ExecContext(ctx, `
+		DELETE FROM files
+		WHERE repo_id = $1 AND path = ANY($2)
+	`, repoID, pq.Array(paths))
+	if err != nil {
+		return 0, fmt.Errorf("failed to delete stale files: %w", err)
+	}
+
+	return res.RowsAffected()
+}
+
 // GetChangedFiles returns files that have different checksums (for incremental updates)
 func (r *FileRepository) GetChangedFiles(ctx context.Context, repoID string, fileChecksums map[string]string) ([]*File, error) {
 	if len(fileChecksums) == 0 {
