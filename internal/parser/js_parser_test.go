@@ -961,6 +961,117 @@ const arrowCaller = () => {
 	}
 }
 
+// TestJSParser_ExtractNewExpressionCalls 验证 new 表达式（构造调用）被提取为 call 边。
+// 历史上 extractCallRelationships 的 query 只匹配 call_expression，完全漏掉 new Foo()，
+// 导致项目内类构造调用（如 new ServiceError()）无法建立到 class 符号的关联。
+func TestJSParser_ExtractNewExpressionCalls(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `class ServiceError extends Error {
+		constructor(msg) {
+			super(msg);
+		}
+	}
+
+	class Factory {
+		create() {
+			return new ServiceError("boom");
+		}
+	}
+
+	function build() {
+		const f = new Factory();
+		return f.create();
+	}
+	`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "test.ts")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "test.ts",
+		AbsPath:  tmpFile,
+		Language: "TypeScript", // 模拟真实数据流（scanner 返回首字母大写）
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	// 收集所有 call 依赖的 target
+	targets := make(map[string]bool)
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "call" {
+			targets[dep.Target] = true
+		}
+	}
+
+	// new ServiceError() → target "ServiceError"
+	// new Factory() → target "Factory"
+	// super(msg) → target "super"（构造器内的 super 调用）
+	for _, want := range []string{"ServiceError", "Factory"} {
+		if !targets[want] {
+			t.Errorf("期望 new 表达式产生 call target %q，未找到。所有 target: %v", want, targets)
+		}
+	}
+}
+
+// TestJSParser_ExtractNewExpressionMemberCall 验证 new obj.Foo() 这种带 receiver 的
+// 构造调用也被提取（target 为 "obj.Foo"，消解时取末段 Foo）。
+func TestJSParser_ExtractNewExpressionMemberCall(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `const mod = { Impl: class {} };
+function make() {
+	return new mod.Impl();
+}
+`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "test.ts")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "test.ts",
+		AbsPath:  tmpFile,
+		Language: "TypeScript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	found := false
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "call" && strings.Contains(dep.Target, "Impl") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Error("期望 new mod.Impl() 产生含 'Impl' 的 call target，未找到")
+	}
+}
+
 func TestJSParser_ComplexExample(t *testing.T) {
 	tsParser, err := NewTreeSitterParser()
 	if err != nil {
@@ -1089,5 +1200,193 @@ export { App, Counter, fetchUser };
 
 	if !extendsFound {
 		t.Errorf("Expected extends dependency from App to React.Component")
+	}
+}
+
+// TestJSParser_RequirePredicateFiltersNonRequireCalls 验证 CommonJS require 检测的
+// #eq? 谓词真正生效：带字符串参数的普通调用（如 emit("click")）不得被误判为 require 依赖。
+// 回归背景：Query 未调用 FilterPredicates 时，任何 ident("string") 调用都会被当成
+// require，把字符串参数当作 import 写入依赖图。
+func TestJSParser_RequirePredicateFiltersNonRequireCalls(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `const path = require('path');
+
+function setup(bus) {
+	bus.emit("click");
+	translate("greeting.key");
+	resolve("./local");
+}`
+	// 注意：resolve("./local") 是普通调用而非 require，其参数不应出现在依赖里。
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "predicate.js")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	scannedFile := ScannedFile{
+		Path:     "predicate.js",
+		AbsPath:  tmpFile,
+		Language: "javascript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+
+	var imports []ParsedDependency
+	for _, dep := range parsedFile.Dependencies {
+		if dep.Type == "import" {
+			imports = append(imports, dep)
+		}
+	}
+
+	if len(imports) != 1 {
+		t.Errorf("Expected exactly 1 import dependency (require('path')), got %d: %+v",
+			len(imports), imports)
+		return
+	}
+
+	if imports[0].Target != "path" {
+		t.Errorf("Expected import target 'path', got '%s'", imports[0].Target)
+	}
+}
+
+// TestJSParser_TSXFileUsesTSXGrammar 验证 .tsx 文件路由到 TSX grammar：
+// JSX 语法（<div>...</div>）仅 tsx grammar 支持，用 typescript grammar 解析会
+// 产生大量 ERROR 节点导致解析失败或符号提取质量差。
+func TestJSParser_TSXFileUsesTSXGrammar(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+
+	jsParser := NewJSParser(tsParser)
+
+	code := `import React from 'react';
+
+interface GreetingProps {
+	name: string;
+}
+
+export function Greeting({ name }: GreetingProps) {
+	return <div className="greeting">Hello, {name}!</div>;
+}
+
+export default function App() {
+	return <Greeting name="world" />;
+}`
+
+	tmpDir := t.TempDir()
+	tmpFile := filepath.Join(tmpDir, "app.tsx")
+	if err := os.WriteFile(tmpFile, []byte(code), 0644); err != nil {
+		t.Fatalf("Failed to write test file: %v", err)
+	}
+
+	// scanner 对 .tsx 返回 "TypeScript"（与 .ts 相同），解析器需结合扩展名区分
+	scannedFile := ScannedFile{
+		Path:     "src/app.tsx",
+		AbsPath:  tmpFile,
+		Language: "TypeScript",
+		Size:     int64(len(code)),
+	}
+
+	parsedFile, err := jsParser.Parse(scannedFile)
+	if err != nil {
+		t.Fatalf("Parse failed (tsx grammar routing broken?): %v", err)
+	}
+
+	if parsedFile.Language != "tsx" {
+		t.Errorf("Expected parsed language 'tsx', got '%s'", parsedFile.Language)
+	}
+
+	// JSX 组件应被提取为函数符号
+	found := map[string]bool{}
+	for _, sym := range parsedFile.Symbols {
+		found[sym.Name] = true
+	}
+	for _, expected := range []string{"Greeting", "App"} {
+		if !found[expected] {
+			t.Errorf("Component %q not found in symbols (got: %v)", expected, symbolNames(parsedFile))
+		}
+	}
+}
+
+func symbolNames(f *ParsedFile) []string {
+	names := make([]string, 0, len(f.Symbols))
+	for _, sym := range f.Symbols {
+		names = append(names, sym.Name)
+	}
+	return names
+}
+
+// TestJSParser_ModernJSFileVariants 验证 .mjs/.cjs/.mts/.cts 文件能端到端解析：
+// 这些扩展名此前不在 scanner 的 languageMap，会被静默跳过不索引。
+func TestJSParser_ModernJSFileVariants(t *testing.T) {
+	tsParser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create Tree-sitter parser: %v", err)
+	}
+	jsParser := NewJSParser(tsParser)
+
+	tsContent := `export interface Config {
+	debug: boolean;
+}
+
+export function loadConfig(): Config {
+	return { debug: false };
+}`
+	jsContent := `import path from 'path';
+
+export default function resolve(base) {
+	return path.resolve(base);
+}`
+
+	cases := []struct {
+		ext         string
+		language    string // scanner 返回的语言标记
+		content     string
+		wantSymbol  string
+		wantKind    string
+	}{
+		{".mts", "TypeScript", tsContent, "loadConfig", "function"},
+		{".cts", "TypeScript", tsContent, "loadConfig", "function"},
+		{".mjs", "JavaScript", jsContent, "resolve", "function"},
+		{".cjs", "JavaScript", jsContent, "resolve", "function"},
+	}
+
+	for _, c := range cases {
+		t.Run(c.ext, func(t *testing.T) {
+			tmpDir := t.TempDir()
+			tmpFile := filepath.Join(tmpDir, "file"+c.ext)
+			if err := os.WriteFile(tmpFile, []byte(c.content), 0644); err != nil {
+				t.Fatalf("write test file: %v", err)
+			}
+			scannedFile := ScannedFile{
+				Path:     "src/file" + c.ext,
+				AbsPath:  tmpFile,
+				Language: c.language,
+				Size:     int64(len(c.content)),
+			}
+			parsedFile, err := jsParser.Parse(scannedFile)
+			if err != nil {
+				t.Fatalf("Parse failed: %v", err)
+			}
+			for _, sym := range parsedFile.Symbols {
+				if sym.Name == c.wantSymbol && sym.Kind == c.wantKind {
+					return
+				}
+			}
+			t.Errorf("symbol %s (%s) not found in %s file (got: %v)",
+				c.wantSymbol, c.wantKind, c.ext, symbolNames(parsedFile))
+		})
 	}
 }

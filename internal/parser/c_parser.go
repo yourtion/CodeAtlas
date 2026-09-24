@@ -189,7 +189,7 @@ func (p *CParser) extractIncludes(rootNode *sitter.Node, parsedFile *ParsedFile,
 	// Query for preproc_include directives
 	includeQuery := `(preproc_include) @include.decl`
 
-	matches, err := p.tsParser.Query(rootNode, includeQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, includeQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -247,7 +247,7 @@ func (p *CParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFile
 			declarator: (identifier) @func.name)) @func.def`
 
 	// Extract declarations
-	declMatches, err := p.tsParser.Query(rootNode, declQuery, "c")
+	declMatches, err := p.tsParser.Query(rootNode, declQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -282,7 +282,7 @@ func (p *CParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFile
 	}
 
 	// Extract definitions
-	defMatches, err := p.tsParser.Query(rootNode, defQuery, "c")
+	defMatches, err := p.tsParser.Query(rootNode, defQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -347,7 +347,7 @@ func (p *CParser) extractStructs(rootNode *sitter.Node, parsedFile *ParsedFile, 
 		name: (type_identifier) @struct.name
 		body: (field_declaration_list) @struct.body) @struct.def`
 
-	matches, err := p.tsParser.Query(rootNode, structQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, structQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -459,7 +459,7 @@ func (p *CParser) extractUnions(rootNode *sitter.Node, parsedFile *ParsedFile, c
 		name: (type_identifier) @union.name
 		body: (field_declaration_list) @union.body) @union.def`
 
-	matches, err := p.tsParser.Query(rootNode, unionQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, unionQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -508,7 +508,7 @@ func (p *CParser) extractEnums(rootNode *sitter.Node, parsedFile *ParsedFile, co
 		name: (type_identifier) @enum.name
 		body: (enumerator_list) @enum.body) @enum.def`
 
-	matches, err := p.tsParser.Query(rootNode, enumQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, enumQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -596,7 +596,7 @@ func (p *CParser) extractTypedefs(rootNode *sitter.Node, parsedFile *ParsedFile,
 	typedefQuery := `(type_definition
 		declarator: (type_identifier) @typedef.name) @typedef.def`
 
-	matches, err := p.tsParser.Query(rootNode, typedefQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, typedefQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -639,7 +639,7 @@ func (p *CParser) extractMacros(rootNode *sitter.Node, parsedFile *ParsedFile, c
 	macroQuery := `(preproc_def
 		name: (identifier) @macro.name) @macro.def`
 
-	matches, err := p.tsParser.Query(rootNode, macroQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, macroQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -677,7 +677,7 @@ func (p *CParser) extractMacros(rootNode *sitter.Node, parsedFile *ParsedFile, c
 	funcMacroQuery := `(preproc_function_def
 		name: (identifier) @macro.name) @macro.def`
 
-	matches, err = p.tsParser.Query(rootNode, funcMacroQuery, "c")
+	matches, err = p.tsParser.Query(rootNode, funcMacroQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -897,7 +897,7 @@ func (p *CParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *Pa
 	callQuery := `(call_expression
 		function: (identifier) @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "c")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "c", content)
 	if err != nil {
 		return err
 	}
@@ -927,7 +927,7 @@ func (p *CParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *Pa
 	funcPtrQuery := `(call_expression
 		function: (pointer_expression) @call.target)`
 
-	matches, err = p.tsParser.Query(rootNode, funcPtrQuery, "c")
+	matches, err = p.tsParser.Query(rootNode, funcPtrQuery, "c", content)
 	if err != nil {
 		return err
 	}

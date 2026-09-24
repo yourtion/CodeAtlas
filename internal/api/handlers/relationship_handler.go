@@ -91,11 +91,8 @@ func (h *RelationshipHandler) GetCallers(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve symbol",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
 	if symbol == nil {
@@ -115,11 +112,8 @@ func (h *RelationshipHandler) getCallersSQL(c *gin.Context, symbolID string) {
 	ctx := c.Request.Context()
 
 	edges, err := h.edgeRepo.GetCallersWithDetails(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve callers",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve callers", err)
 		return
 	}
 
@@ -152,11 +146,8 @@ func (h *RelationshipHandler) GetCallees(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve symbol",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
 	if symbol == nil {
@@ -176,11 +167,8 @@ func (h *RelationshipHandler) getCalleesSQL(c *gin.Context, symbolID string) {
 	ctx := c.Request.Context()
 
 	edges, err := h.edgeRepo.GetCalleesWithDetails(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve callees",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve callees", err)
 		return
 	}
 
@@ -213,11 +201,8 @@ func (h *RelationshipHandler) GetDependencies(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve symbol",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
 	if symbol == nil {
@@ -239,21 +224,15 @@ func (h *RelationshipHandler) getDependenciesSQL(c *gin.Context, symbolID string
 
 	// 1. 内部符号依赖（有 target_id，JOIN 取详情）
 	internalDeps, err := h.edgeRepo.GetDependenciesWithDetails(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve dependencies",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve dependencies", err)
 		return
 	}
 
 	// 2. 外部模块依赖（无 target_id，仅有 target_module，如未解析的 import）
 	externalDeps, err := h.edgeRepo.GetExternalDependencies(ctx, symbolID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve external dependencies",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve external dependencies", err)
 		return
 	}
 
@@ -299,11 +278,8 @@ func (h *RelationshipHandler) GetFileSymbols(c *gin.Context) {
 
 	// Verify file exists
 	file, err := h.fileRepo.GetByID(ctx, fileID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve file",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve file", err)
 		return
 	}
 	if file == nil {
@@ -315,11 +291,8 @@ func (h *RelationshipHandler) GetFileSymbols(c *gin.Context) {
 
 	// Get all symbols for the file
 	symbols, err := h.symbolRepo.GetByFileID(ctx, fileID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve symbols",
-			"details": err.Error(),
-		})
+if err != nil {
+		internalError(c, "Failed to retrieve symbols", err)
 		return
 	}
 
@@ -392,7 +365,7 @@ func (h *RelationshipHandler) verifySymbol(c *gin.Context) (string, bool) {
 	ctx := c.Request.Context()
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve symbol", "details": err.Error()})
+		internalError(c, "Failed to retrieve symbol", err)
 		return "", false
 	}
 	if symbol == nil {
@@ -436,7 +409,7 @@ func (h *RelationshipHandler) GetTransitiveCallees(c *gin.Context) {
 	depth := parseDepthParam(c)
 	reachable, err := h.edgeRepo.GetTransitiveCallees(c.Request.Context(), symbolID, depth)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve transitive callees", "details": err.Error()})
+		internalError(c, "Failed to retrieve transitive callees", err)
 		return
 	}
 	toReachableResponse(c, reachable, depth)
@@ -456,7 +429,7 @@ func (h *RelationshipHandler) GetTransitiveCallers(c *gin.Context) {
 	depth := parseDepthParam(c)
 	reachable, err := h.edgeRepo.GetTransitiveCallers(c.Request.Context(), symbolID, depth)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve transitive callers", "details": err.Error()})
+		internalError(c, "Failed to retrieve transitive callers", err)
 		return
 	}
 	toReachableResponse(c, reachable, depth)

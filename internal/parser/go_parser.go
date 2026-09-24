@@ -192,7 +192,7 @@ func (p *GoParser) extractPackage(rootNode *sitter.Node, parsedFile *ParsedFile)
 func (p *GoParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte) error {
 	query := `(import_spec path: (interpreted_string_literal) @import.path)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -321,7 +321,7 @@ func (p *GoParser) findModulePathFromGoMod(filePath string) string {
 func (p *GoParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte) error {
 	query := `(function_declaration name: (identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -365,7 +365,7 @@ func (p *GoParser) extractMethods(rootNode *sitter.Node, parsedFile *ParsedFile,
 		receiver: (parameter_list) @method.receiver 
 		name: (field_identifier) @method.name) @method.def`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -413,7 +413,7 @@ func (p *GoParser) extractStructs(rootNode *sitter.Node, parsedFile *ParsedFile,
 			name: (type_identifier) @struct.name 
 			type: (struct_type) @struct.body)) @struct.def`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -462,7 +462,7 @@ func (p *GoParser) extractInterfaces(rootNode *sitter.Node, parsedFile *ParsedFi
 			name: (type_identifier) @interface.name 
 			type: (interface_type) @interface.body)) @interface.def`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -510,7 +510,7 @@ func (p *GoParser) extractTypes(rootNode *sitter.Node, parsedFile *ParsedFile, c
 		(type_spec 
 			name: (type_identifier) @type.name)) @type.def`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}
@@ -708,7 +708,7 @@ func (p *GoParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *P
 	// Query for call expressions
 	query := `(call_expression function: [(identifier) (selector_expression)] @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, query, "go")
+	matches, err := p.tsParser.Query(rootNode, query, "go", content)
 	if err != nil {
 		return err
 	}

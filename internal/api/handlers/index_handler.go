@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -129,11 +128,11 @@ func (h *IndexHandler) Index(c *gin.Context) {
 	}
 
 	// Run indexing
-	ctx := context.Background()
+	ctx := c.Request.Context()
 	result, err := idx.Index(ctx, &req.ParseOutput)
-	
+
 	if err != nil {
-		
+
 		// Check if it's a validation error
 		if result != nil && result.Status == "failed" {
 			c.JSON(http.StatusBadRequest, gin.H{
@@ -144,9 +143,9 @@ func (h *IndexHandler) Index(c *gin.Context) {
 		}
 
 		// Other errors
+		c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Indexing failed",
-			"details": err.Error(),
+			"error": "Indexing failed",
 		})
 		return
 	}

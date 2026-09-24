@@ -322,7 +322,7 @@ func multiply(x, y int) int {
 
 	// Query for function declarations
 	queryString := `(function_declaration name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "go")
+	matches, err := parser.Query(node, queryString, "go", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -351,7 +351,7 @@ const add = (a, b) => a + b;`
 
 	// Query for function declarations
 	queryString := `(function_declaration name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "javascript")
+	matches, err := parser.Query(node, queryString, "javascript", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -380,7 +380,7 @@ def add(a, b):
 
 	// Query for function definitions
 	queryString := `(function_definition name: (identifier) @func.name)`
-	matches, err := parser.Query(node, queryString, "python")
+	matches, err := parser.Query(node, queryString, "python", []byte(content))
 	if err != nil {
 		t.Fatalf("Failed to execute query: %v", err)
 	}
@@ -406,7 +406,7 @@ func main() {}`
 	}
 
 	// Invalid query syntax
-	_, err = parser.Query(node, "(invalid query", "go")
+	_, err = parser.Query(node, "(invalid query", "go", []byte(content))
 	if err == nil {
 		t.Error("Expected error for invalid query")
 	}
@@ -418,7 +418,7 @@ func TestQuery_NilNode(t *testing.T) {
 		t.Fatalf("Failed to create parser: %v", err)
 	}
 
-	_, err = parser.Query(nil, "(function_declaration)", "go")
+	_, err = parser.Query(nil, "(function_declaration)", "go", nil)
 	if err == nil {
 		t.Error("Expected error for nil node")
 	}
@@ -436,7 +436,7 @@ func TestQuery_EmptyQuery(t *testing.T) {
 		t.Fatalf("Failed to parse content: %v", err)
 	}
 
-	_, err = parser.Query(node, "", "go")
+	_, err = parser.Query(node, "", "go", []byte(content))
 	if err == nil {
 		t.Error("Expected error for empty query")
 	}
@@ -454,8 +454,87 @@ func TestQuery_UnsupportedLanguage(t *testing.T) {
 		t.Fatalf("Failed to parse content: %v", err)
 	}
 
-	_, err = parser.Query(node, "(function_declaration)", "rust")
+	_, err = parser.Query(node, "(function_declaration)", "rust", []byte(content))
 	if err == nil {
 		t.Error("Expected error for unsupported language")
+	}
+}
+
+// TestErrorByteRatio 验证错误占比阈值化判定的边界行为：
+// HasError() 是全有/全无标志，errorByteRatio + 0.3 阈值把局部语法瑕疵
+// （MISSING/小错误）与整文件无法解析区分开，避免多语言/新语法文件被整文件丢弃。
+func TestErrorByteRatio(t *testing.T) {
+	parser, err := NewTreeSitterParser()
+	if err != nil {
+		t.Fatalf("Failed to create parser: %v", err)
+	}
+
+	// 合法大文件，用于稀释局部错误
+	validBody := "function f() { return 1; }\n"
+	bigValid := ""
+	for i := 0; i < 60; i++ {
+		bigValid += validBody
+	}
+
+	tests := []struct {
+		name           string
+		content        string
+		expectParseErr bool
+		ratioMin       float64
+		ratioMax       float64
+	}{
+		{
+			name:           "clean code has zero ratio",
+			content:        "function f() { return 1; }",
+			expectParseErr: false,
+			ratioMin:       0, ratioMax: 0,
+		},
+		{
+			// MISSING 表达式（let x = ;）触发 HasError 但占比远低于阈值：
+			// 不应升级为整文件错误
+			name:           "missing expression stays below threshold",
+			content:        "let x = ;",
+			expectParseErr: false,
+			ratioMin:       0, ratioMax: errorRatioThreshold,
+		},
+		{
+			// 大文件中的一处局部错误：占比极低，照常提取符号
+			name:           "local error in large file stays below threshold",
+			content:        bigValid + "let x = ;;\n",
+			expectParseErr: false,
+			ratioMin:       0, ratioMax: errorRatioThreshold,
+		},
+		{
+			// 完全无法解析的内容：占比达到阈值，报错但仍返回 node 供诊断
+			name:           "garbage exceeds threshold",
+			content:        "((((( %%%$#@ !! ~~~ ((((( %%%$#@ !! ~~~ ",
+			expectParseErr: true,
+			ratioMin:       errorRatioThreshold, ratioMax: 1.0,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			node, parseErr := parser.Parse([]byte(tt.content), "javascript")
+			if (parseErr != nil) != tt.expectParseErr {
+				t.Errorf("Parse error = %v, want error: %v", parseErr, tt.expectParseErr)
+			}
+			// 无论是否报错，节点都应返回（错误场景下供上层部分提取/诊断）
+			if node == nil {
+				t.Fatal("Parse returned nil node")
+			}
+			ratio := errorByteRatio(node, []byte(tt.content))
+			if ratio < tt.ratioMin || ratio > tt.ratioMax {
+				t.Errorf("errorByteRatio = %.4f, want [%v, %v]", ratio, tt.ratioMin, tt.ratioMax)
+			}
+		})
+	}
+}
+
+// TestErrorByteRatio_EmptyContent 验证空内容防护：分母为 0 时返回 1.0
+// （视为完全错误），避免除零 panic。
+func TestErrorByteRatio_EmptyContent(t *testing.T) {
+	if got := errorByteRatio(nil, nil); got != 1.0 {
+		t.Errorf("errorByteRatio(nil, nil) = %v, want 1.0", got)
 	}
 }

@@ -177,7 +177,7 @@ func (p *ObjCParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFil
 	// In Objective-C tree-sitter grammar, #import is represented as preproc_include
 	includeQuery := `(preproc_include) @include.decl`
 
-	matches, err := p.tsParser.Query(rootNode, includeQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, includeQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -223,7 +223,7 @@ func (p *ObjCParser) extractInterfaces(rootNode *sitter.Node, parsedFile *Parsed
 	// Query for class interface declarations
 	interfaceQuery := `(class_interface) @interface.def`
 
-	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, interfaceQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -319,7 +319,7 @@ func (p *ObjCParser) extractImplementations(rootNode *sitter.Node, parsedFile *P
 	// Query for class implementation declarations
 	implQuery := `(class_implementation) @impl.def`
 
-	matches, err := p.tsParser.Query(rootNode, implQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, implQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -435,7 +435,7 @@ func (p *ObjCParser) extractProtocols(rootNode *sitter.Node, parsedFile *ParsedF
 	// Query for protocol declarations
 	protocolQuery := `(protocol_declaration) @protocol.def`
 
-	matches, err := p.tsParser.Query(rootNode, protocolQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, protocolQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -645,7 +645,7 @@ func (p *ObjCParser) extractCategories(rootNode *sitter.Node, parsedFile *Parsed
 	// We need to check if a class_interface has a category name in parentheses
 	categoryQuery := `(class_interface) @category.def`
 
-	matches, err := p.tsParser.Query(rootNode, categoryQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, categoryQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -764,7 +764,7 @@ func (p *ObjCParser) extractCallRelationships(rootNode *sitter.Node, parsedFile 
 	// Query for all message expressions (Objective-C method calls)
 	callQuery := `(message_expression) @call.expr`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "objc")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "objc", content)
 	if err != nil {
 		return err
 	}
@@ -816,7 +816,7 @@ func (p *ObjCParser) extractCallRelationships(rootNode *sitter.Node, parsedFile 
 	cCallQuery := `(call_expression
 		function: (identifier) @call.target)`
 
-	matches, err = p.tsParser.Query(rootNode, cCallQuery, "objc")
+	matches, err = p.tsParser.Query(rootNode, cCallQuery, "objc", content)
 	if err != nil {
 		return err
 	}

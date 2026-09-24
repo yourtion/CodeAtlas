@@ -107,7 +107,7 @@ func (h *QAHandler) Ask(c *gin.Context) {
 
 	resp, err := h.qaService.Ask(c.Request.Context(), req)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "QA failed", "details": err.Error()})
+		internalError(c, "QA failed", err)
 		return
 	}
 	c.JSON(http.StatusOK, resp)
@@ -128,7 +128,7 @@ func (h *QAHandler) GetChunks(c *gin.Context) {
 
 	vectors, err := h.vectorRepo.GetByVectorIDs(c.Request.Context(), ids)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch chunks", "details": err.Error()})
+		internalError(c, "failed to fetch chunks", err)
 		return
 	}
 

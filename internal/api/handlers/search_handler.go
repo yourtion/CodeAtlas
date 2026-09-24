@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -74,6 +74,14 @@ type SearchResult struct {
 	Similarity float64 `json:"similarity"`
 }
 
+// maxSearchLimit 限制单次检索返回数上限，防止 limit: 1000000 之类请求
+// 拉取海量向量数据。
+const maxSearchLimit = 100
+
+// validSearchModes 是 mode 参数白名单。非法值（如拼写错误 "vecor"）
+// 直接返回 400，而不是静默落入 hybrid 让调用方无从察觉。
+var validSearchModes = map[string]bool{"vector": true, "keyword": true, "hybrid": true}
+
 // Search handles POST /api/v1/search
 func (h *SearchHandler) Search(c *gin.Context) {
 	var req SearchRequest
@@ -85,12 +93,14 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		return
 	}
 
-	// Set default limit
-	if req.Limit == 0 {
+	// limit 边界：<=0 用默认值，超过上限截断。负数若透传到 SQL，
+	// PostgreSQL 会对 LIMIT 报错并返回 500。
+	if req.Limit <= 0 {
 		req.Limit = 10
 	}
-
-	ctx := context.Background()
+	if req.Limit > maxSearchLimit {
+		req.Limit = maxSearchLimit
+	}
 
 	// mode 默认 hybrid：向量召回（语义）+ 关键词召回（精确符号名）+ 重排。
 	// keyword 模式跳过 embedding 生成，适合精确符号查找且省一次 API 调用。
@@ -98,6 +108,15 @@ func (h *SearchHandler) Search(c *gin.Context) {
 	if mode == "" {
 		mode = "hybrid"
 	}
+	if !validSearchModes[mode] {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Invalid mode",
+			"details": fmt.Sprintf("mode must be one of vector, keyword, hybrid (got %q)", mode),
+		})
+		return
+	}
+
+	ctx := c.Request.Context()
 
 	// 构建检索过滤：kind/language/repo 全部下沉到 SQL（JOIN symbols/files），
 	// 过滤在 LIMIT 前应用，保证返回数满 limit。
@@ -117,10 +136,7 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		// 纯关键词召回（无需 embedding）
 		kwResults, err := h.vectorRepo.KeywordSearch(ctx, req.Query, filters)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to perform keyword search",
-				"details": err.Error(),
-			})
+			internalError(c, "Failed to perform keyword search", err)
 			return
 		}
 		// ts_rank 原始量纲不可控（可能远大于 1），除以本批 max 归一化到 [0,1]，
@@ -146,18 +162,12 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		// 纯向量召回
 		embedding, err := h.embedder.GenerateEmbedding(ctx, req.Query)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to generate embedding",
-				"details": err.Error(),
-			})
+			internalError(c, "Failed to generate embedding", err)
 			return
 		}
 		vecResults, err := h.vectorRepo.SimilaritySearchWithFilters(ctx, embedding, filters)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to perform semantic search",
-				"details": err.Error(),
-			})
+			internalError(c, "Failed to perform semantic search", err)
 			return
 		}
 		hybridResults = make([]*models.HybridSearchResult, 0, len(vecResults))
@@ -170,19 +180,13 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		// hybrid：向量 + 关键词 + 重排（默认）
 		embedding, err := h.embedder.GenerateEmbedding(ctx, req.Query)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to generate embedding",
-				"details": err.Error(),
-			})
+			internalError(c, "Failed to generate embedding", err)
 			return
 		}
 		// 权重：向量为主 0.7，关键词为辅 0.3
 		hybridResults, err = h.vectorRepo.HybridSearch(ctx, req.Query, embedding, filters, 0.7, 0.3)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error":   "Failed to perform hybrid search",
-				"details": err.Error(),
-			})
+			internalError(c, "Failed to perform hybrid search", err)
 			return
 		}
 	}

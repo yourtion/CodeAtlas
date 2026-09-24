@@ -31,8 +31,8 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 		}
 	}
 
-	// Determine language (js vs ts)
-	language := p.detectLanguage(file.Language)
+	// Determine language (js vs ts vs tsx)
+	language := p.detectLanguage(file.Language, file.Path)
 
 	// Parse with Tree-sitter
 	rootNode, parseErr := p.tsParser.Parse(content, language)
@@ -101,6 +101,11 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 		// Non-fatal, continue
 	}
 
+	// Extract TypeScript type-level symbols (interface / type alias / enum)
+	if err := p.extractTypeScriptTypes(rootNode, parsedFile, content, language); err != nil {
+		// Non-fatal, continue
+	}
+
 	// Extract call relationships
 	if err := p.extractCallRelationships(rootNode, parsedFile, content, language); err != nil {
 		// Non-fatal, continue
@@ -118,10 +123,17 @@ func (p *JSParser) Parse(file ScannedFile) (*ParsedFile, error) {
 	return parsedFile, nil
 }
 
-// detectLanguage determines whether to use JavaScript or TypeScript parser
-func (p *JSParser) detectLanguage(lang string) string {
-	switch lang {
-	case "typescript", "ts", "tsx":
+// detectLanguage determines whether to use JavaScript, TypeScript or TSX parser.
+// 注意：scanner.DetermineLanguage 返回首字母大写形式（如 "TypeScript"），
+// 这里统一小写化后再匹配，避免大小写不一致导致 TS 被误判为 JS。
+// scanner 对 .ts 和 .tsx 返回相同的 "TypeScript"，无法凭语言标记区分，
+// 必须结合文件扩展名：.tsx 要用 tsx grammar（JSX 语法仅其支持）。
+func (p *JSParser) detectLanguage(lang string, path string) string {
+	if strings.HasSuffix(strings.ToLower(path), ".tsx") {
+		return "tsx"
+	}
+	switch strings.ToLower(lang) {
+	case "typescript", "ts":
 		return "typescript"
 	default:
 		return "javascript"
@@ -155,7 +167,7 @@ func (p *JSParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFile,
 	// ES6 imports
 	importQuery := `(import_statement source: (string) @import.source)`
 
-	matches, err := p.tsParser.Query(rootNode, importQuery, language)
+	matches, err := p.tsParser.Query(rootNode, importQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -181,7 +193,7 @@ func (p *JSParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFile,
 		function: (identifier) @func.name (#eq? @func.name "require")
 		arguments: (arguments (string) @require.source))`
 
-	matches, err = p.tsParser.Query(rootNode, requireQuery, language)
+	matches, err = p.tsParser.Query(rootNode, requireQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -226,7 +238,7 @@ func (p *JSParser) extractExports(rootNode *sitter.Node, parsedFile *ParsedFile,
 	// Export declarations (export function, export class, etc.)
 	exportQuery := `(export_statement) @export`
 
-	matches, err := p.tsParser.Query(rootNode, exportQuery, language)
+	matches, err := p.tsParser.Query(rootNode, exportQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -256,7 +268,7 @@ func (p *JSParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFil
 	// Regular function declarations
 	funcQuery := `(function_declaration name: (identifier) @func.name) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, language)
+	matches, err := p.tsParser.Query(rootNode, funcQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -305,7 +317,7 @@ func (p *JSParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFil
 		name: (identifier) @var.name
 		value: (function_expression) @func.def)`
 
-	matches, err = p.tsParser.Query(rootNode, funcExprQuery, language)
+	matches, err = p.tsParser.Query(rootNode, funcExprQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -369,7 +381,7 @@ func (p *JSParser) extractArrowFunctions(rootNode *sitter.Node, parsedFile *Pars
 		name: (identifier) @var.name
 		value: (arrow_function) @arrow.def)`
 
-	matches, err := p.tsParser.Query(rootNode, arrowQuery, language)
+	matches, err := p.tsParser.Query(rootNode, arrowQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -436,7 +448,7 @@ func (p *JSParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile,
 		classQuery = `(class_declaration name: (identifier) @class.name) @class.def`
 	}
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, language)
+	matches, err := p.tsParser.Query(rootNode, classQuery, language, content)
 	if err != nil {
 		return err
 	}
@@ -489,6 +501,78 @@ func (p *JSParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile,
 				parsedFile.Dependencies = append(parsedFile.Dependencies, dependency)
 			}
 		}
+	}
+
+	return nil
+}
+
+// extractTypeScriptTypes 提取 TypeScript 特有的类型层符号：interface、type alias、enum。
+// 这些是 TS 项目的核心抽象（依赖注入接口、联合类型、枚举常量），但历史上因 grammar
+// 被错误选成 JavaScript 而无法提取。仅在 language == "typescript" 时执行。
+func (p *JSParser) extractTypeScriptTypes(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte, language string) error {
+	if language != "typescript" {
+		return nil
+	}
+
+	// tree-sitter typescript grammar 节点名：
+	//   interface_declaration  name: (type_identifier)
+	//   type_alias_declaration name: (type_identifier) value: ...
+	//   enum_declaration       name: (identifier)
+	// 用单条 query 一次匹配三类声明，按 capture index 区分。
+	query := `[
+		(interface_declaration name: (type_identifier) @ts.name) @ts.def
+		(type_alias_declaration name: (type_identifier) @ts.name) @ts.def
+		(enum_declaration name: (identifier) @ts.name) @ts.def
+	]`
+
+	matches, err := p.tsParser.Query(rootNode, query, language, content)
+	if err != nil {
+		return err
+	}
+
+	for _, match := range matches {
+		var declNode *sitter.Node
+		var name string
+		var declType string
+
+		// 同 extractClasses 的处理：capture.Index 0 = name, 1 = def
+		for _, capture := range match.Captures {
+			if capture.Index == 0 {
+				name = capture.Node.Content(content)
+			} else if capture.Index == 1 {
+				declNode = capture.Node
+				declType = declNode.Type() // interface_declaration / type_alias_declaration / enum_declaration
+			}
+		}
+
+		if declNode == nil || name == "" {
+			continue
+		}
+
+		docstring := p.extractJSDoc(declNode, content)
+
+		// 把 tree-sitter 节点类型映射成对用户友好的 symbol kind
+		kind := "type"
+		signature := fmt.Sprintf("type %s", name)
+		switch declType {
+		case "interface_declaration":
+			kind = "interface"
+			signature = fmt.Sprintf("interface %s", name)
+		case "enum_declaration":
+			kind = "enum"
+			signature = fmt.Sprintf("enum %s", name)
+		}
+
+		symbol := ParsedSymbol{
+			Name:      name,
+			Kind:      kind,
+			Signature: signature,
+			Span:      nodeToSpan(declNode),
+			Docstring: docstring,
+			Node:      declNode,
+		}
+
+		parsedFile.Symbols = append(parsedFile.Symbols, symbol)
 	}
 
 	return nil
@@ -785,10 +869,15 @@ func (p *JSParser) isGeneratorFunction(funcNode *sitter.Node, content []byte) bo
 
 // extractCallRelationships extracts function call relationships
 func (p *JSParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *ParsedFile, content []byte, language string) error {
-	// Query for call expressions
-	query := `(call_expression function: [(identifier) (member_expression)] @call.target)`
+	// Query for call expressions and new expressions（构造调用）。
+	// new Foo() 产生 new_expression 节点，其 constructor 子节点是被构造的类，
+	// 应建立到对应 class 符号的 call 边（如 new ServiceError() → class ServiceError）。
+	query := `[
+		(call_expression function: [(identifier) (member_expression)] @call.target)
+		(new_expression constructor: [(identifier) (member_expression)] @call.target)
+	]`
 
-	matches, err := p.tsParser.Query(rootNode, query, language)
+	matches, err := p.tsParser.Query(rootNode, query, language, content)
 	if err != nil {
 		return err
 	}

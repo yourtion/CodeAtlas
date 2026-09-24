@@ -187,3 +187,37 @@ func TestSearchResponse_Structure(t *testing.T) {
 		t.Errorf("Expected similarity between 0 and 1, got %f", result.Similarity)
 	}
 }
+
+// TestSearchHandler_Search_InvalidMode 验证非法 mode 返回 400 而非静默落入
+// hybrid——拼写错误（如 "vecor"）应让调用方立即察觉，而不是得到看似正常的
+// 混合检索结果。
+func TestSearchHandler_Search_InvalidMode(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	tests := []struct {
+		name           string
+		requestBody    string
+		expectedStatus int
+	}{
+		{"typo mode", `{"query": "test", "mode": "vecor"}`, http.StatusBadRequest},
+		{"empty-ish mode", `{"query": "test", "mode": "semantic"}`, http.StatusBadRequest},
+		{"case sensitive", `{"query": "test", "mode": "Hybrid"}`, http.StatusBadRequest},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			handler := NewSearchHandler(nil, nil)
+			router := gin.New()
+			router.POST("/api/v1/search", handler.Search)
+
+			req, _ := http.NewRequest("POST", "/api/v1/search", bytes.NewBufferString(tt.requestBody))
+			req.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+
+			if w.Code != tt.expectedStatus {
+				t.Errorf("Expected status %d, got %d (body: %s)", tt.expectedStatus, w.Code, w.Body.String())
+			}
+		})
+	}
+}

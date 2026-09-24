@@ -305,21 +305,16 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 		LogField{Key: "relationships", Value: len(input.Relationships)},
 	)
 	writeResult, err := idx.executor.writeData(ctx, filesToProcess, input.Relationships)
-	writeDataFailed := err != nil
-	if writeDataFailed {
+	if err != nil {
 		idx.logger.ErrorWithFields("failed to write data", err,
 			LogField{Key: "repo_id", Value: idx.config.RepoID},
 		)
-		errorCollector.Add(NewDatabaseError(
-			"failed to write data",
-			"",
-			"",
-			err,
-			true,
-		))
-		// writeData 失败时返回的部分填充计数（如子步骤中途 return）不可靠，
-		// 不上报，避免 result.FilesProcessed 等虚高。
-		writeResult = &WriteResult{}
+		// 数据未落库（事务模式下整体回滚）：硬失败并短路返回。
+		// 若继续执行 header 关联和 embedding，只会产出悬空数据
+		// （如 entity_id 指向不存在符号的向量），且 status 会被误判为
+		// success_with_warnings，API 调用方无从得知索引实际失败。
+		return idx.failResult(startTime, "write_data", err),
+			fmt.Errorf("failed to write data: %w", err)
 	}
 	result.FilesProcessed = writeResult.FilesProcessed
 	result.SymbolsCreated = writeResult.SymbolsCreated
@@ -757,6 +752,25 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 	}
 	
 	if len(modelFiles) > 0 {
+		// Delete-then-insert：先删同 (repo_id, path) 的旧文件行（级联清理
+		// symbols/ast_nodes/edges，vectors 手动清理），再插入新数据。
+		// fileID 由 path+checksum 派生，内容变化即产生新 fileID；若不先删旧行，
+		// 新 fileID 的 symbols 插入会违反 file_id 外键导致整个事务回滚——
+		// 这正是"文件修改后二次索引失败"的根因。
+		paths := make([]string, 0, len(modelFiles))
+		for _, f := range modelFiles {
+			paths = append(paths, f.Path)
+		}
+		deleted, delErr := fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
+		if delErr != nil {
+			return result, fmt.Errorf("failed to clean stale files: %w", delErr)
+		}
+		if deleted > 0 {
+			idx.logger.InfoWithFields("removed stale files before re-insert",
+				LogField{Key: "deleted_files", Value: deleted},
+			)
+		}
+
 		err = fileRepo.BatchCreateTx(ctx, tx, modelFiles)
 		if err != nil {
 			return result, fmt.Errorf("failed to write files: %w", err)

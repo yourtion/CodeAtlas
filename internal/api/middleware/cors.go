@@ -61,7 +61,11 @@ func CORS(config *CORSConfig) gin.HandlerFunc {
 
 			c.Writer.Header().Set("Access-Control-Allow-Methods", strings.Join(config.AllowedMethods, ", "))
 			c.Writer.Header().Set("Access-Control-Allow-Headers", strings.Join(config.AllowedHeaders, ", "))
-			c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+			// Allow-Credentials 与通配符 Origin 是浏览器规范禁止的组合
+			// （带凭据请求会被拒），仅在显式列出具体 origin 时开启。
+			if !config.AllowAll {
+				c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+			}
 			c.Writer.Header().Set("Access-Control-Max-Age", "86400")
 		}
 

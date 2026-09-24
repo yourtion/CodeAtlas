@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -40,14 +39,11 @@ type ListRepositoriesResponse struct {
 
 // GetAll handles GET /api/v1/repositories
 func (h *RepositoryHandler) GetAll(c *gin.Context) {
-	ctx := context.Background()
-	
+	ctx := c.Request.Context()
+
 	repos, err := h.repoRepository.GetAll(ctx)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve repositories",
-			"details": err.Error(),
-		})
+		internalError(c, "Failed to retrieve repositories", err)
 		return
 	}
 
@@ -83,13 +79,10 @@ func (h *RepositoryHandler) GetByID(c *gin.Context) {
 		return
 	}
 
-	ctx := context.Background()
+	ctx := c.Request.Context()
 	repo, err := h.repoRepository.GetByID(ctx, repoID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":   "Failed to retrieve repository",
-			"details": err.Error(),
-		})
+		internalError(c, "Failed to retrieve repository", err)
 		return
 	}
 

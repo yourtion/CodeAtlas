@@ -266,7 +266,10 @@ func (cmd *ParseCommand) Execute() error {
 	parsedFiles, parseErrors := pool.Process(files)
 
 	parseTime := time.Since(startTime)
-	logger.Info("Parsed %d files successfully, %d errors in %v", len(parsedFiles), len(parseErrors), parseTime)
+	// 注意：parseErrors 是错误条数（含部分失败文件的错误），不等于失败文件数。
+	// 失败文件数 = 总文件数 - 进入解析结果的文件数。
+	parseFailedFiles := len(files) - len(parsedFiles)
+	logger.Info("Parsed %d files successfully, %d files failed in %v", len(parsedFiles), parseFailedFiles, parseTime)
 	logger.Debug("Average time per file: %v", parseTime/time.Duration(len(files)))
 
 	// Map to schema
@@ -384,8 +387,9 @@ func (cmd *ParseCommand) Execute() error {
 
 	// Log final statistics
 	logger.Info("Parsing complete: %d/%d files successful", output.Metadata.SuccessCount, output.Metadata.TotalFiles)
-	if len(allErrors) > 0 {
-		logger.Warn("%d errors encountered during parsing", len(allErrors))
+	if output.Metadata.FailureCount > 0 {
+		logger.Warn("%d files failed (%d error entries, including partial failures and mapping errors)",
+			output.Metadata.FailureCount, len(allErrors))
 	}
 
 	return nil
@@ -412,21 +416,9 @@ func (cmd *ParseCommand) scanSingleFile(logger *utils.Logger) ([]parser.ScannedF
 	// Detect language
 	language := parser.DetermineLanguage(cmd.File)
 
-	// Check if language is supported
-	supportedLanguages := map[string]bool{
-		"Go":          true,
-		"JavaScript":  true,
-		"TypeScript":  true,
-		"Python":      true,
-		"Kotlin":      true,
-		"Java":        true,
-		"Swift":       true,
-		"Objective-C": true,
-		"C":           true,
-		"C++":         true,
-	}
-
-	if !supportedLanguages[language] {
+	// Check if language is supported（复用 parser 包的统一判定，
+	// 避免与 scanner/worker 的支持集合脱节）
+	if !parser.IsSupportedLanguage(language) {
 		return nil, fmt.Errorf("unsupported language: %s", language)
 	}
 

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/urfave/cli/v2"
 	"github.com/yourtionguo/CodeAtlas/internal/parser"
@@ -19,14 +20,19 @@ type Repository struct {
 	URL  string `json:"url"`
 }
 
-// File represents a file to be uploaded
+// File represents a file to be uploaded.
+// RepositoryID 与服务端契约一致为 UUID 字符串（models.Repository.RepoID）。
 type File struct {
-	RepositoryID int    `json:"repository_id"`
+	RepositoryID string `json:"repository_id"`
 	Path         string `json:"path"`
 	Content      string `json:"content"`
 	Language     string `json:"language"`
 	Size         int64  `json:"size"`
 }
+
+// uploadHTTPClient 上传专用 HTTP 客户端：带超时，避免裸 http.Post
+// 在服务端无响应时永久挂起。
+var uploadHTTPClient = &http.Client{Timeout: 5 * time.Minute}
 
 const (
 	// Version is the current version of the CLI
@@ -107,7 +113,7 @@ ENVIRONMENT VARIABLES:
 						return fmt.Errorf("failed to create repository: %w", err)
 					}
 
-					fmt.Printf("Created repository with ID: %d\n", repoID)
+					fmt.Printf("Created repository with ID: %s\n", repoID)
 
 					// Scan repository files
 					files, err := parser.ScanRepository(repoPath)
@@ -138,8 +144,8 @@ ENVIRONMENT VARIABLES:
 	}
 }
 
-// createRepository creates a repository on the server
-func createRepository(serverURL, name, url string) (int, error) {
+// createRepository creates a repository on the server and returns its UUID
+func createRepository(serverURL, name, url string) (string, error) {
 	repo := Repository{
 		Name: name,
 		URL:  url,
@@ -147,31 +153,35 @@ func createRepository(serverURL, name, url string) (int, error) {
 
 	jsonData, err := json.Marshal(repo)
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 
-	resp, err := http.Post(serverURL+"/api/v1/repositories", "application/json", bytes.NewBuffer(jsonData))
+	resp, err := uploadHTTPClient.Post(serverURL+"/api/v1/repositories", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		return 0, err
+		return "", err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusCreated {
-		return 0, fmt.Errorf("server returned status %d", resp.StatusCode)
+		return "", fmt.Errorf("server returned status %d", resp.StatusCode)
 	}
 
 	var createdRepo struct {
-		ID int `json:"id"`
+		RepoID string `json:"repo_id"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&createdRepo); err != nil {
-		return 0, err
+		return "", err
 	}
 
-	return createdRepo.ID, nil
+	if createdRepo.RepoID == "" {
+		return "", fmt.Errorf("server response missing repo_id field")
+	}
+
+	return createdRepo.RepoID, nil
 }
 
 // uploadFile uploads a file to the server
-func uploadFile(serverURL string, repoID int, fileInfo parser.FileInfo) error {
+func uploadFile(serverURL string, repoID string, fileInfo parser.FileInfo) error {
 	file := File{
 		RepositoryID: repoID,
 		Path:         fileInfo.Path,
@@ -185,7 +195,7 @@ func uploadFile(serverURL string, repoID int, fileInfo parser.FileInfo) error {
 		return err
 	}
 
-	resp, err := http.Post(serverURL+"/api/v1/files", "application/json", bytes.NewBuffer(jsonData))
+	resp, err := uploadHTTPClient.Post(serverURL+"/api/v1/files", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return err
 	}

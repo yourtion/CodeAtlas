@@ -231,7 +231,7 @@ func TestQuery_MobileLanguages(t *testing.T) {
 			}
 			require.NotNil(t, node)
 
-			matches, err := parser.Query(node, tt.query, tt.language)
+			matches, err := parser.Query(node, tt.query, tt.language, []byte(tt.code))
 			// Query might fail if the grammar doesn't match exactly,
 			// but we should at least not panic
 			if err != nil {

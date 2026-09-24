@@ -280,7 +280,7 @@ func (p *CppParser) extractIncludes(rootNode *sitter.Node, parsedFile *ParsedFil
 	// Query for preproc_include directives
 	includeQuery := `(preproc_include) @include.decl`
 
-	matches, err := p.tsParser.Query(rootNode, includeQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, includeQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -331,7 +331,7 @@ func (p *CppParser) extractNamespaces(rootNode *sitter.Node, parsedFile *ParsedF
 	namespaceQuery := `(namespace_definition
 		name: (identifier) @namespace.name) @namespace.def`
 
-	matches, err := p.tsParser.Query(rootNode, namespaceQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, namespaceQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -375,7 +375,7 @@ func (p *CppParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile
 		name: (type_identifier) @class.name
 		body: (field_declaration_list) @class.body) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, classQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, classQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -420,7 +420,7 @@ func (p *CppParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFile
 		name: (type_identifier) @struct.name
 		body: (field_declaration_list) @struct.body) @struct.def`
 
-	matches, err = p.tsParser.Query(rootNode, structQuery, "cpp")
+	matches, err = p.tsParser.Query(rootNode, structQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -602,7 +602,7 @@ func (p *CppParser) extractTemplates(rootNode *sitter.Node, parsedFile *ParsedFi
 	// Query for template declarations
 	templateQuery := `(template_declaration) @template.decl`
 
-	matches, err := p.tsParser.Query(rootNode, templateQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, templateQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -694,7 +694,7 @@ func (p *CppParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFi
 	funcQuery := `(function_definition
 		declarator: (function_declarator) @func.declarator) @func.def`
 
-	matches, err := p.tsParser.Query(rootNode, funcQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, funcQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -747,7 +747,7 @@ func (p *CppParser) extractFunctions(rootNode *sitter.Node, parsedFile *ParsedFi
 	declQuery := `(declaration
 		declarator: (function_declarator) @func.declarator) @func.decl`
 
-	matches, err = p.tsParser.Query(rootNode, declQuery, "cpp")
+	matches, err = p.tsParser.Query(rootNode, declQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -848,7 +848,7 @@ func (p *CppParser) extractOperators(rootNode *sitter.Node, parsedFile *ParsedFi
 		declarator: (function_declarator
 			declarator: (operator_name) @op.name)) @op.def`
 
-	matches, err := p.tsParser.Query(rootNode, operatorQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, operatorQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1024,7 +1024,7 @@ func (p *CppParser) resolveTemplateInstantiations(rootNode *sitter.Node, parsedF
 	// Query for template instantiations
 	templateInstQuery := `(template_type) @template.inst`
 
-	matches, err := p.tsParser.Query(rootNode, templateInstQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, templateInstQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1239,7 +1239,7 @@ func (p *CppParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *
 	callQuery := `(call_expression
 		function: (identifier) @call.target)`
 
-	matches, err := p.tsParser.Query(rootNode, callQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, callQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1269,7 +1269,7 @@ func (p *CppParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *
 	qualifiedCallQuery := `(call_expression
 		function: (qualified_identifier) @call.target)`
 
-	matches, err = p.tsParser.Query(rootNode, qualifiedCallQuery, "cpp")
+	matches, err = p.tsParser.Query(rootNode, qualifiedCallQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1296,7 +1296,7 @@ func (p *CppParser) extractCallRelationships(rootNode *sitter.Node, parsedFile *
 	memberCallQuery := `(call_expression
 		function: (field_expression) @call.target)`
 
-	matches, err = p.tsParser.Query(rootNode, memberCallQuery, "cpp")
+	matches, err = p.tsParser.Query(rootNode, memberCallQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1344,7 +1344,7 @@ func (p *CppParser) extractInheritance(rootNode *sitter.Node, parsedFile *Parsed
 		name: (type_identifier) @class.name
 		(base_class_clause) @class.bases) @class.def`
 
-	matches, err := p.tsParser.Query(rootNode, inheritanceQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, inheritanceQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1382,7 +1382,7 @@ func (p *CppParser) extractInheritance(rootNode *sitter.Node, parsedFile *Parsed
 		name: (type_identifier) @struct.name
 		(base_class_clause) @struct.bases) @struct.def`
 
-	matches, err = p.tsParser.Query(rootNode, structInheritanceQuery, "cpp")
+	matches, err = p.tsParser.Query(rootNode, structInheritanceQuery, "cpp", content)
 	if err != nil {
 		return err
 	}
@@ -1455,7 +1455,7 @@ func (p *CppParser) extractVirtualMethodOverrides(rootNode *sitter.Node, parsedF
 		declarator: (function_declarator) @method.declarator
 		(virtual_specifier) @method.override) @method.def`
 
-	matches, err := p.tsParser.Query(rootNode, overrideQuery, "cpp")
+	matches, err := p.tsParser.Query(rootNode, overrideQuery, "cpp", content)
 	if err != nil {
 		return err
 	}

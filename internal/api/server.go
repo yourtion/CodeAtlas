@@ -1,13 +1,13 @@
 package api
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/yourtionguo/CodeAtlas/internal/api/handlers"
 	"github.com/yourtionguo/CodeAtlas/internal/api/middleware"
+	"github.com/yourtionguo/CodeAtlas/internal/utils"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -66,6 +66,9 @@ func (s *Server) SetupRouter() *gin.Engine {
 	// Add logging middleware
 	r.Use(middleware.Logging())
 
+	// Limit request body size. Gin 默认不限制 body，超大请求会耗尽内存。
+	r.Use(limitBodySize(maxRequestBodyBytes))
+
 	// Add CORS middleware
 	corsConfig := middleware.NewCORSConfig(s.config.CORSOrigins)
 	r.Use(middleware.CORS(corsConfig))
@@ -111,12 +114,21 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 		// File endpoints
 		v1.POST("/files", s.createFile)
 
-		// Commit endpoints
-		v1.POST("/commits", s.createCommit)
-
 		// QA endpoints
 		v1.POST("/qa", s.qaHandler.Ask)
 		v1.GET("/qa/chunks", s.qaHandler.GetChunks)
+	}
+}
+
+// maxRequestBodyBytes 限制单请求体大小（512MB）。索引端点的 parse_output JSON
+// 随仓库规模增长（AST 节点全量序列化），需要足够大；但无上限会被异常客户端撑爆内存。
+const maxRequestBodyBytes = 512 << 20
+
+// limitBodySize caps the request body at limit bytes
+func limitBodySize(limit int64) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
+		c.Next()
 	}
 }
 
@@ -128,7 +140,9 @@ func (s *Server) healthCheck(c *gin.Context) {
 	})
 }
 
-// createRepository handles repository creation
+// createRepository handles repository creation.
+// 幂等：重名仓库直接返回已有记录（200），配合 CLI upload 的重复上传场景——
+// repositories.name 有唯一约束，直接 Create 会在二次上传时撞约束报 500。
 func (s *Server) createRepository(c *gin.Context) {
 	var req struct {
 		Name   string `json:"name" binding:"required"`
@@ -138,6 +152,17 @@ func (s *Server) createRepository(c *gin.Context) {
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx := c.Request.Context()
+
+	if existing, err := s.repoRepository.GetByName(ctx, req.Name); err != nil {
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create repository"})
+		return
+	} else if existing != nil {
+		c.JSON(http.StatusOK, existing)
 		return
 	}
 
@@ -153,36 +178,13 @@ func (s *Server) createRepository(c *gin.Context) {
 		Metadata: map[string]interface{}{},
 	}
 
-	ctx := context.Background()
 	if err := s.repoRepository.Create(ctx, repo); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create repository"})
 		return
 	}
 
 	c.JSON(http.StatusCreated, repo)
-}
-
-// getRepository retrieves a repository by ID
-func (s *Server) getRepository(c *gin.Context) {
-	repoID := c.Param("id")
-	if repoID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid repository ID"})
-		return
-	}
-
-	ctx := context.Background()
-	repo, err := s.repoRepository.GetByID(ctx, repoID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	if repo == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Repository not found"})
-		return
-	}
-
-	c.JSON(http.StatusOK, repo)
 }
 
 // createFile handles file creation
@@ -200,42 +202,34 @@ func (s *Server) createFile(c *gin.Context) {
 		return
 	}
 
+	// checksum 从上传内容计算：增量索引依赖 checksum 对比，
+	// 空 checksum 会让该文件每次都被判定为"已变更"而重复处理。
+	checksum := utils.SHA256Checksum([]byte(req.Content))
+	size := req.Size
+	if size == 0 {
+		size = int64(len(req.Content))
+	}
+	language := req.Language
+	if language == "" {
+		// files.language 是 NOT NULL，空值插入会被数据库拒绝
+		language = "unknown"
+	}
+
 	file := &models.File{
 		FileID:   uuid.New().String(),
 		RepoID:   req.RepositoryID,
 		Path:     req.Path,
-		Language: req.Language,
-		Size:     req.Size,
-		Checksum: "", // TODO: Calculate checksum from content
+		Language: language,
+		Size:     size,
+		Checksum: checksum,
 	}
 
-	ctx := context.Background()
+	ctx := c.Request.Context()
 	if err := s.fileRepository.Create(ctx, file); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create file"})
 		return
 	}
 
 	c.JSON(http.StatusCreated, file)
-}
-
-// createCommit handles commit creation
-func (s *Server) createCommit(c *gin.Context) {
-	var req struct {
-		RepositoryID int    `json:"repository_id" binding:"required"`
-		Hash         string `json:"hash" binding:"required"`
-		Author       string `json:"author" binding:"required"`
-		Email        string `json:"email" binding:"required"`
-		Message      string `json:"message" binding:"required"`
-		Timestamp    string `json:"timestamp" binding:"required"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	// Parse timestamp
-	// TODO: Implement proper timestamp parsing
-
-	c.JSON(http.StatusNotImplemented, gin.H{"error": "Not implemented yet"})
 }
