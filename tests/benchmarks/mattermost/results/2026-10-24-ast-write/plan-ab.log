@@ -1,0 +1,3 @@
+2026/10/24 15:20:27 goose: no migrations to run. current version: 20260101000005
+{"budget_exceeded":false,"elapsed_ms":8045,"latency_budget_ms":20000,"mode":"default","nodes":32000,"path":"server/public/model/client4.go"}
+{"budget_exceeded":false,"elapsed_ms":7999,"latency_budget_ms":20000,"mode":"no_seqscan","nodes":32000,"path":"server/public/model/client4.go"}

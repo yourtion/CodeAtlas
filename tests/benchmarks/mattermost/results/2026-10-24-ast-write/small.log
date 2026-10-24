@@ -1,0 +1,12 @@
+2026/10/24 15:15:35 OK   20260101000001_init.sql (44.96ms)
+2026/10/24 15:15:35 OK   20260101000002_vector_hnsw.sql (2.3ms)
+2026/10/24 15:15:35 OK   20260101000003_keyword_search.sql (15.82ms)
+2026/10/24 15:15:35 OK   20260101000004_drop_age.sql (1.93ms)
+2026/10/24 15:15:35 OK   20260101000005_performance_indexes.sql (12.59ms)
+2026/10/24 15:15:35 goose: successfully migrated database to version: 20260101000005
+{"budget_exceeded":false,"elapsed_ms":144,"latency_budget_ms":5000,"nodes":500,"path":"server/channels/api4/api.go"}
+{"budget_exceeded":false,"elapsed_ms":592,"latency_budget_ms":5000,"nodes":2000,"path":"server/channels/api4/api.go"}
+{"budget_exceeded":false,"elapsed_ms":3393,"latency_budget_ms":5000,"nodes":8000,"path":"server/channels/api4/api.go"}
+{"budget_exceeded":false,"elapsed_ms":182,"latency_budget_ms":5000,"nodes":500,"path":"server/public/model/client4.go"}
+{"budget_exceeded":false,"elapsed_ms":767,"latency_budget_ms":5000,"nodes":2000,"path":"server/public/model/client4.go"}
+{"budget_exceeded":false,"elapsed_ms":3845,"latency_budget_ms":5000,"nodes":8000,"path":"server/public/model/client4.go"}

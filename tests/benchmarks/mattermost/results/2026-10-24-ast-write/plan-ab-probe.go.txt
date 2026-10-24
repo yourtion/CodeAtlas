@@ -1,0 +1,45 @@
+package main
+
+import (
+ "context"
+ "encoding/json"
+ "fmt"
+ "os"
+ "time"
+ "github.com/google/uuid"
+ "github.com/yourtionguo/CodeAtlas/pkg/models"
+)
+
+type Span struct { StartLine int `json:"start_line"`; EndLine int `json:"end_line"`; StartByte int `json:"start_byte"`; EndByte int `json:"end_byte"` }
+type Node struct { NodeID string `json:"node_id"`; FileID string `json:"file_id"`; Type string `json:"type"`; ParentID string `json:"parent_id"`; Span Span `json:"span"`; Text string `json:"text"`; Attributes map[string]string `json:"attributes"` }
+type File struct { FileID string `json:"file_id"`; Path string `json:"path"`; Language string `json:"language"`; Size int64 `json:"size"`; Checksum string `json:"checksum"`; Nodes []Node `json:"nodes"` }
+func must(err error) { if err != nil { panic(err) } }
+func main() {
+ db,err:=models.NewDB();must(err);defer db.Close();must(models.RunMigrations(context.Background(),db.DB))
+ raw,err:=os.ReadFile(os.Args[1]);must(err);var parsed struct{Files []File `json:"files"`};must(json.Unmarshal(raw,&parsed))
+ failed:=false
+ for _,path:=range []string{"server/public/model/client4.go"} {
+  var file File; for _,f:=range parsed.Files { if f.Path==path {file=f;break} }; if file.FileID=="" {panic("missing file")}
+  for _,mode:=range []string{"default","no_seqscan"} {
+   n:=32000
+   _,err=db.Exec("TRUNCATE ast_nodes, files, repositories CASCADE");must(err)
+   ctx,cancel:=context.WithTimeout(context.Background(),45*time.Second)
+   tx,err:=db.BeginTx(ctx,nil);must(err)
+   if mode=="no_seqscan" {_,err=tx.ExecContext(ctx,"SET LOCAL enable_seqscan=off");must(err)}
+   rid:=uuid.NewString();_,err=tx.ExecContext(ctx,"INSERT INTO repositories(repo_id,name) VALUES($1,$2)",rid,"probe-"+rid);must(err)
+   _,err=tx.ExecContext(ctx,"INSERT INTO files(file_id,repo_id,path,language,size,checksum) VALUES($1,$2,$3,$4,$5,$6)",file.FileID,rid,file.Path,file.Language,file.Size,file.Checksum);must(err)
+   nodes:=make([]*models.ASTNode,0,n);seen:=map[string]bool{}
+   for _,s:=range file.Nodes[:n] {
+    var parent *string;if s.ParentID!="" { if !seen[s.ParentID] {panic("prefix missing parent")};p:=s.ParentID;parent=&p };seen[s.NodeID]=true
+    nodes=append(nodes,&models.ASTNode{NodeID:s.NodeID,FileID:s.FileID,Type:s.Type,ParentID:parent,StartLine:s.Span.StartLine,EndLine:s.Span.EndLine,StartByte:s.Span.StartByte,EndByte:s.Span.EndByte,Text:s.Text,Attributes:s.Attributes})
+   }
+   budget:=time.Duration(n)*5*time.Second/8000
+   start:=time.Now();err=models.NewASTNodeRepository(db).BatchCreateTx(ctx,tx,nodes);elapsed:=time.Since(start)
+   row:=map[string]interface{}{"mode":mode,"path":path,"nodes":n,"elapsed_ms":elapsed.Milliseconds(),"latency_budget_ms":budget.Milliseconds(),"budget_exceeded":elapsed>budget}
+   if err!=nil {row["error"]=err.Error()};out,_:=json.Marshal(row);fmt.Println(string(out));tx.Rollback();cancel()
+   if err!=nil || elapsed>budget {failed=true}
+  }
+  if failed {break}
+ }
+ if failed {os.Exit(1)}
+}

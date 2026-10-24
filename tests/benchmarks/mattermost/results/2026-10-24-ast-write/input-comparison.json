@@ -1,0 +1,112 @@
+[
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/api.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/post.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/reaction.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/scheduled_post.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/channel.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/api4/user.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/channels/app/post.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/public/model/post.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "webapp/platform/client/src/client4.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost",
+    "path": "server/public/model/client4.go",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/actions/remote/post.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/actions/remote/channel.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/base.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/actions/remote/user.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/channels.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/files.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/posts.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/tracking.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "app/client/rest/users.ts",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
+    "normalized_nodes_equal": true
+  },
+  {
+    "repo": "mattermost-mobile",
+    "path": "ios/Gekidou/Sources/Gekidou/Networking/Network.swift",
+    "normalized_nodes_equal": true
+  }
+]

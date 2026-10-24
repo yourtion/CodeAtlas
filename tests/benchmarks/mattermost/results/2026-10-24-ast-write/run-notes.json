@@ -1,0 +1,98 @@
+{
+  "code_revision": "ce52e40",
+  "product_code_revision": "eb4e7cc139f148cb61c1bf56d9abeb0723e833b9",
+  "scope": "Initial AST repository-method diagnostic, not a full index benchmark or performance fix",
+  "database": "dedicated codeatlas_ast_probe, localhost:55441; production migrations applied",
+  "method": "ASTNodeRepository.BatchCreateTx; actual parent-complete prefixes from fixed Mattermost parser output; each write transaction rolled back",
+  "trial_order": [
+    "small: 500/2000/8000, two files, no table reset between trials",
+    "scale: 32000, same database after prior rollbacks",
+    "plan_ab: 32000 default then no_seqscan, TRUNCATE dedicated tables before each trial"
+  ],
+  "timeout_seconds": 45,
+  "budget_note": "5000ms per 8000 nodes was an exploratory linear comparison budget, not a product SLO",
+  "hypotheses_before_ab": [
+    "FK lookup plan: disabling sequential scan should strongly reduce latency",
+    "Per-row round trips: query-plan hint should help little",
+    "Prior database state: clearing tables should change the baseline"
+  ],
+  "conclusion": "Fresh-table trials were faster; disabling sequential scan had little observed effect. Prior table/caching/transaction state is a confound. The original 900s timeout has not been minimized or explained.",
+  "samples": {
+    "small": [
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 144,
+        "latency_budget_ms": 5000,
+        "nodes": 500,
+        "path": "server/channels/api4/api.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 592,
+        "latency_budget_ms": 5000,
+        "nodes": 2000,
+        "path": "server/channels/api4/api.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 3393,
+        "latency_budget_ms": 5000,
+        "nodes": 8000,
+        "path": "server/channels/api4/api.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 182,
+        "latency_budget_ms": 5000,
+        "nodes": 500,
+        "path": "server/public/model/client4.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 767,
+        "latency_budget_ms": 5000,
+        "nodes": 2000,
+        "path": "server/public/model/client4.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 3845,
+        "latency_budget_ms": 5000,
+        "nodes": 8000,
+        "path": "server/public/model/client4.go"
+      }
+    ],
+    "scale": [
+      {
+        "budget_exceeded": true,
+        "elapsed_ms": 25517,
+        "latency_budget_ms": 20000,
+        "nodes": 32000,
+        "path": "server/public/model/client4.go"
+      }
+    ],
+    "plan_ab": [
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 8045,
+        "latency_budget_ms": 20000,
+        "mode": "default",
+        "nodes": 32000,
+        "path": "server/public/model/client4.go"
+      },
+      {
+        "budget_exceeded": false,
+        "elapsed_ms": 7999,
+        "latency_budget_ms": 20000,
+        "mode": "no_seqscan",
+        "nodes": 32000,
+        "path": "server/public/model/client4.go"
+      }
+    ]
+  },
+  "snapshot_note": "Only final A/B driver source was captured; earlier variants and invocation details are described by trial_order and raw logs. This snapshot truncates tables and is for a disposable database only.",
+  "cleanup": {
+    "database_container_and_volume_removed": true,
+    "completed_at": "2026-10-24T07:25:06.807709+00:00"
+  }
+}
