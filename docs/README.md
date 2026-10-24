@@ -44,7 +44,20 @@ HTTP API 使用指南
 - 数据库 Schema
 - 解析器设计
 
-#### [后续迭代指导](development/iteration-guide.md)
+#### [第一阶段实施计划：当前执行入口](development/phase-1-implementation-plan.md)
+
+- 下一项任务仅执行 WP1：完整 AST 索引可靠性
+- WP1～WP5 的依赖、实施步骤、架构取舍和验收条件
+- 跨仓 HTTP、长任务上下文与外部试用的后续入口
+- 可直接用于下一任务的交接文本
+
+#### [问题台账：已发现与待验证事项](development/known-issues.md)
+
+- 22 项问题的证据、影响、优先级与对应工作包
+- 区分已确认缺口、根因未定、待验证风险和评估缺口
+- 记录已完成验证，避免重复立项或误判修复完成
+
+#### [长期迭代指导](development/iteration-guide.md)
 
 - 阶段目标、任务拆分与验收标准
 - 跨仓库上下文、模块接口与索引一致性

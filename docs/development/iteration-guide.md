@@ -2,6 +2,8 @@
 
 更新时间：2026-10-24（Mattermost 20 题基线与真实嵌入补测）。下文通用设计中的既有实现分析主要依据 2026-09-22 的代码：`d14de3fcf5986f569d21878a8192d43d76dcb8de`；本次 [Mattermost 断点实测](../research/2026-10-23-mattermost-baseline.md)依据 `eb4e7cc139f148cb61c1bf56d9abeb0723e833b9`，应优先用于一期任务排序。没有重新验证全部历史问题。
 
+**当前执行以[第一阶段实施计划](phase-1-implementation-plan.md)为准，发现与状态见[问题台账](known-issues.md)。下一项任务仅启动 WP1。** 本文保留长期架构参考；下文“本轮”与 M0～M3 描述整个验证路线，不要求第一阶段全部实现。特别是完整历史快照、多版本查询和 MCP 接入，不能直接作为 WP1 的范围；最小来源/发布方案由 WP2 决策。
+
 2026-10-24 补充：[Ollama 真实嵌入验证](../research/2026-10-24-ollama-validation.md)确认现有兼容客户端可直接连接 `qwen3-embedding:0.6b`，无需新 Adapter。省略 AST 的独立组件实验完成 2,630 条真实向量核验与 20 题三模式查询；完整主仓索引则在 AST 前置写入超时，完整 mobile 成功。第一批范围讨论须包含慢写最小复现及阶段状态可观测性，并继续优先补完整源码/证据交付；组件实验不能替代完整管道通过。
 
 本文是后续实现的建议基线，供拆分任务、设计接口和验收使用。标注为“建议”“目标”的模块、字段、命令与协议均未实现，不能作为现有功能说明。项目价值判断与竞品来源见[项目分析报告](../research/2026-09-22-project-viability.md)。
@@ -22,7 +24,7 @@
 
 目标用户是维护跨前端、服务端、客户端工程的开发者及其 agent。目前没有已选定的私有验证项目；维护者已确认 Mattermost 为一期案例，主仓库与 mobile 的固定源码切片及 [20 题](../research/2026-10-23-mattermost-questions.md)已建立。两个版本尚未验证运行兼容性。OpenIM 保留为后续泛化样本；此前 Kotlin↔Java 与双版本影响分析方案保留为后续专项，不作为本轮先决条件。
 
-**当前处于梳理与范围讨论阶段，尚未开始上述方向的产品功能改造。** 现状实测发现了源码/文本块与 embedding 耦合、TypeScript mixin 方法漏提取及错误自调用、HTTP 关联缺失、commit 信息未落库等断点。建议先讨论“证据与解析可靠性”，再实施一条真实跨仓 HTTP 链，最后扩展任务分解与上下文组装；具体范围和验收见[本轮建议](../research/2026-10-23-mattermost-baseline.md#建议的实施顺序待讨论确认)。
+**当前已整理实施计划，尚未开始上述方向的产品功能改造。** 现状实测发现了源码/文本块与 embedding 耦合、TypeScript mixin 方法漏提取及错误自调用、HTTP 关联缺失、commit 信息未落库等断点。先完成可靠索引与证据读取，再实施一条真实跨仓 HTTP 链，最后扩展任务分解与上下文组装；范围与验收以[当前计划](phase-1-implementation-plan.md)为准，[原始建议](../research/2026-10-23-mattermost-baseline.md#建议的实施顺序待讨论确认)保留为历史依据。
 
 首轮范围与后续范围按下表执行：
 
@@ -90,7 +92,7 @@ MCP 首轮复用 `pkg/client` 调用现有 API 所承载的 Module。它不直�
 
 **先规定身份和版本，再设计表结构。内容哈希、逻辑身份与快照内记录是不同概念。**
 
-目前 file ID 包含 checksum，写入端又按 `(repo_id, path)` 保留既有 file ID；这是上一轮识别的静态风险，需要先用“解析→上传→修改→再次上传”完整链路复现。现有增量集成测试还会跳过部分符号更新验证，不能作为该问题已经解决的证据。[ID 生成](../../internal/schema/mapper.go#L66)、[文件 upsert](../../pkg/models/file.go#L163)、[现有测试](../../tests/integration/indexer_integration_test.go#L205)。
+早期分析曾指出 file ID 包含 checksum、按 `(repo_id, path)` upsert 可能保留旧 ID 的风险。当前[主索引事务](../../internal/indexer/indexer.go)已有先删除旧文件再写入及失败短路处理，不能仅凭仍存在的 [upsert helper](../../pkg/models/file.go#L163) 就把旧风险判定为当前缺陷。新的来源/发布契约仍须覆盖“解析→上传→修改→再次上传”、删除、重命名、失败和并发读取；部分跳过符号更新的[既有测试](../../tests/integration/indexer_integration_test.go#L205)不足以证明这些契约。状态归入[CA-17](known-issues.md)，回归范围见计划 WP2。
 
 建议采用以下契约：
 
