@@ -44,6 +44,36 @@ HTTP API 使用指南
 - 数据库 Schema
 - 解析器设计
 
+#### [后续迭代指导](development/iteration-guide.md)
+
+- 阶段目标、任务拆分与验收标准
+- 跨仓库上下文、模块接口与索引一致性
+- 与外部长期知识沉淀的分工
+- 迁移、测试、性能与试用决策
+
+#### [项目价值与竞品分析](research/2026-09-22-project-viability.md)
+
+- 当前实现与开源替代方案对比
+- 聚焦方向与继续投入条件
+
+#### [跨仓库、多语言验证项目候选](research/2026-10-23-cross-repo-validation-cases.md)
+
+- 配套 Web、服务端和客户端的真实开源项目
+- 跨仓库链路证据与首轮验证范围建议
+
+#### [Mattermost 一期：20 题基线与查询断点](research/2026-10-23-mattermost-baseline.md)
+
+- [问题全文、源码依据与禁止推断](research/2026-10-23-mattermost-questions.md)
+- 实际索引和查询结果、错误关联及证据缺口
+- [固定素材、复现脚本与原始响应](../tests/benchmarks/mattermost/README.md)
+- 分批迭代建议，先讨论范围再实施
+
+#### [Ollama 真实嵌入验证与证据复测](research/2026-10-24-ollama-validation.md)
+
+- 模型接口、真实向量入库与重新生成抽检
+- 完整 AST 管道和独立组件实验的实际结果
+- 20 题三种模式、必要证据覆盖与负对照
+
 #### [贡献指南](../CONTRIBUTING.md)
 如何为 CodeAtlas 贡献代码
 
@@ -55,4 +85,4 @@ HTTP API 使用指南
 
 ---
 
-**文档版本**: 1.0.0 | **最后更新**: 2025-11-20
+**文档版本**: 1.0.0 | **最后更新**: 2026-10-24
