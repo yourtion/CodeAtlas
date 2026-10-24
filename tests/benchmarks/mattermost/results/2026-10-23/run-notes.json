@@ -1,0 +1,37 @@
+{
+  "date": "2026-10-23",
+  "codeatlas_commit": "eb4e7cc139f148cb61c1bf56d9abeb0723e833b9",
+  "product_code_changed": false,
+  "runtime_compatibility_verified": false,
+  "api_url": "http://127.0.0.1:18089",
+  "database_port": 55439,
+  "embedding_endpoint": "http://127.0.0.1:1234/v1/embeddings",
+  "embedding_state": "connection_refused; no real or simulated vectors generated",
+  "index_options": {
+    "skip_vectors": true,
+    "batch_size": 100,
+    "worker_count": 2
+  },
+  "diagnostic_intervention": "After preserving as-is results, insert 2630 default signature/docstring/semantic_summary texts with NULL embeddings into the isolated database only. No extra source text or expected-answer anchors injected.",
+  "transport_note": "Initial Python upload hit ENOBUFS for main and was interrupted for mobile. Retried identical parse data with curl; both production index requests succeeded. Initial transport error is not attributed to CodeAtlas.",
+  "parse_seconds": {
+    "mattermost": 2.886,
+    "mattermost-mobile": 0.715
+  },
+  "environment": {
+    "go": "go version go1.25.7 darwin/arm64",
+    "python": "Python 3.15.0",
+    "database_image_id": "sha256:02195a5d846c809dbb05e6a5611ce3723489ad51aa9d922985b121a0dada38da",
+    "database": {
+      "postgres": "PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+      "pgvector": "0.8.6"
+    }
+  },
+  "cleanup": {
+    "date": "2026-10-24",
+    "api_process": "no longer running when checked",
+    "database_container": "codeatlas-mm-bench-20261023 removed with its anonymous volume",
+    "original_cleanup_attempt": "automatic review service usage limit prevented execution; retried after user continued",
+    "source_workspace": "temporary downloaded sources and parse artifacts retained outside repository"
+  }
+}

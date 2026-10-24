@@ -1,0 +1,1069 @@
+[
+  {
+    "id": "MM01",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "rejectOversizedMessage",
+        "anchor": "utf8.RuneCountInString(message)",
+        "reason": "检查使用 Unicode rune 数而非字节数。",
+        "source_line": 66,
+        "anchor_exists_in_source": true,
+        "anchor_line": 66,
+        "file_parsed": true,
+        "containing_symbols": [
+          "rejectOversizedMessage"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "if rejectOversizedMessage(c, \"Api4.createPost\", post.Message)",
+        "reason": "创建路径在图片代理处理前调用检查。",
+        "source_line": 134,
+        "anchor_exists_in_source": true,
+        "anchor_line": 134,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM02",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Post.Handle(\"\", api.APISessionRequired(updatePost)).Methods(http.MethodPut)",
+        "reason": "完整更新的路由注册。",
+        "source_line": 41,
+        "anchor_exists_in_source": true,
+        "anchor_line": 41,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Post.Handle(\"/patch\", api.APISessionRequired(patchPost)).Methods(http.MethodPut)",
+        "reason": "局部补丁也使用 PUT，但具有 /patch 后缀。",
+        "source_line": 42,
+        "anchor_exists_in_source": true,
+        "anchor_line": 42,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM03",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPostChecks",
+        "anchor": "same change for scheduled posts as well in the `scheduledPostChecks()` function",
+        "reason": "源码注释明确要求定时消息检查同步维护。",
+        "source_line": 77,
+        "anchor_exists_in_source": true,
+        "anchor_line": 77,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPostChecks"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/scheduled_post.go",
+        "symbol": "scheduledPostChecks",
+        "anchor": "same change for scheduled posts job as well in the `canPostScheduledPost()` function",
+        "reason": "定时消息 API 的维护约定进一步指向应用层任务。",
+        "source_line": 29,
+        "anchor_exists_in_source": true,
+        "anchor_line": 29,
+        "file_parsed": true,
+        "containing_symbols": [
+          "scheduledPostChecks"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM04",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "const pendingPostId = post.pending_post_id || `${currentUserId}:${timestamp}`;",
+        "reason": "临时标识由已有值或用户与时间戳组成。",
+        "source_line": 90,
+        "anchor_exists_in_source": true,
+        "anchor_line": 90,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "await operator.batchRecords(initialPostModels, 'createPost - initial');",
+        "reason": "先保存本地临时记录，再调用客户端发送。",
+        "source_line": 146,
+        "anchor_exists_in_source": true,
+        "anchor_line": 146,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM05",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "if !message.isEmpty || !fileIds.isEmpty {",
+        "reason": "正文与附件采用 OR 条件。",
+        "source_line": 15,
+        "anchor_exists_in_source": true,
+        "anchor_line": 15,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "\"file_ids\": fileIds",
+        "reason": "Swift 参数 fileIds 映射到 JSON 字段 file_ids。",
+        "source_line": 19,
+        "anchor_exists_in_source": true,
+        "anchor_line": 19,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM06",
+    "category": "single_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "webapp/platform/client/src/client4.ts",
+        "symbol": "getPostThread",
+        "anchor": "return this.getPaginatedPostThread(postId, {fetchThreads, collapsedThreads, collapsedThreadsExtended, propertyGroup});",
+        "reason": "兼容包装器委托到分页实现。",
+        "source_line": 2681,
+        "anchor_exists_in_source": true,
+        "anchor_line": 2681,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "Client4",
+          "getPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "webapp/platform/client/src/client4.ts",
+        "symbol": "getPaginatedPostThread",
+        "anchor": "direction = 'down',",
+        "reason": "Web 分页实现默认向下查询。",
+        "source_line": 2690,
+        "anchor_exists_in_source": true,
+        "anchor_line": 2690,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "Client4",
+          "getPaginatedPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM07",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "webapp/platform/client/src/client4.ts",
+        "symbol": "createPost",
+        "anchor": "createPost = async (post: PartialExcept<Post, 'channel_id' | 'message'>)",
+        "reason": "Web 发送入口。",
+        "source_line": 2615,
+        "anchor_exists_in_source": true,
+        "anchor_line": 2615,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "Client4",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": true
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "{method: 'post', body: post, noRetry: true}",
+        "reason": "移动端 REST 发送配置。",
+        "source_line": 46,
+        "anchor_exists_in_source": true,
+        "anchor_line": 46,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Posts.Handle(\"\", api.APISessionRequired(createPost)).Methods(http.MethodPost)",
+        "reason": "Go 创建处理器注册。",
+        "source_line": 25,
+        "anchor_exists_in_source": true,
+        "anchor_line": 25,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM08",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "\"file_ids\": fileIds",
+        "reason": "Swift 参数与 JSON 键映射。",
+        "source_line": 19,
+        "anchor_exists_in_source": true,
+        "anchor_line": 19,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/public/model/post.go",
+        "symbol": "Post",
+        "anchor": "FileIds       StringArray     `json:\"file_ids\" xml:\"FileIds>Id\"`",
+        "reason": "Go 模型与 JSON 键映射。",
+        "source_line": 162,
+        "anchor_exists_in_source": true,
+        "anchor_line": 162,
+        "file_parsed": true,
+        "containing_symbols": [
+          "Post",
+          "FileIds"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "api/v4/source/posts.yaml",
+        "anchor": "A list of file IDs to associate with the post.",
+        "reason": "OpenAPI 字段说明。",
+        "source_line": 53,
+        "anchor_exists_in_source": true,
+        "anchor_line": 53,
+        "file_parsed": false,
+        "containing_symbols": [],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM09",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "pending_post_id: pendingPostId,",
+        "reason": "移动端填充请求字段。",
+        "source_line": 100,
+        "anchor_exists_in_source": true,
+        "anchor_line": 100,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "created = await client.createPost({...newPost, create_at: 0});",
+        "reason": "实际发送包含该字段的 newPost。",
+        "source_line": 155,
+        "anchor_exists_in_source": true,
+        "anchor_line": 155,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/public/model/post.go",
+        "symbol": "Post",
+        "anchor": "PendingPostId string          `json:\"pending_post_id\" xml:\"PendingPostId\"`",
+        "reason": "Go 模型接收映射。",
+        "source_line": 163,
+        "anchor_exists_in_source": true,
+        "anchor_line": 163,
+        "file_parsed": true,
+        "containing_symbols": [
+          "Post",
+          "PendingPostId"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/app/post.go",
+        "symbol": "deduplicateCreatePost",
+        "anchor": "deduplicateCreatePost attempts to make posting idempotent within a caching window.",
+        "reason": "存在明确限定为缓存窗口的去重机制。",
+        "source_line": 125,
+        "anchor_exists_in_source": true,
+        "anchor_line": 125,
+        "file_parsed": true,
+        "containing_symbols": [],
+        "anchor_in_default_chunk": true
+      }
+    ]
+  },
+  {
+    "id": "MM10",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "webapp/platform/client/src/client4.ts",
+        "symbol": "getPaginatedPostThread",
+        "anchor": "direction = 'down',",
+        "reason": "Web 默认值。",
+        "source_line": 2690,
+        "anchor_exists_in_source": true,
+        "anchor_line": 2690,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "Client4",
+          "getPaginatedPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "getPostThread",
+        "anchor": "direction = 'up',",
+        "reason": "移动端默认值。",
+        "source_line": 90,
+        "anchor_exists_in_source": true,
+        "anchor_line": 90,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "getPostThread",
+        "anchor": "direction := \"\"",
+        "reason": "Go 参数未传时局部值为空字符串。",
+        "source_line": 920,
+        "anchor_exists_in_source": true,
+        "anchor_line": 920,
+        "file_parsed": true,
+        "containing_symbols": [
+          "getPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM11",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "searchPostsWithParams",
+        "anchor": "const endpoint = teamId ? `${this.getTeamRoute(teamId)}/posts/search` : `${this.getPostsRoute()}/search`;",
+        "reason": "客户端依据 teamId 选择团队内或所有团队搜索。",
+        "source_line": 196,
+        "anchor_exists_in_source": true,
+        "anchor_line": 196,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Team.Handle(\"/posts/search\", api.APISessionRequiredDisableWhenBusy(searchPostsInTeam)).Methods(http.MethodPost)",
+        "reason": "团队搜索注册。",
+        "source_line": 39,
+        "anchor_exists_in_source": true,
+        "anchor_line": 39,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Posts.Handle(\"/search\", api.APISessionRequiredDisableWhenBusy(searchPostsInAllTeams)).Methods(http.MethodPost)",
+        "reason": "跨团队搜索注册。",
+        "source_line": 40,
+        "anchor_exists_in_source": true,
+        "anchor_line": 40,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM12",
+    "category": "cross_repo",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "export async function createPost(serverUrl: string, post: Partial<Post>, files: FileInfo[] = [])",
+        "reason": "业务 action 签名与本地状态职责。",
+        "source_line": 74,
+        "anchor_exists_in_source": true,
+        "anchor_line": 74,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": true
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "createPost = async (post: Post) => {",
+        "reason": "REST 方法签名。",
+        "source_line": 43,
+        "anchor_exists_in_source": true,
+        "anchor_line": 43,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "public func createPost(serverUrl: String, channelId: String, message: String, fileIds: [String]",
+        "reason": "原生方法是独立实现。",
+        "source_line": 13,
+        "anchor_exists_in_source": true,
+        "anchor_line": 13,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": true
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "func createPost(c *Context, w http.ResponseWriter, r *http.Request)",
+        "reason": "Go 请求处理器。",
+        "source_line": 111,
+        "anchor_exists_in_source": true,
+        "anchor_line": 111,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": true
+      }
+    ]
+  },
+  {
+    "id": "MM13",
+    "category": "chain",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "created = await client.createPost({...newPost, create_at: 0});",
+        "reason": "业务动作到客户端方法的调用点。",
+        "source_line": 155,
+        "anchor_exists_in_source": true,
+        "anchor_line": 155,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "{method: 'post', body: post, noRetry: true}",
+        "reason": "REST 请求 method/body 配置。",
+        "source_line": 46,
+        "anchor_exists_in_source": true,
+        "anchor_line": 46,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/base.ts",
+        "symbol": "getPostsRoute",
+        "anchor": "return `${this.urlVersion}/posts`;",
+        "reason": "URL 路径组装。",
+        "source_line": 135,
+        "anchor_exists_in_source": true,
+        "anchor_line": 135,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "ClientBase",
+          "getPostsRoute"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Posts.Handle(\"\", api.APISessionRequired(createPost)).Methods(http.MethodPost)",
+        "reason": "服务端 HTTP 绑定。",
+        "source_line": 25,
+        "anchor_exists_in_source": true,
+        "anchor_line": 25,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM14",
+    "category": "chain",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "let endpoint = \"/posts\"",
+        "reason": "原生业务端点。",
+        "source_line": 23,
+        "anchor_exists_in_source": true,
+        "anchor_line": 23,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network.swift",
+        "symbol": "buildApiUrl",
+        "anchor": "return URL(string: \"\\(serverUrl)\\(urlVersion)\\(endpoint)\")",
+        "reason": "原生完整 URL 构造。",
+        "source_line": 101,
+        "anchor_exists_in_source": true,
+        "anchor_line": 101,
+        "file_parsed": true,
+        "containing_symbols": [
+          "Network",
+          "buildApiUrl"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/api.go",
+        "anchor": "api.BaseRoutes.Posts = api.BaseRoutes.APIRoot.PathPrefix(\"/posts\").Subrouter()",
+        "reason": "Go posts 子路由。",
+        "source_line": 246,
+        "anchor_exists_in_source": true,
+        "anchor_line": 246,
+        "file_parsed": true,
+        "containing_symbols": [
+          "Init"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "InitPost",
+        "anchor": "api.BaseRoutes.Posts.Handle(\"\", api.APISessionRequired(createPost)).Methods(http.MethodPost)",
+        "reason": "方法和处理器绑定。",
+        "source_line": 25,
+        "anchor_exists_in_source": true,
+        "anchor_line": 25,
+        "file_parsed": true,
+        "containing_symbols": [
+          "InitPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM15",
+    "category": "chain",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "getPostThread",
+        "anchor": "`${this.getPostRoute(postId)}/thread${buildQueryString({skipFetchThreads: !fetchThreads, collapsedThreads, collapsedThreadsExtended, direction, perPage, ...rest})}`",
+        "reason": "客户端将 options 中 rest 与方向分页参数拼进 query。",
+        "source_line": 96,
+        "anchor_exists_in_source": true,
+        "anchor_line": 96,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "getPostThread",
+        "anchor": "if fromUpdateAt != 0 && fromCreateAt != 0 {",
+        "reason": "服务端拒绝同时存在的非零时间游标。",
+        "source_line": 909,
+        "anchor_exists_in_source": true,
+        "anchor_line": 909,
+        "file_parsed": true,
+        "containing_symbols": [
+          "getPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "getPostThread",
+        "anchor": "list, err := c.App.GetPostThread(c.AppContext, c.Params.PostId, opts, c.AppContext.Session().UserId)",
+        "reason": "经验证的选项传递到应用层边界。",
+        "source_line": 950,
+        "anchor_exists_in_source": true,
+        "anchor_line": 950,
+        "file_parsed": true,
+        "containing_symbols": [
+          "getPostThread"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM16",
+    "category": "chain",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "setOnlineBool := true // By default, always set online.",
+        "reason": "set_online 默认 true。",
+        "source_line": 139,
+        "anchor_exists_in_source": true,
+        "anchor_line": 139,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "if silent := r.URL.Query().Get(\"silent\"); silent != \"\" {",
+        "reason": "silent 通过 query 读取并解析。",
+        "source_line": 150,
+        "anchor_exists_in_source": true,
+        "anchor_line": 150,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "SilentNotification: silentBool,",
+        "reason": "写入应用层创建选项。",
+        "source_line": 159,
+        "anchor_exists_in_source": true,
+        "anchor_line": 159,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM17",
+    "category": "long_context",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "api/v4/source/posts.yaml",
+        "anchor": "A list of file IDs to associate with the post.",
+        "reason": "接口契约对附件标识的说明。",
+        "source_line": 53,
+        "anchor_exists_in_source": true,
+        "anchor_line": 53,
+        "file_parsed": false,
+        "containing_symbols": [],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "file_ids: fileIds,",
+        "reason": "移动端 action 从附件对象构造字段。",
+        "source_line": 111,
+        "anchor_exists_in_source": true,
+        "anchor_line": 111,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "symbol": "createPost",
+        "anchor": "\"file_ids\": fileIds",
+        "reason": "原生 Swift 的显式序列化映射。",
+        "source_line": 19,
+        "anchor_exists_in_source": true,
+        "anchor_line": 19,
+        "file_parsed": true,
+        "containing_symbols": [
+          "extension_Network",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/public/model/post.go",
+        "symbol": "Post",
+        "anchor": "FileIds       StringArray     `json:\"file_ids\" xml:\"FileIds>Id\"`",
+        "reason": "Go 模型映射。",
+        "source_line": 162,
+        "anchor_exists_in_source": true,
+        "anchor_line": 162,
+        "file_parsed": true,
+        "containing_symbols": [
+          "Post",
+          "FileIds"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM18",
+    "category": "long_context",
+    "evidence": [
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "const pendingPostId = post.pending_post_id || `${currentUserId}:${timestamp}`;",
+        "reason": "临时标识来源。",
+        "source_line": 90,
+        "anchor_exists_in_source": true,
+        "anchor_line": 90,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/actions/remote/post.ts",
+        "symbol": "createPost",
+        "anchor": "await operator.batchRecords(initialPostModels, 'createPost - initial');",
+        "reason": "请求前本地保存。",
+        "source_line": 146,
+        "anchor_exists_in_source": true,
+        "anchor_line": 146,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "{method: 'post', body: post, noRetry: true}",
+        "reason": "请求配置 noRetry 的证据。",
+        "source_line": 46,
+        "anchor_exists_in_source": true,
+        "anchor_line": 46,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/app/post.go",
+        "symbol": "deduplicateCreatePost",
+        "anchor": "if post.PendingPostId == \"\" {",
+        "reason": "缓存窗口去重依赖 pending id，空值直接允许正常创建。",
+        "source_line": 129,
+        "anchor_exists_in_source": true,
+        "anchor_line": 129,
+        "file_parsed": true,
+        "containing_symbols": [
+          "deduplicateCreatePost"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM19",
+    "category": "long_context",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPostChecks",
+        "anchor": "same change for scheduled posts as well in the `scheduledPostChecks()` function",
+        "reason": "跨功能维护要求。",
+        "source_line": 77,
+        "anchor_exists_in_source": true,
+        "anchor_line": 77,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPostChecks"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "rejectOversizedMessage",
+        "anchor": "messages are rejected before that processing pays for them.",
+        "reason": "提前拒绝超长消息的源码动机。",
+        "source_line": 63,
+        "anchor_exists_in_source": true,
+        "anchor_line": 63,
+        "file_parsed": true,
+        "containing_symbols": [],
+        "anchor_in_default_chunk": true
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "createPost = async (post: Post) => {",
+        "reason": "React Native REST 请求入口。",
+        "source_line": 43,
+        "anchor_exists_in_source": true,
+        "anchor_line": 43,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/scheduled_post.go",
+        "symbol": "scheduledPostChecks",
+        "anchor": "same change for scheduled posts job as well in the `canPostScheduledPost()` function",
+        "reason": "定时 API 检查还有同步应用层后台任务的维护约定。",
+        "source_line": 29,
+        "anchor_exists_in_source": true,
+        "anchor_line": 29,
+        "file_parsed": true,
+        "containing_symbols": [
+          "scheduledPostChecks"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  },
+  {
+    "id": "MM20",
+    "category": "long_context",
+    "evidence": [
+      {
+        "repo": "mattermost",
+        "path": "api/v4/source/posts.yaml",
+        "anchor": "When `true`, the post is delivered silently: visible in the channel",
+        "reason": "接口规范声明的行为与适用范围。",
+        "source_line": 24,
+        "anchor_exists_in_source": true,
+        "anchor_line": 24,
+        "file_parsed": false,
+        "containing_symbols": [],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "server/channels/api4/post.go",
+        "symbol": "createPost",
+        "anchor": "if silent := r.URL.Query().Get(\"silent\"); silent != \"\" {",
+        "reason": "服务端从 query 读取，非 body。",
+        "source_line": 150,
+        "anchor_exists_in_source": true,
+        "anchor_line": 150,
+        "file_parsed": true,
+        "containing_symbols": [
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost",
+        "path": "webapp/platform/client/src/client4.ts",
+        "symbol": "createPost",
+        "anchor": "{method: 'post', body: JSON.stringify(post)}",
+        "reason": "Web 普通发送方法请求构造。",
+        "source_line": 2618,
+        "anchor_exists_in_source": true,
+        "anchor_line": 2618,
+        "file_parsed": true,
+        "containing_symbols": [
+          "export",
+          "Client4",
+          "createPost"
+        ],
+        "anchor_in_default_chunk": false
+      },
+      {
+        "repo": "mattermost-mobile",
+        "path": "app/client/rest/posts.ts",
+        "symbol": "createPost",
+        "anchor": "{method: 'post', body: post, noRetry: true}",
+        "reason": "移动端普通发送方法请求构造。",
+        "source_line": 46,
+        "anchor_exists_in_source": true,
+        "anchor_line": 46,
+        "file_parsed": true,
+        "containing_symbols": [
+          "ClientPosts"
+        ],
+        "anchor_in_default_chunk": false
+      }
+    ]
+  }
+]

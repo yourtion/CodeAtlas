@@ -1,0 +1,20 @@
+{
+  "url": "http://127.0.0.1:11434/v1/embeddings",
+  "request": {
+    "model": "codeatlas-probe-nonexistent-model",
+    "input": [
+      "用户发送消息时，客户端构造请求，服务端检查消息正文长度和权限。"
+    ]
+  },
+  "http_status": 404,
+  "elapsed_ms": 2,
+  "response_sha256": "6eb688872da1301f2155749696afaa30a919c5fe62a08227398e5d2510fb0c51",
+  "body": {
+    "error": {
+      "message": "model \"codeatlas-probe-nonexistent-model\" not found, try pulling it first",
+      "type": "not_found_error",
+      "param": null,
+      "code": null
+    }
+  }
+}

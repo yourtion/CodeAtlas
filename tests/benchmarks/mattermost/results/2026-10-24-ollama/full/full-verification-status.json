@@ -1,0 +1,4 @@
+{
+  "exit_code": 1,
+  "scope": "Both complete repositories were expected; full main index timed out, so this check must fail."
+}

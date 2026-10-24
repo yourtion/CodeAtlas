@@ -1,0 +1,7 @@
+INFO: 2026/10/23 20:37:21 Ignore filter created with 0 .gitignore files and 0 custom patterns
+INFO: 2026/10/23 20:37:21 Scanning directory: /private/tmp/codeatlas-mattermost-20261023/sources/mattermost-mobile
+INFO: 2026/10/23 20:37:21 Found 12 files to parse
+INFO: 2026/10/23 20:37:21 Starting parsing with 2 workers
+INFO: 2026/10/23 20:37:21 Parsed 12 files successfully, 0 files failed in 442.982ms
+INFO: 2026/10/23 20:37:21 Output written to /private/tmp/codeatlas-mattermost-20261023/parsed/mattermost-mobile.json
+INFO: 2026/10/23 20:37:21 Parsing complete: 12/12 files successful

@@ -1,0 +1,7 @@
+INFO: 2026/10/24 14:43:01 Ignore filter created with 0 .gitignore files and 0 custom patterns
+INFO: 2026/10/24 14:43:01 Scanning directory: /private/tmp/codeatlas-mattermost-20261024-ollama/sources/mattermost
+INFO: 2026/10/24 14:43:01 Found 10 files to parse
+INFO: 2026/10/24 14:43:01 Starting parsing with 2 workers
+INFO: 2026/10/24 14:43:02 Parsed 10 files successfully, 0 files failed in 675.689959ms
+INFO: 2026/10/24 14:43:03 Output written to /private/tmp/codeatlas-mattermost-20261024-ollama/parsed/mattermost.json
+INFO: 2026/10/24 14:43:03 Parsing complete: 10/10 files successful

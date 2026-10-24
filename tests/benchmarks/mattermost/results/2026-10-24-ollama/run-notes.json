@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-24",
+  "codeatlas_commit": "eb4e7cc139f148cb61c1bf56d9abeb0723e833b9",
+  "product_code_changed": false,
+  "phase": "completed",
+  "api_url": "http://127.0.0.1:18090",
+  "database_container": "codeatlas-mm-ollama-20261024",
+  "database_port": 55440,
+  "database_name": "codeatlas_mm_ollama",
+  "embedding": {
+    "backend": "openai",
+    "endpoint": "http://127.0.0.1:11434/v1/embeddings",
+    "model": "qwen3-embedding:0.6b",
+    "model_digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+    "dimensions": 1024,
+    "batch_size": 50,
+    "timeout_seconds": 120,
+    "max_retries": 0
+  },
+  "index_options": {
+    "skip_vectors": false,
+    "batch_size": 100,
+    "worker_count": 2
+  },
+  "diagnostic_intervention": null,
+  "runtime_compatibility_verified": false,
+  "source_files": 29,
+  "source_receipts_verified": true,
+  "previous_results_preserved": true,
+  "parse_seconds": {
+    "mattermost": 3.069,
+    "mattermost-mobile": 0.694
+  },
+  "full_pipeline": {
+    "main": "transport timeout at 900s during AST write; no final HTTP response",
+    "main_curl_exit_code": 28,
+    "main_curl_interim_http_code": 100,
+    "mobile": "full AST/symbol/edge/vector indexing success",
+    "full_verification_exit_code": 1,
+    "stored_vectors": 381,
+    "expected_vectors": 2630
+  },
+  "focused_pipeline": {
+    "artifacts": "focused/",
+    "input_transform": "AST nodes omitted from requests only; all symbols, relationships and default text retained",
+    "vector_ingestion_verified": true,
+    "stored_vectors": 2630,
+    "normal_production_endpoints_used": true
+  },
+  "collector_note": "Full-run process started before runner enhancements: its recorded http_status=100 is curl interim Continue, not a final response. Exit 28 and no final response indicate timeout. Future runner now separates curl_http_code from final http_status.",
+  "environment": {
+    "go": "go version go1.25.7 darwin/arm64",
+    "python": "Python 3.15.0",
+    "database_image_id": "sha256:02195a5d846c809dbb05e6a5611ce3723489ad51aa9d922985b121a0dada38da",
+    "api_binary_sha256": "e5d9f7bd2ac095d55d167a07934b1ed55ab0b5cd9366d5c152ccf3370bee102c",
+    "cli_binary_sha256": "6ad3b30e4f30496b3bd3ee9bdee3b183304021050ac8247dce991c5d83324f39"
+  },
+  "performance_scope": "Single local observation; full index time is not embedding latency; AST timeout root cause has not been diagnosed or fixed.",
+  "cleanup": {
+    "completed_at": "2026-10-24T07:07:32.673165+00:00",
+    "test_api_processes_stopped": [
+      37030,
+      38386
+    ],
+    "test_database_container_removed": "codeatlas-mm-ollama-20261024",
+    "anonymous_database_volume_removed": true,
+    "user_ollama_still_available": true,
+    "ollama_version_response_after_cleanup": "0.34.0",
+    "temporary_source_and_parse_files": "retained outside repository for reproducibility"
+  }
+}

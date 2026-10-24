@@ -1,0 +1,8 @@
+{
+  "tests/benchmarks/mattermost/manifest.json": "3a79f749ee9f02eb7de6304481cb41b8a90542b9fce47b4d29596e5073bace3b",
+  "tests/benchmarks/mattermost/questions.json": "2ebf9cdd3a8cbe58023ad6cd2436ca70d50ea608a6d465a128843bc2735b5321",
+  "tests/benchmarks/mattermost/run.py": "fea154c6d848853f6f86450bd6352e80dc601340fc3dc4367b1a40e6775c1ee5",
+  "tests/benchmarks/mattermost/probe_ollama.py": "d6b1328971870677437e38c29941a893dff332bc81f8d4168771a24e889a5bd1",
+  "tests/benchmarks/mattermost/verify_vectors.py": "49752ee1d84a9af9dc89be536cfed295605212e2ea2955ee47f9d139244982b1",
+  "tests/benchmarks/mattermost/database-evidence.sql": "ded0d43b56f3a3691eabcda095d08c59614a175983efae45c3e8b130e710e99a"
+}

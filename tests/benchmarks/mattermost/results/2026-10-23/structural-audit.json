@@ -1,0 +1,93 @@
+{
+  "action_create_post": {
+    "symbol_id": "a909bb3b-27bc-50c4-bc24-867cdf7643c4",
+    "file_id": "df96747d-2418-5f1f-8946-ea7f9114d438",
+    "name": "createPost",
+    "kind": "variable",
+    "signature": "async function createPost(serverUrl: string, post: Partial<Post>, files: FileInfo[] = []): Promise<{data?: boolean; post?: Post; error?: unknown}> {",
+    "span": {
+      "start_line": 74,
+      "end_line": 226,
+      "start_byte": 3171,
+      "end_byte": 8468
+    }
+  },
+  "rest_posts_symbols": [
+    {
+      "symbol_id": "62bc7ef5-033d-574c-9f5d-f1e73a135b85",
+      "file_id": "0cef0bbe-98b7-5168-a981-69d2e87c620b",
+      "name": "posts",
+      "kind": "module",
+      "signature": "",
+      "span": {
+        "start_line": 1,
+        "end_line": 1,
+        "start_byte": 0,
+        "end_byte": 0
+      }
+    },
+    {
+      "symbol_id": "4d7543aa-f903-506f-a743-a9e35ed6bca5",
+      "file_id": "0cef0bbe-98b7-5168-a981-69d2e87c620b",
+      "name": "export",
+      "kind": "variable",
+      "signature": "export interface ClientPostsMix {",
+      "span": {
+        "start_line": 10,
+        "end_line": 40,
+        "start_byte": 249,
+        "end_byte": 2994
+      }
+    },
+    {
+      "symbol_id": "0544a121-f4ce-5242-9feb-01e9959c23f5",
+      "file_id": "0cef0bbe-98b7-5168-a981-69d2e87c620b",
+      "name": "export",
+      "kind": "variable",
+      "signature": "export default ClientPosts;",
+      "span": {
+        "start_line": 262,
+        "end_line": 262,
+        "start_byte": 10946,
+        "end_byte": 10973
+      }
+    },
+    {
+      "symbol_id": "ae9e62ff-62cd-5112-bc0a-d6e991589457",
+      "file_id": "0cef0bbe-98b7-5168-a981-69d2e87c620b",
+      "name": "ClientPosts",
+      "kind": "variable",
+      "signature": "const ClientPosts = <TBase extends Constructor<ClientBase>>(superclass: TBase) => class extends superclass {",
+      "span": {
+        "start_line": 42,
+        "end_line": 260,
+        "start_byte": 3016,
+        "end_byte": 10943
+      }
+    },
+    {
+      "symbol_id": "655812e5-2463-5bc8-86c2-5f91572ee99d",
+      "file_id": "0cef0bbe-98b7-5168-a981-69d2e87c620b",
+      "name": "ClientPostsMix",
+      "kind": "interface",
+      "signature": "interface ClientPostsMix",
+      "span": {
+        "start_line": 10,
+        "end_line": 40,
+        "start_byte": 256,
+        "end_byte": 2994
+      }
+    }
+  ],
+  "self_call_edges": [
+    {
+      "edge_id": "76ef25e6-661b-5f7f-ace7-1d65dde2d276",
+      "source_id": "a909bb3b-27bc-50c4-bc24-867cdf7643c4",
+      "target_id": "a909bb3b-27bc-50c4-bc24-867cdf7643c4",
+      "edge_type": "call",
+      "source_file": "app/actions/remote/post.ts",
+      "target_file": "app/actions/remote/post.ts"
+    }
+  ],
+  "interpretation": "The action calls client.createPost, not itself. The REST mixin method was not emitted as an individual symbol. Do not generalize this finding to all self edges."
+}

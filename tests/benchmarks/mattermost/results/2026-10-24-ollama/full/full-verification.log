@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/yourtionguo/codes/open/CodeAtlas/tests/benchmarks/mattermost/verify_vectors.py", line 72, in <module>
+    main()
+    ~~~~^^
+  File "/Users/yourtionguo/codes/open/CodeAtlas/tests/benchmarks/mattermost/verify_vectors.py", line 41, in main
+    check(stats["rows"] == len(expected), "every eligible default chunk has a vector")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/yourtionguo/codes/open/CodeAtlas/tests/benchmarks/mattermost/verify_vectors.py", line 29, in check
+    raise AssertionError(label)
+AssertionError: every eligible default chunk has a vector

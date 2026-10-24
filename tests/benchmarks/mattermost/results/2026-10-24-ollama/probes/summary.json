@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "model": "qwen3-embedding:0.6b",
+  "endpoint": "http://127.0.0.1:11434/v1/embeddings",
+  "dimensions": 1024,
+  "batch_ms": 1603,
+  "repeat_ms": 41,
+  "repeat_cosine": 1.0,
+  "related_cross_language_cosine": 0.5119801438665169,
+  "unrelated_cosine": 0.2833798248672075,
+  "semantic_quality": "Only a smoke observation; not a relevance benchmark"
+}

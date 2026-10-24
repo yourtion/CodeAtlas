@@ -1,0 +1,10 @@
+{
+  "url": "http://127.0.0.1:11434/api/version",
+  "request": null,
+  "http_status": 200,
+  "elapsed_ms": 5,
+  "response_sha256": "cbbd2a2c13be65b0385e402793f5729e13a775708174064e16f549dbed468b54",
+  "body": {
+    "version": "0.34.0"
+  }
+}

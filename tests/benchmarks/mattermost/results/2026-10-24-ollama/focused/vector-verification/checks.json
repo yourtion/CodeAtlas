@@ -1,0 +1,70 @@
+[
+  {
+    "check": "every eligible default chunk has a vector",
+    "passed": true
+  },
+  {
+    "check": "no duplicate entity/chunk entries",
+    "passed": true
+  },
+  {
+    "check": "stored chunk identity and text exactly match parser-derived chunks",
+    "passed": true
+  },
+  {
+    "check": "all embeddings non-NULL",
+    "passed": true
+  },
+  {
+    "check": "all database vectors have configured dimensions",
+    "passed": true
+  },
+  {
+    "check": "all database vectors nonzero and finite norm",
+    "passed": true
+  },
+  {
+    "check": "single configured model across all rows",
+    "passed": true
+  },
+  {
+    "check": "every vector resolves to a real repository symbol",
+    "passed": true
+  },
+  {
+    "check": "go re-embedding HTTP 200",
+    "passed": true
+  },
+  {
+    "check": "go re-embedding shape",
+    "passed": true
+  },
+  {
+    "check": "go stored vector matches real model output",
+    "passed": true
+  },
+  {
+    "check": "swift re-embedding HTTP 200",
+    "passed": true
+  },
+  {
+    "check": "swift re-embedding shape",
+    "passed": true
+  },
+  {
+    "check": "swift stored vector matches real model output",
+    "passed": true
+  },
+  {
+    "check": "typescript re-embedding HTTP 200",
+    "passed": true
+  },
+  {
+    "check": "typescript re-embedding shape",
+    "passed": true
+  },
+  {
+    "check": "typescript stored vector matches real model output",
+    "passed": true
+  }
+]

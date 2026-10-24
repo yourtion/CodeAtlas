@@ -1,0 +1,18 @@
+{
+  "http_status": 200,
+  "elapsed_ms": 11352,
+  "transport_exit_code": 0,
+  "input_transform": {
+    "omitted_ast_nodes": 65843,
+    "symbols_relationships_text_changed": false
+  },
+  "body": {
+    "repo_id": "613e243f-f26c-4fe7-a56f-645143832c62",
+    "status": "success",
+    "files_processed": 12,
+    "symbols_created": 390,
+    "edges_created": 1693,
+    "vectors_created": 381,
+    "duration": "11.33254025s"
+  }
+}

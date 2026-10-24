@@ -1,0 +1,122 @@
+INFO: 2026/10/24 14:54:23 Loading configuration...
+INFO: 2026/10/24 14:54:23 Configuration loaded api_port=18091 api_host=127.0.0.1 db_host=127.0.0.1 db_port=55440 db_name=codeatlas_mm_ollama_focused
+INFO: 2026/10/24 14:54:23 Connecting to database...
+INFO: 2026/10/24 14:54:23 Database connection established db_host=127.0.0.1 db_name=codeatlas_mm_ollama_focused
+INFO: 2026/10/24 14:54:23 Initializing database schema...
+2026/10/24 14:54:23 OK   20260101000001_init.sql (22.17ms)
+2026/10/24 14:54:23 OK   20260101000002_vector_hnsw.sql (2.21ms)
+2026/10/24 14:54:23 OK   20260101000003_keyword_search.sql (13.9ms)
+2026/10/24 14:54:23 OK   20260101000004_drop_age.sql (1.61ms)
+2026/10/24 14:54:23 OK   20260101000005_performance_indexes.sql (10.22ms)
+2026/10/24 14:54:23 goose: successfully migrated database to version: 20260101000005
+INFO: 2026/10/24 14:54:23 Database schema initialized successfully
+INFO: 2026/10/24 14:54:23 Database health check passed
+INFO: 2026/10/24 14:54:23 Database statistics repositories=0 files=0 symbols=0 edges=0
+INFO: 2026/10/24 14:54:23 Server configuration auth_enabled=false cors_origins=[*] auth_tokens_count=0 embedder_backend=openai embedder_model=qwen3-embedding:0.6b
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /health                   --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).healthCheck-fm (6 handlers)
+[GIN-debug] POST   /api/v1/index             --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*IndexHandler).Index-fm (6 handlers)
+[GIN-debug] GET    /api/v1/repositories      --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RepositoryHandler).GetAll-fm (6 handlers)
+[GIN-debug] GET    /api/v1/repositories/:id  --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RepositoryHandler).GetByID-fm (6 handlers)
+[GIN-debug] POST   /api/v1/repositories      --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).createRepository-fm (6 handlers)
+[GIN-debug] POST   /api/v1/search            --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*SearchHandler).Search-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/callers --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetCallers-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/callees --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetCallees-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/dependencies --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetDependencies-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/transitive-callers --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetTransitiveCallers-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/transitive-callees --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetTransitiveCallees-fm (6 handlers)
+[GIN-debug] GET    /api/v1/files/:id/symbols --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetFileSymbols-fm (6 handlers)
+[GIN-debug] POST   /api/v1/files             --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).createFile-fm (6 handlers)
+[GIN-debug] POST   /api/v1/qa                --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*QAHandler).Ask-fm (6 handlers)
+[GIN-debug] GET    /api/v1/qa/chunks         --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*QAHandler).GetChunks-fm (6 handlers)
+INFO: 2026/10/24 14:54:23 Starting CodeAtlas API server address=127.0.0.1:18091 port=18091 host=127.0.0.1
+INFO: 2026/10/24 14:54:45 HTTP request method=GET path=/health status=200 latency=20.917µs client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:03 HTTP request method=POST path=/api/v1/index status=200 latency=1m12.053019208s client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:15 HTTP request method=POST path=/api/v1/index status=200 latency=11.336318959s client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=10.864375ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=11.719083ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=13.463583ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=6.400666ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=31.449125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=156.596042ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=14.233375ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=7.988084ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=24.250458ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=4.9615ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=11.538208ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=10.211958ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=10.175875ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=165.835333ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=32.339917ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:38 HTTP request method=POST path=/api/v1/qa status=200 latency=9.142416ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=3.337875ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=6.200416ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=19.337417ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=17.383125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=11.682875ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=8.934ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=216.116709ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=117.342042ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=122.394042ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=156.918666ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=195.514584ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=152.011625ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:39 HTTP request method=POST path=/api/v1/qa status=200 latency=222.923333ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=212.590542ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=229.609625ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=131.197333ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=147.41175ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=160.68425ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=189.6265ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=121.038833ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=131.253667ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=250.346792ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:40 HTTP request method=POST path=/api/v1/qa status=200 latency=237.0285ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=230.079958ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=198.686042ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=172.803958ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=229.383792ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=169.572458ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=214.525125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=171.259708ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=154.26675ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=194.188667ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=183.08675ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:41 HTTP request method=POST path=/api/v1/qa status=200 latency=163.977875ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=225.748541ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=228.856833ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=251.440333ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=259.474833ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=185.97325ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=181.340084ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:42 HTTP request method=POST path=/api/v1/qa status=200 latency=171.171167ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:43 HTTP request method=POST path=/api/v1/qa status=200 latency=186.811458ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:43 HTTP request method=POST path=/api/v1/qa status=200 latency=129.370125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:43 HTTP request method=POST path=/api/v1/qa status=200 latency=124.386083ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.724708ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=7.516666ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.04275ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.163041ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.659875ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=2.808667ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=7.988958ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=5.753625ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.305416ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=6.131042ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.788709ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=8.957666ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=11.753459ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=2.971791ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=5.966125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.663375ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=5.822708ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.666792ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=3.005125ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:56:57 HTTP request method=POST path=/api/v1/qa status=200 latency=5.22275ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:58:38 HTTP request method=POST path=/api/v1/qa status=200 latency=1.168625ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:58:38 HTTP request method=POST path=/api/v1/qa status=200 latency=83.081083ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:58:38 HTTP request method=POST path=/api/v1/qa status=200 latency=58.720833ms client_ip=127.0.0.1
+INFO: 2026/10/24 14:59:57 HTTP request method=GET path=/api/v1/symbols/a909bb3b-27bc-50c4-bc24-867cdf7643c4/callees status=200 latency=5.066875ms client_ip=127.0.0.1

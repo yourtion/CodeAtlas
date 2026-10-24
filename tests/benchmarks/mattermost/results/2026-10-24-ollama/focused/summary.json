@@ -1,0 +1,919 @@
+{
+  "codeatlas_commit": "eb4e7cc139f148cb61c1bf56d9abeb0723e833b9",
+  "caveats": [
+    "Selected-file exploratory corpus, not whole-repository coverage or independent holdout",
+    "Consult run-notes for real embedding model, endpoint, ingestion status and any diagnostic interventions",
+    "If diagnostic-text phases are present, those use NULL embeddings; their source completeness cannot be scored as normal ingestion",
+    "File presence and nonempty responses are not answer correctness or verified path coverage"
+  ],
+  "parse": {
+    "mattermost": {
+      "input_files": 15,
+      "parsed_files": 10,
+      "symbols": 2259,
+      "ast_nodes": 352364,
+      "relationships": 8880,
+      "parse_output_bytes": 166821034,
+      "input_bytes": 1445008,
+      "metadata": {
+        "version": "1.0.0",
+        "timestamp": "2026-10-24T14:43:02.754323+08:00",
+        "total_files": 10,
+        "success_count": 10,
+        "failure_count": 0
+      }
+    },
+    "mattermost-mobile": {
+      "input_files": 14,
+      "parsed_files": 12,
+      "symbols": 390,
+      "ast_nodes": 65843,
+      "relationships": 1693,
+      "parse_output_bytes": 30817098,
+      "input_bytes": 272835,
+      "metadata": {
+        "version": "1.0.0",
+        "timestamp": "2026-10-24T14:43:04.222262+08:00",
+        "total_files": 12,
+        "success_count": 12,
+        "failure_count": 0
+      }
+    }
+  },
+  "index_requests": {
+    "mattermost": {
+      "http_status": 200,
+      "elapsed_ms": 72071,
+      "transport_exit_code": 0,
+      "input_transform": {
+        "omitted_ast_nodes": 352364,
+        "symbols_relationships_text_changed": false
+      },
+      "body": {
+        "repo_id": "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "status": "success",
+        "files_processed": 10,
+        "symbols_created": 2259,
+        "edges_created": 8880,
+        "vectors_created": 2249,
+        "duration": "1m12.033119709s"
+      }
+    },
+    "mattermost-mobile": {
+      "http_status": 200,
+      "elapsed_ms": 11352,
+      "transport_exit_code": 0,
+      "input_transform": {
+        "omitted_ast_nodes": 65843,
+        "symbols_relationships_text_changed": false
+      },
+      "body": {
+        "repo_id": "613e243f-f26c-4fe7-a56f-645143832c62",
+        "status": "success",
+        "files_processed": 12,
+        "symbols_created": 390,
+        "edges_created": 1693,
+        "vectors_created": 381,
+        "duration": "11.33254025s"
+      }
+    }
+  },
+  "necessary_evidence": {
+    "occurrences": 62,
+    "source_verified": 62,
+    "in_parsed_files": 59,
+    "in_default_chunks": 6
+  },
+  "phases": {
+    "ollama-hybrid": {
+      "questions": 20,
+      "http_status_counts": {
+        "200": 20
+      },
+      "questions_with_blocks": 20,
+      "necessary_anchor_occurrences": 62,
+      "primary_anchor_hits": 1,
+      "primary_or_neighbor_anchor_hits": 1,
+      "questions_with_all_necessary_anchors": 0,
+      "answer_accuracy": null
+    },
+    "ollama-keyword-control": {
+      "questions": 20,
+      "http_status_counts": {
+        "200": 20
+      },
+      "questions_with_blocks": 20,
+      "necessary_anchor_occurrences": 62,
+      "primary_anchor_hits": 2,
+      "primary_or_neighbor_anchor_hits": 3,
+      "questions_with_all_necessary_anchors": 0,
+      "answer_accuracy": null
+    },
+    "ollama-keyword": {
+      "questions": 20,
+      "http_status_counts": {
+        "200": 20
+      },
+      "questions_with_blocks": 1,
+      "necessary_anchor_occurrences": 62,
+      "primary_anchor_hits": 0,
+      "primary_or_neighbor_anchor_hits": 0,
+      "questions_with_all_necessary_anchors": 0,
+      "answer_accuracy": null
+    },
+    "ollama-vector": {
+      "questions": 20,
+      "http_status_counts": {
+        "200": 20
+      },
+      "questions_with_blocks": 20,
+      "necessary_anchor_occurrences": 62,
+      "primary_anchor_hits": 1,
+      "primary_or_neighbor_anchor_hits": 1,
+      "questions_with_all_necessary_anchors": 0,
+      "answer_accuracy": null
+    }
+  },
+  "questions": {
+    "MM01": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        }
+      }
+    },
+    "MM02": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM03": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM04": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM05": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 3,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        }
+      }
+    },
+    "MM06": {
+      "category": "single_repo",
+      "necessary_anchor_occurrences": 2,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        }
+      }
+    },
+    "MM07": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 1,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 1,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM08": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 6,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM09": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 1,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 2,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM10": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 7,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        }
+      }
+    },
+    "MM11": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 3,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM12": {
+      "category": "cross_repo",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 3,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 2,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM13": {
+      "category": "chain",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM14": {
+      "category": "chain",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 2,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM15": {
+      "category": "chain",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 7,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 2
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 2,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM16": {
+      "category": "chain",
+      "necessary_anchor_occurrences": 3,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 2,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 1,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM17": {
+      "category": "long_context",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 6,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 3,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM18": {
+      "category": "long_context",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 2,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    },
+    "MM19": {
+      "category": "long_context",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 1,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 1,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 1,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 1
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 3,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 1,
+          "primary_symbols_hit": 1
+        }
+      }
+    },
+    "MM20": {
+      "category": "long_context",
+      "necessary_anchor_occurrences": 4,
+      "anchors_in_default_chunks": 0,
+      "phases": {
+        "ollama-hybrid": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword-control": {
+          "http_status": 200,
+          "blocks": 5,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-keyword": {
+          "http_status": 200,
+          "blocks": 0,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 0,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        },
+        "ollama-vector": {
+          "http_status": 200,
+          "blocks": 10,
+          "required_unique_files": 4,
+          "required_unique_files_hit": 1,
+          "necessary_anchors_hit": 0,
+          "primary_symbols_hit": 0
+        }
+      }
+    }
+  }
+}

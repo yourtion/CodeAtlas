@@ -1,0 +1,57 @@
+{
+  "ollama-hybrid": {
+    "blocks": 200,
+    "blocks_with_source": 200,
+    "scope_errors": [],
+    "unknown_primary_symbols": [],
+    "source_mismatches_against_default_chunk": [],
+    "median_elapsed_ms": 189.0,
+    "max_elapsed_ms": 254,
+    "all_required_unique_files_hit_questions": 6
+  },
+  "ollama-keyword-control": {
+    "blocks": 89,
+    "blocks_with_source": 89,
+    "scope_errors": [],
+    "unknown_primary_symbols": [],
+    "source_mismatches_against_default_chunk": [],
+    "median_elapsed_ms": 5.0,
+    "max_elapsed_ms": 12,
+    "all_required_unique_files_hit_questions": 6
+  },
+  "ollama-keyword": {
+    "blocks": 10,
+    "blocks_with_source": 10,
+    "scope_errors": [],
+    "unknown_primary_symbols": [],
+    "source_mismatches_against_default_chunk": [],
+    "median_elapsed_ms": 15.5,
+    "max_elapsed_ms": 39,
+    "all_required_unique_files_hit_questions": 0
+  },
+  "ollama-vector": {
+    "blocks": 200,
+    "blocks_with_source": 200,
+    "scope_errors": [],
+    "unknown_primary_symbols": [],
+    "source_mismatches_against_default_chunk": [],
+    "median_elapsed_ms": 176.0,
+    "max_elapsed_ms": 271,
+    "all_required_unique_files_hit_questions": 6
+  },
+  "vector_hybrid_top10_same_order_questions": [
+    "MM02",
+    "MM03",
+    "MM04",
+    "MM07",
+    "MM08",
+    "MM09",
+    "MM11",
+    "MM12",
+    "MM16",
+    "MM17",
+    "MM18",
+    "MM19",
+    "MM20"
+  ]
+}

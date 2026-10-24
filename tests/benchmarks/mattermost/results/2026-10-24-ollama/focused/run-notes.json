@@ -1,0 +1,18 @@
+{
+  "scope": "Controlled embedding/retrieval experiment, not full AST ingestion",
+  "api_url": "http://127.0.0.1:18091",
+  "database": "codeatlas_mm_ollama_focused",
+  "index_input_transform": {
+    "omit_ast": true,
+    "omitted_ast_nodes": 418207,
+    "symbols_relationships_default_texts_changed": false,
+    "original_parse_json_changed": false
+  },
+  "null_or_synthetic_vectors_inserted": false,
+  "normal_production_index_and_qa_endpoints_used": true,
+  "eligible_texts": 2630,
+  "stored_real_vectors": 2630,
+  "product_code_changed": false,
+  "question_queries_changed": false,
+  "source_hash_receipts_verified": true
+}

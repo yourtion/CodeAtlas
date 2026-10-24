@@ -1,0 +1,7 @@
+INFO: 2026/10/24 14:43:03 Ignore filter created with 0 .gitignore files and 0 custom patterns
+INFO: 2026/10/24 14:43:03 Scanning directory: /private/tmp/codeatlas-mattermost-20261024-ollama/sources/mattermost-mobile
+INFO: 2026/10/24 14:43:03 Found 12 files to parse
+INFO: 2026/10/24 14:43:03 Starting parsing with 2 workers
+INFO: 2026/10/24 14:43:04 Parsed 12 files successfully, 0 files failed in 430.229334ms
+INFO: 2026/10/24 14:43:04 Output written to /private/tmp/codeatlas-mattermost-20261024-ollama/parsed/mattermost-mobile.json
+INFO: 2026/10/24 14:43:04 Parsing complete: 12/12 files successful

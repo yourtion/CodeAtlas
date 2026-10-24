@@ -1,0 +1,6 @@
+[
+  {
+    "check": "every eligible default chunk has a vector",
+    "passed": false
+  }
+]

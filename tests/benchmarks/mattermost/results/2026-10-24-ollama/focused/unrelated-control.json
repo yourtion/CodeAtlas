@@ -1,0 +1,424 @@
+[
+  {
+    "control": "out_of_scope_weather",
+    "request": {
+      "query": "Predict the rainfall in Antarctica tomorrow.",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Predict the rainfall in Antarctica tomorrow.",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nPredict the rainfall in Antarctica tomorrow.\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 3
+    }
+  },
+  {
+    "control": "out_of_scope_weather",
+    "request": {
+      "query": "Predict the rainfall in Antarctica tomorrow.",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "vector",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Predict the rainfall in Antarctica tomorrow.",
+        "blocks": [
+          {
+            "symbol": {
+              "symbol_id": "38327097-1f48-51f5-b2bc-5e0679688131",
+              "name": "YesterdayOnly",
+              "kind": "variable",
+              "signature": "YesterdayOnly bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5895980978970462,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "20d5facf-d182-42a9-b9da-dfa1cec69bdd",
+            "source": "YesterdayOnly bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "f9de21db-073a-5d8c-82dd-f7b35df9ea58",
+              "name": "MustHaveHashtag",
+              "kind": "variable",
+              "signature": "MustHaveHashtag bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5146881341934789,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "bf4ba546-23fd-42d6-9b45-39fe9fbb4373",
+            "source": "MustHaveHashtag bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "adb9d110-c737-5eb2-a1bd-512601f1d338",
+              "name": "Client4",
+              "kind": "class",
+              "signature": "class Client4",
+              "file_path": "webapp/platform/client/src/client4.ts",
+              "language": "typescript"
+            },
+            "similarity": 0.5087963039400839,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "dd33ab9f-1b2f-4c22-a703-9c36cb7a5137",
+            "source": "class Client4"
+          },
+          {
+            "symbol": {
+              "symbol_id": "815b5276-94f5-545b-b893-f69b64bd2214",
+              "name": "HasReactions",
+              "kind": "variable",
+              "signature": "HasReactions bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5053792150432286,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "d528afec-5fa9-4adb-9ac3-426cb63f1854",
+            "source": "HasReactions bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "c09f1679-f73d-5ccb-80ab-e43dbbc41af5",
+              "name": "extension_Network",
+              "kind": "variable",
+              "signature": "extension Network",
+              "file_path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+              "language": "swift"
+            },
+            "similarity": 0.49577778577810205,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "f2dc8a35-b98a-426f-850b-e70d2b42a9ef",
+            "source": "extension Network"
+          },
+          {
+            "symbol": {
+              "symbol_id": "449f5dd3-f46c-525b-a968-66b21ec1359b",
+              "name": "extension_Network",
+              "kind": "variable",
+              "signature": "extension Network",
+              "file_path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
+              "language": "swift"
+            },
+            "similarity": 0.49577778577810205,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "b9c33d5f-b36a-4afd-aa5c-e74fdf473804",
+            "source": "extension Network"
+          },
+          {
+            "symbol": {
+              "symbol_id": "30c73f02-50de-5b9d-9bc3-cd20c639ba73",
+              "name": "MaxSentCount",
+              "kind": "variable",
+              "signature": "MaxSentCount int16",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.4948437536507828,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "b2e5ff34-ea20-45c9-8332-496fc5f76ff0",
+            "source": "MaxSentCount int16"
+          },
+          {
+            "symbol": {
+              "symbol_id": "e7a611fd-4ec3-51eb-9327-69542f87d6a6",
+              "name": "Filenames",
+              "kind": "variable",
+              "signature": "Filenames StringArray",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.48937336053767744,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "9003017d-cbc9-48ef-ae05-f4c8361abd53",
+            "source": "Filenames StringArray"
+          },
+          {
+            "symbol": {
+              "symbol_id": "656c2af7-f4e2-5c94-8efa-257083e2dbee",
+              "name": "Direction",
+              "kind": "variable",
+              "signature": "Direction string",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.4880553767748004,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "05d69b3b-8f3f-4338-b9e9-809cc2eeb851",
+            "source": "Direction string"
+          },
+          {
+            "symbol": {
+              "symbol_id": "4da28d99-b5c0-5f19-9771-f94e0a06496c",
+              "name": "ClientTracking",
+              "kind": "class",
+              "signature": "class ClientTracking",
+              "file_path": "app/client/rest/tracking.ts",
+              "language": "typescript"
+            },
+            "similarity": 0.48751253336220135,
+            "match_mode": "vector",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "e4d5067b-b9fd-45e7-bb42-c49132b5107d",
+            "source": "class ClientTracking"
+          }
+        ],
+        "prompt": "# Code Context\n\n## Question\nPredict the rainfall in Antarctica tomorrow.\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n### 1. YesterdayOnly (similarity: 0.59)\n- **File**: `server/public/model/post.go`\n- **Signature**: `YesterdayOnly bool`\n\n```\nYesterdayOnly bool\n```\n\n### 2. MustHaveHashtag (similarity: 0.51)\n- **File**: `server/public/model/post.go`\n- **Signature**: `MustHaveHashtag bool`\n\n```\nMustHaveHashtag bool\n```\n\n### 3. Client4 (similarity: 0.51)\n- **File**: `webapp/platform/client/src/client4.ts`\n- **Signature**: `class Client4`\n\n```\nclass Client4\n```\n\n### 4. HasReactions (similarity: 0.51)\n- **File**: `server/public/model/post.go`\n- **Signature**: `HasReactions bool`\n\n```\nHasReactions bool\n```\n\n### 5. extension_Network (similarity: 0.50)\n- **File**: `ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift`\n- **Signature**: `extension Network`\n\n```\nextension Network\n```\n\n### 6. extension_Network (similarity: 0.50)\n- **File**: `ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift`\n- **Signature**: `extension Network`\n\n```\nextension Network\n```\n\n### 7. MaxSentCount (similarity: 0.49)\n- **File**: `server/public/model/post.go`\n- **Signature**: `MaxSentCount int16`\n\n```\nMaxSentCount int16\n```\n\n### 8. Filenames (similarity: 0.49)\n- **File**: `server/public/model/post.go`\n- **Signature**: `Filenames StringArray`\n\n```\nFilenames StringArray\n```\n\n### 9. Direction (similarity: 0.49)\n- **File**: `server/public/model/post.go`\n- **Signature**: `Direction string`\n\n```\nDirection string\n```\n\n### 10. ClientTracking (similarity: 0.49)\n- **File**: `app/client/rest/tracking.ts`\n- **Signature**: `class ClientTracking`\n\n```\nclass ClientTracking\n```\n\n",
+        "truncated": false,
+        "chunk_ids": [
+          "20d5facf-d182-42a9-b9da-dfa1cec69bdd",
+          "bf4ba546-23fd-42d6-9b45-39fe9fbb4373",
+          "dd33ab9f-1b2f-4c22-a703-9c36cb7a5137",
+          "d528afec-5fa9-4adb-9ac3-426cb63f1854",
+          "f2dc8a35-b98a-426f-850b-e70d2b42a9ef",
+          "b9c33d5f-b36a-4afd-aa5c-e74fdf473804",
+          "b2e5ff34-ea20-45c9-8332-496fc5f76ff0",
+          "9003017d-cbc9-48ef-ae05-f4c8361abd53",
+          "05d69b3b-8f3f-4338-b9e9-809cc2eeb851",
+          "e4d5067b-b9fd-45e7-bb42-c49132b5107d"
+        ]
+      },
+      "elapsed_ms": 84
+    }
+  },
+  {
+    "control": "out_of_scope_weather",
+    "request": {
+      "query": "Predict the rainfall in Antarctica tomorrow.",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "hybrid",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Predict the rainfall in Antarctica tomorrow.",
+        "blocks": [
+          {
+            "symbol": {
+              "symbol_id": "38327097-1f48-51f5-b2bc-5e0679688131",
+              "name": "YesterdayOnly",
+              "kind": "variable",
+              "signature": "YesterdayOnly bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.7,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "20d5facf-d182-42a9-b9da-dfa1cec69bdd",
+            "source": "YesterdayOnly bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "f9de21db-073a-5d8c-82dd-f7b35df9ea58",
+              "name": "MustHaveHashtag",
+              "kind": "variable",
+              "signature": "MustHaveHashtag bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.6110548649290748,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "bf4ba546-23fd-42d6-9b45-39fe9fbb4373",
+            "source": "MustHaveHashtag bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "adb9d110-c737-5eb2-a1bd-512601f1d338",
+              "name": "Client4",
+              "kind": "class",
+              "signature": "class Client4",
+              "file_path": "webapp/platform/client/src/client4.ts",
+              "language": "typescript"
+            },
+            "similarity": 0.6040580782666293,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "dd33ab9f-1b2f-4c22-a703-9c36cb7a5137",
+            "source": "class Client4"
+          },
+          {
+            "symbol": {
+              "symbol_id": "815b5276-94f5-545b-b893-f69b64bd2214",
+              "name": "HasReactions",
+              "kind": "variable",
+              "signature": "HasReactions bool",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.6000139705021938,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "d528afec-5fa9-4adb-9ac3-426cb63f1854",
+            "source": "HasReactions bool"
+          },
+          {
+            "symbol": {
+              "symbol_id": "449f5dd3-f46c-525b-a968-66b21ec1359b",
+              "name": "extension_Network",
+              "kind": "variable",
+              "signature": "extension Network",
+              "file_path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
+              "language": "swift"
+            },
+            "similarity": 0.5886035686244856,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "b9c33d5f-b36a-4afd-aa5c-e74fdf473804",
+            "source": "extension Network"
+          },
+          {
+            "symbol": {
+              "symbol_id": "c09f1679-f73d-5ccb-80ab-e43dbbc41af5",
+              "name": "extension_Network",
+              "kind": "variable",
+              "signature": "extension Network",
+              "file_path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+              "language": "swift"
+            },
+            "similarity": 0.5886035686244856,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "f2dc8a35-b98a-426f-850b-e70d2b42a9ef",
+            "source": "extension Network"
+          },
+          {
+            "symbol": {
+              "symbol_id": "30c73f02-50de-5b9d-9bc3-cd20c639ba73",
+              "name": "MaxSentCount",
+              "kind": "variable",
+              "signature": "MaxSentCount int16",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5875003578214902,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "b2e5ff34-ea20-45c9-8332-496fc5f76ff0",
+            "source": "MaxSentCount int16"
+          },
+          {
+            "symbol": {
+              "symbol_id": "e7a611fd-4ec3-51eb-9327-69542f87d6a6",
+              "name": "Filenames",
+              "kind": "variable",
+              "signature": "Filenames StringArray",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5810056267746645,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "9003017d-cbc9-48ef-ae05-f4c8361abd53",
+            "source": "Filenames StringArray"
+          },
+          {
+            "symbol": {
+              "symbol_id": "656c2af7-f4e2-5c94-8efa-257083e2dbee",
+              "name": "Direction",
+              "kind": "variable",
+              "signature": "Direction string",
+              "file_path": "server/public/model/post.go",
+              "language": "go"
+            },
+            "similarity": 0.5794405487874613,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "05d69b3b-8f3f-4338-b9e9-809cc2eeb851",
+            "source": "Direction string"
+          },
+          {
+            "symbol": {
+              "symbol_id": "4da28d99-b5c0-5f19-9771-f94e0a06496c",
+              "name": "ClientTracking",
+              "kind": "class",
+              "signature": "class ClientTracking",
+              "file_path": "app/client/rest/tracking.ts",
+              "language": "typescript"
+            },
+            "similarity": 0.578804294540909,
+            "match_mode": "hybrid",
+            "callers": [],
+            "callees": [],
+            "chunk_id": "e4d5067b-b9fd-45e7-bb42-c49132b5107d",
+            "source": "class ClientTracking"
+          }
+        ],
+        "prompt": "# Code Context\n\n## Question\nPredict the rainfall in Antarctica tomorrow.\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n### 1. YesterdayOnly (similarity: 0.70)\n- **File**: `server/public/model/post.go`\n- **Signature**: `YesterdayOnly bool`\n\n```\nYesterdayOnly bool\n```\n\n### 2. MustHaveHashtag (similarity: 0.61)\n- **File**: `server/public/model/post.go`\n- **Signature**: `MustHaveHashtag bool`\n\n```\nMustHaveHashtag bool\n```\n\n### 3. Client4 (similarity: 0.60)\n- **File**: `webapp/platform/client/src/client4.ts`\n- **Signature**: `class Client4`\n\n```\nclass Client4\n```\n\n### 4. HasReactions (similarity: 0.60)\n- **File**: `server/public/model/post.go`\n- **Signature**: `HasReactions bool`\n\n```\nHasReactions bool\n```\n\n### 5. extension_Network (similarity: 0.59)\n- **File**: `ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift`\n- **Signature**: `extension Network`\n\n```\nextension Network\n```\n\n### 6. extension_Network (similarity: 0.59)\n- **File**: `ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift`\n- **Signature**: `extension Network`\n\n```\nextension Network\n```\n\n### 7. MaxSentCount (similarity: 0.59)\n- **File**: `server/public/model/post.go`\n- **Signature**: `MaxSentCount int16`\n\n```\nMaxSentCount int16\n```\n\n### 8. Filenames (similarity: 0.58)\n- **File**: `server/public/model/post.go`\n- **Signature**: `Filenames StringArray`\n\n```\nFilenames StringArray\n```\n\n### 9. Direction (similarity: 0.58)\n- **File**: `server/public/model/post.go`\n- **Signature**: `Direction string`\n\n```\nDirection string\n```\n\n### 10. ClientTracking (similarity: 0.58)\n- **File**: `app/client/rest/tracking.ts`\n- **Signature**: `class ClientTracking`\n\n```\nclass ClientTracking\n```\n\n",
+        "truncated": false,
+        "chunk_ids": [
+          "20d5facf-d182-42a9-b9da-dfa1cec69bdd",
+          "bf4ba546-23fd-42d6-9b45-39fe9fbb4373",
+          "dd33ab9f-1b2f-4c22-a703-9c36cb7a5137",
+          "d528afec-5fa9-4adb-9ac3-426cb63f1854",
+          "b9c33d5f-b36a-4afd-aa5c-e74fdf473804",
+          "f2dc8a35-b98a-426f-850b-e70d2b42a9ef",
+          "b2e5ff34-ea20-45c9-8332-496fc5f76ff0",
+          "9003017d-cbc9-48ef-ae05-f4c8361abd53",
+          "05d69b3b-8f3f-4338-b9e9-809cc2eeb851",
+          "e4d5067b-b9fd-45e7-bb42-c49132b5107d"
+        ]
+      },
+      "elapsed_ms": 60
+    }
+  }
+]

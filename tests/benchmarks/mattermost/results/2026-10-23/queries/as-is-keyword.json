@@ -1,0 +1,1169 @@
+[
+  {
+    "id": "MM01",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "服务端创建消息时，在哪里拒绝过长正文？长度按字节还是字符计算，检查发生在图片代理相关处理之前还是之后？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "服务端创建消息时，在哪里拒绝过长正文？长度按字节还是字符计算，检查发生在图片代理相关处理之前还是之后？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n服务端创建消息时，在哪里拒绝过长正文？长度按字节还是字符计算，检查发生在图片代理相关处理之前还是之后？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 8
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 501,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM02",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "For updatePost and patchPost, which HTTP method and route suffix selects each Go API handler? Distinguish a full update from the patch endpoint.",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "For updatePost and patchPost, which HTTP method and route suffix selects each Go API handler? Distinguish a full update from the patch endpoint.",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nFor updatePost and patchPost, which HTTP method and route suffix selects each Go API handler? Distinguish a full update from the patch endpoint.\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 483,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM03",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "修改创建消息的权限或业务检查时，源码明确要求同步检查哪个相关功能？请提供这条维护约定的来源，而不只列出调用者。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "修改创建消息的权限或业务检查时，源码明确要求同步检查哪个相关功能？请提供这条维护约定的来源，而不只列出调用者。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n修改创建消息的权限或业务检查时，源码明确要求同步检查哪个相关功能？请提供这条维护约定的来源，而不只列出调用者。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 525,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/scheduled_post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM04",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "移动端发送消息时，临时消息标识怎样生成，网络请求前是否先写本地记录，发送失败后哪些逻辑会标记失败或移除记录？",
+      "repo_ids": [
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "移动端发送消息时，临时消息标识怎样生成，网络请求前是否先写本地记录，发送失败后哪些逻辑会标记失败或移除记录？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n移动端发送消息时，临时消息标识怎样生成，网络请求前是否先写本地记录，发送失败后哪些逻辑会标记失败或移除记录？\n\n## Repositories\n613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 519,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM05",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "iOS 原生发送消息在正文为空时是否一定不发请求？请找出与附件有关的条件，以及它构造的 JSON 字段。",
+      "repo_ids": [
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "iOS 原生发送消息在正文为空时是否一定不发请求？请找出与附件有关的条件，以及它构造的 JSON 字段。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\niOS 原生发送消息在正文为空时是否一定不发请求？请找出与附件有关的条件，以及它构造的 JSON 字段。\n\n## Repositories\n613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 467,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM06",
+    "category": "single_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "How does the Web getPostThread compatibility wrapper delegate to getPaginatedPostThread, and what default direction does the paginated implementation use?",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "How does the Web getPostThread compatibility wrapper delegate to getPaginatedPostThread, and what default direction does the paginated implementation use?",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nHow does the Web getPostThread compatibility wrapper delegate to getPaginatedPostThread, and what default direction does the paginated implementation use?\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 503,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "webapp/platform/client/src/client4.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "webapp/platform/client/src/client4.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM07",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "Web 和移动端发送普通消息分别通过哪个客户端入口提交，服务端如何把这个 HTTP 请求绑定到创建处理器？请区分 HTTP 关联与语言内函数调用。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Web 和移动端发送普通消息分别通过哪个客户端入口提交，服务端如何把这个 HTTP 请求绑定到创建处理器？请区分 HTTP 关联与语言内函数调用。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nWeb 和移动端发送普通消息分别通过哪个客户端入口提交，服务端如何把这个 HTTP 请求绑定到创建处理器？请区分 HTTP 关联与语言内函数调用。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 607,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "webapp/platform/client/src/client4.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM08",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "准备排查 iOS 发送附件时字段丢失的问题：原生参数、HTTP JSON、服务端消息模型中的附件字段分别叫什么，接口规范如何描述它？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "准备排查 iOS 发送附件时字段丢失的问题：原生参数、HTTP JSON、服务端消息模型中的附件字段分别叫什么，接口规范如何描述它？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n准备排查 iOS 发送附件时字段丢失的问题：原生参数、HTTP JSON、服务端消息模型中的附件字段分别叫什么，接口规范如何描述它？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 573,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/public/model/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "api/v4/source/posts.yaml",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM09",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "移动端的临时发送标识如何写入请求，服务端消息模型用什么字段接收？这些证据是否足以证明失败重试永远不会生成重复消息？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "移动端的临时发送标识如何写入请求，服务端消息模型用什么字段接收？这些证据是否足以证明失败重试永远不会生成重复消息？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n移动端的临时发送标识如何写入请求，服务端消息模型用什么字段接收？这些证据是否足以证明失败重试永远不会生成重复消息？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 575,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/public/model/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/app/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM10",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "Compare the default direction for Web getPaginatedPostThread and mobile getPostThread. Which server query parameter receives it, and does the server impose the same default as either client?",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Compare the default direction for Web getPaginatedPostThread and mobile getPostThread. Which server query parameter receives it, and does the server impose the same default as either client?",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nCompare the default direction for Web getPaginatedPostThread and mobile getPostThread. Which server query parameter receives it, and does the server impose the same default as either client?\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 613,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "webapp/platform/client/src/client4.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM11",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "移动端搜索消息时，有团队和没有团队分别走哪个接口？服务端是否有对应的两个路由注册点？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "移动端搜索消息时，有团队和没有团队分别走哪个接口？服务端是否有对应的两个路由注册点？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n移动端搜索消息时，有团队和没有团队分别走哪个接口？服务端是否有对应的两个路由注册点？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 485,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM12",
+    "category": "cross_repo",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "多个地方都叫 createPost：移动端业务 action、移动端 REST 方法、iOS 原生方法、Go API 处理器分别承担什么职责？哪些关联有证据，哪些不能只凭名字认定？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "多个地方都叫 createPost：移动端业务 action、移动端 REST 方法、iOS 原生方法、Go API 处理器分别承担什么职责？哪些关联有证据，哪些不能只凭名字认定？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n多个地方都叫 createPost：移动端业务 action、移动端 REST 方法、iOS 原生方法、Go API 处理器分别承担什么职责？哪些关联有证据，哪些不能只凭名字认定？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 633,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM13",
+    "category": "chain",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "从移动端发送消息的业务动作出发，沿请求包装、URL 组装和 HTTP 边界追踪到服务端创建入口；每一步给出代码依据，并标出跨进程的那一跳。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "从移动端发送消息的业务动作出发，沿请求包装、URL 组装和 HTTP 边界追踪到服务端创建入口；每一步给出代码依据，并标出跨进程的那一跳。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n从移动端发送消息的业务动作出发，沿请求包装、URL 组装和 HTTP 边界追踪到服务端创建入口；每一步给出代码依据，并标出跨进程的那一跳。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 2
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 607,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/base.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM14",
+    "category": "chain",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "追踪 iOS 原生发送消息从 JSON 组装到完整 URL，再到 Go 服务端路由注册的链路；说明基础地址、API 版本和端点分别由哪里提供。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "追踪 iOS 原生发送消息从 JSON 组装到完整 URL，再到 Go 服务端路由注册的链路；说明基础地址、API 版本和端点分别由哪里提供。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n追踪 iOS 原生发送消息从 JSON 组装到完整 URL，再到 Go 服务端路由注册的链路；说明基础地址、API 版本和端点分别由哪里提供。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 567,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/api.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM15",
+    "category": "chain",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "移动端读取线程时，分页方向和时间游标怎样进入服务端，再传给应用层？当同时提供两种时间游标或不合法方向时，链路在哪里被拒绝？",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "移动端读取线程时，分页方向和时间游标怎样进入服务端，再传给应用层？当同时提供两种时间游标或不合法方向时，链路在哪里被拒绝？",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n移动端读取线程时，分页方向和时间游标怎样进入服务端，再传给应用层？当同时提供两种时间游标或不合法方向时，链路在哪里被拒绝？\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 599,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM16",
+    "category": "chain",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "Trace set_online and silent from the create-post HTTP query into CreatePostFlags and CreatePostAsUserWithFlags. Explain their handler defaults and malformed-value behavior; stop at the application boundary.",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "Trace set_online and silent from the create-post HTTP query into CreatePostFlags and CreatePostAsUserWithFlags. Explain their handler defaults and malformed-value behavior; stop at the application boundary.",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\nTrace set_online and silent from the create-post HTTP query into CreatePostFlags and CreatePostAsUserWithFlags. Explain their handler defaults and malformed-value behavior; stop at the application boundary.\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 607,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM17",
+    "category": "long_context",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "我们计划调整发送消息时的附件关联字段，但第一步只收集改动前的上下文，不修改代码。请覆盖 Web、React Native 和 iOS 原生发送入口，说明现有附件标识如何进入请求以及 Go 模型怎样接收，并找出接口规范中的类型和约定。输出应按仓库、语言和角色组织，附上证据；如果上传文件、服务端校验或旧客户端兼容性没有足够来源，请明确列为待查项，不要根据字段同名就推断整个流程已经打通。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "我们计划调整发送消息时的附件关联字段，但第一步只收集改动前的上下文，不修改代码。请覆盖 Web、React Native 和 iOS 原生发送入口，说明现有附件标识如何进入请求以及 Go 模型怎样接收，并找出接口规范中的类型和约定。输出应按仓库、语言和角色组织，附上证据；如果上传文件、服务端校验或旧客户端兼容性没有足够来源，请明确列为待查项，不要根据字段同名就推断整个流程已经打通。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n我们计划调整发送消息时的附件关联字段，但第一步只收集改动前的上下文，不修改代码。请覆盖 Web、React Native 和 iOS 原生发送入口，说明现有附件标识如何进入请求以及 Go 模型怎样接收，并找出接口规范中的类型和约定。输出应按仓库、语言和角色组织，附上证据；如果上传文件、服务端校验或旧客户端兼容性没有足够来源，请明确列为待查项，不要根据字段同名就推断整个流程已经打通。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 1281,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "api/v4/source/posts.yaml",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/public/model/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM18",
+    "category": "long_context",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "我们遇到移动端发送消息后网络中断、用户又点重试的场景，希望先理解可能重复显示或重复发送的风险。请整理临时消息标识、先写本地记录、实际发请求、失败状态更新之间的顺序，并核对服务端模型是否接收这个临时标识。请区分客户端禁止自动重试的配置与服务器幂等保证；本轮只需要有来源的代码上下文和仍缺失的证据，不要在没有应用层、存储层或真实网络测试的情况下断言一定重复或绝不重复。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "我们遇到移动端发送消息后网络中断、用户又点重试的场景，希望先理解可能重复显示或重复发送的风险。请整理临时消息标识、先写本地记录、实际发请求、失败状态更新之间的顺序，并核对服务端模型是否接收这个临时标识。请区分客户端禁止自动重试的配置与服务器幂等保证；本轮只需要有来源的代码上下文和仍缺失的证据，不要在没有应用层、存储层或真实网络测试的情况下断言一定重复或绝不重复。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n我们遇到移动端发送消息后网络中断、用户又点重试的场景，希望先理解可能重复显示或重复发送的风险。请整理临时消息标识、先写本地记录、实际发请求、失败状态更新之间的顺序，并核对服务端模型是否接收这个临时标识。请区分客户端禁止自动重试的配置与服务器幂等保证；本轮只需要有来源的代码上下文和仍缺失的证据，不要在没有应用层、存储层或真实网络测试的情况下断言一定重复或绝不重复。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 1325,
+      "expected_files": [
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/actions/remote/post.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/app/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM19",
+    "category": "long_context",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "我们准备统一普通消息与定时消息的输入检查，同时避免客户端出现不一致体验。请先定位普通消息的权限、附件和正文长度相关检查，指出源代码中要求同步维护的约定，并说明过长文本为什么需要在某些处理之前被拒绝。还要收集 React Native 与 iOS 原生发送入口作为后续排查对象，但这次不要修改实现，也不要承诺已经找全所有客户端；定时消息实现或其他校验若没有被读取，请把它们作为明确的下一步验证项。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "我们准备统一普通消息与定时消息的输入检查，同时避免客户端出现不一致体验。请先定位普通消息的权限、附件和正文长度相关检查，指出源代码中要求同步维护的约定，并说明过长文本为什么需要在某些处理之前被拒绝。还要收集 React Native 与 iOS 原生发送入口作为后续排查对象，但这次不要修改实现，也不要承诺已经找全所有客户端；定时消息实现或其他校验若没有被读取，请把它们作为明确的下一步验证项。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n我们准备统一普通消息与定时消息的输入检查，同时避免客户端出现不一致体验。请先定位普通消息的权限、附件和正文长度相关检查，指出源代码中要求同步维护的约定，并说明过长文本为什么需要在某些处理之前被拒绝。还要收集 React Native 与 iOS 原生发送入口作为后续排查对象，但这次不要修改实现，也不要承诺已经找全所有客户端；定时消息实现或其他校验若没有被读取，请把它们作为明确的下一步验证项。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 1339,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/scheduled_post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  },
+  {
+    "id": "MM20",
+    "category": "long_context",
+    "phase": "as-is-keyword",
+    "request": {
+      "query": "产品准备给集成发送的消息增加静默投递选项，需要先弄清接口契约与客户端改动范围。请收集服务端对静默参数的读取和传递方式、接口规范描述的适用对象及通知语义，并对照 Web 和移动端普通发送方法目前怎样构造请求。请分别标注规范声明、代码直接证明和缺少实现证据的部分，尤其不要把请求 body 里的同名字段当作 query 参数，也不要声称已经验证推送、邮件、未读计数和 WebSocket 的全部运行行为。",
+      "repo_ids": [
+        "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "613e243f-f26c-4fe7-a56f-645143832c62"
+      ],
+      "mode": "keyword",
+      "limit": 10,
+      "include_source": true,
+      "expand_callers": true,
+      "expand_callees": true
+    },
+    "response": {
+      "http_status": 200,
+      "body": {
+        "query": "产品准备给集成发送的消息增加静默投递选项，需要先弄清接口契约与客户端改动范围。请收集服务端对静默参数的读取和传递方式、接口规范描述的适用对象及通知语义，并对照 Web 和移动端普通发送方法目前怎样构造请求。请分别标注规范声明、代码直接证明和缺少实现证据的部分，尤其不要把请求 body 里的同名字段当作 query 参数，也不要声称已经验证推送、邮件、未读计数和 WebSocket 的全部运行行为。",
+        "blocks": [],
+        "prompt": "# Code Context\n\n## Question\n产品准备给集成发送的消息增加静默投递选项，需要先弄清接口契约与客户端改动范围。请收集服务端对静默参数的读取和传递方式、接口规范描述的适用对象及通知语义，并对照 Web 和移动端普通发送方法目前怎样构造请求。请分别标注规范声明、代码直接证明和缺少实现证据的部分，尤其不要把请求 body 里的同名字段当作 query 参数，也不要声称已经验证推送、邮件、未读计数和 WebSocket 的全部运行行为。\n\n## Repositories\nf025a8eb-5900-4fba-a8c8-de60763e9811, 613e243f-f26c-4fe7-a56f-645143832c62\n\n## Relevant Symbols\n\n",
+        "truncated": false,
+        "chunk_ids": null
+      },
+      "elapsed_ms": 1
+    },
+    "diagnostics": {
+      "blocks": 0,
+      "truncated": false,
+      "response_bytes": 1317,
+      "expected_files": [
+        {
+          "repo": "mattermost",
+          "path": "api/v4/source/posts.yaml",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "server/channels/api4/post.go",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost",
+          "path": "webapp/platform/client/src/client4.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        },
+        {
+          "repo": "mattermost-mobile",
+          "path": "app/client/rest/posts.ts",
+          "primary_file_hit": false,
+          "neighbor_file_hit": false,
+          "primary_anchor_hit": false
+        }
+      ],
+      "answer_correctness": "not_scored",
+      "reason": "File/anchor coverage is diagnostic; no LLM answer or verified path scoring"
+    }
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "check": "selected model already installed",
+    "passed": true
+  },
+  {
+    "check": "embedding HTTP 200",
+    "passed": true
+  },
+  {
+    "check": "one vector per input",
+    "passed": true
+  },
+  {
+    "check": "response indices match input order",
+    "passed": true
+  },
+  {
+    "check": "all dimensions match database",
+    "passed": true
+  },
+  {
+    "check": "all vector values finite",
+    "passed": true
+  },
+  {
+    "check": "all vectors nonzero",
+    "passed": true
+  },
+  {
+    "check": "embedding HTTP 200",
+    "passed": true
+  },
+  {
+    "check": "one vector per input",
+    "passed": true
+  },
+  {
+    "check": "response indices match input order",
+    "passed": true
+  },
+  {
+    "check": "all dimensions match database",
+    "passed": true
+  },
+  {
+    "check": "all vector values finite",
+    "passed": true
+  },
+  {
+    "check": "all vectors nonzero",
+    "passed": true
+  },
+  {
+    "check": "single and batch embedding consistent",
+    "passed": true
+  },
+  {
+    "check": "different texts produce different vectors",
+    "passed": true
+  },
+  {
+    "check": "missing model returns explicit error",
+    "passed": true
+  }
+]

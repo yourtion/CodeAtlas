@@ -1,0 +1,14 @@
+{
+  "http_status": 200,
+  "elapsed_ms": 17491,
+  "transport_exit_code": 0,
+  "body": {
+    "repo_id": "613e243f-f26c-4fe7-a56f-645143832c62",
+    "status": "success",
+    "files_processed": 12,
+    "symbols_created": 390,
+    "edges_created": 1693,
+    "vectors_created": 0,
+    "duration": "17.309076458s"
+  }
+}

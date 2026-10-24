@@ -1,0 +1,1 @@
+{"symbols":[{"symbol_id":"a909bb3b-27bc-50c4-bc24-867cdf7643c4","name":"createPost","kind":"variable","file_path":"app/actions/remote/post.ts","signature":"async function createPost(serverUrl: string, post: Partial\u003cPost\u003e, files: FileInfo[] = []): Promise\u003c{data?: boolean; post?: Post; error?: unknown}\u003e {"}],"total":1}

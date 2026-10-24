@@ -1,0 +1,32 @@
+{
+  "url": "http://127.0.0.1:11434/api/tags",
+  "request": null,
+  "http_status": 200,
+  "elapsed_ms": 8,
+  "response_sha256": "399de7e31a8db44b96c05935f465587116b85ec9c669124a1065feeeb4024af5",
+  "body": {
+    "models": [
+      {
+        "name": "qwen3-embedding:0.6b",
+        "model": "qwen3-embedding:0.6b",
+        "modified_at": "2026-07-07T22:39:47.065456618+08:00",
+        "size": 639150858,
+        "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+        "capabilities": [
+          "embedding"
+        ],
+        "details": {
+          "format": "gguf",
+          "family": "qwen3",
+          "families": [
+            "qwen3"
+          ],
+          "parameter_size": "595.78M",
+          "quantization_level": "Q8_0",
+          "context_length": 32768,
+          "embedding_length": 1024
+        }
+      }
+    ]
+  }
+}
