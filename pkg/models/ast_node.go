@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -303,124 +304,84 @@ func (r *ASTNodeRepository) Delete(ctx context.Context, nodeID string) error {
 	return nil
 }
 
-// BatchCreate inserts multiple AST nodes preserving parent-child relationships
-func (r *ASTNodeRepository) BatchCreate(ctx context.Context, nodes []*ASTNode) error {
-	if len(nodes) == 0 {
-		return nil
-	}
+// astNodeBatchRows keeps the parameter count below PostgreSQL's limit and
+// bounds allocations. Each statement inserts a populated batch before its
+// parent foreign-key checks run; a cold table cannot cache a plan based on
+// just the first root/child pair for the entire tree.
+const astNodeBatchRows = 1000
 
-	query := `
-		INSERT INTO ast_nodes (node_id, file_id, type, parent_id, start_line, end_line,
-			start_byte, end_byte, text, attributes, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-		ON CONFLICT (node_id) 
-		DO UPDATE SET 
-			type = EXCLUDED.type,
-			parent_id = EXCLUDED.parent_id,
-			start_line = EXCLUDED.start_line,
-			end_line = EXCLUDED.end_line,
-			start_byte = EXCLUDED.start_byte,
-			end_byte = EXCLUDED.end_byte,
-			text = EXCLUDED.text,
-			attributes = EXCLUDED.attributes
-	`
-
-	stmt, err := r.db.PrepareContext(ctx, query)
-	if err != nil {
-		return fmt.Errorf("failed to prepare batch insert statement: %w", err)
-	}
-	defer stmt.Close()
-
-	now := time.Now()
-	for _, node := range nodes {
-		node.CreatedAt = now
-
-		// Convert attributes to JSON
-		var attributesJSON []byte
-		if node.Attributes != nil && len(node.Attributes) > 0 {
-			attributesJSON, err = json.Marshal(node.Attributes)
-			if err != nil {
-				return fmt.Errorf("failed to marshal attributes for node %s: %w", node.NodeID, err)
-			}
-		} else {
-			// Use empty JSON object instead of NULL
-			attributesJSON = []byte("{}")
-		}
-
-		_, err := stmt.ExecContext(ctx,
-			node.NodeID, node.FileID, node.Type, node.ParentID,
-			node.StartLine, node.EndLine, node.StartByte, node.EndByte,
-			node.Text, attributesJSON, node.CreatedAt)
-		if err != nil {
-			return fmt.Errorf("failed to insert AST node %s: %w", node.NodeID, err)
-		}
-	}
-
-	return nil
+type astNodeExecutor interface {
+	ExecContext(context.Context, string, ...interface{}) (sql.Result, error)
 }
 
-// BatchCreateTx inserts multiple AST nodes within a transaction
+// BatchCreate inserts bounded multi-row statements. For atomic publication of
+// multiple batches, callers use BatchCreateTx with their structural transaction.
+func (r *ASTNodeRepository) BatchCreate(ctx context.Context, nodes []*ASTNode) error {
+	return r.batchCreate(ctx, r.db, nodes, nil)
+}
+
 func (r *ASTNodeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, nodes []*ASTNode) error {
 	return r.BatchCreateTxWithProgress(ctx, tx, nodes, nil)
 }
 
-// BatchCreateTxWithProgress reports cumulative processed rows at bounded batch
-// boundaries. These rows are not committed until the caller commits tx.
+// BatchCreateTxWithProgress reports processed rows after each successful SQL
+// statement. The caller still owns the transaction and its commit/rollback.
 func (r *ASTNodeRepository) BatchCreateTxWithProgress(ctx context.Context, tx *sql.Tx, nodes []*ASTNode, progress func(int)) error {
-	if len(nodes) == 0 {
-		return nil
-	}
+	return r.batchCreate(ctx, tx, nodes, progress)
+}
 
-	query := `
-		INSERT INTO ast_nodes (node_id, file_id, type, parent_id, start_line, end_line,
-			start_byte, end_byte, text, attributes, created_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-		ON CONFLICT (node_id) 
-		DO UPDATE SET 
-			type = EXCLUDED.type,
-			parent_id = EXCLUDED.parent_id,
-			start_line = EXCLUDED.start_line,
-			end_line = EXCLUDED.end_line,
-			start_byte = EXCLUDED.start_byte,
-			end_byte = EXCLUDED.end_byte,
-			text = EXCLUDED.text,
-			attributes = EXCLUDED.attributes
-	`
-
-	stmt, err := tx.PrepareContext(ctx, query)
-	if err != nil {
-		return fmt.Errorf("failed to prepare batch insert statement: %w", err)
-	}
-	defer stmt.Close()
-
+func (r *ASTNodeRepository) batchCreate(ctx context.Context, executor astNodeExecutor, nodes []*ASTNode, progress func(int)) error {
 	now := time.Now()
-	for i, node := range nodes {
-		node.CreatedAt = now
-
-		// Convert attributes to JSON
-		var attributesJSON []byte
-		if node.Attributes != nil && len(node.Attributes) > 0 {
-			attributesJSON, err = json.Marshal(node.Attributes)
-			if err != nil {
-				return fmt.Errorf("failed to marshal attributes for node %s: %w", node.NodeID, err)
+	for start := 0; start < len(nodes); {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		end := start + astNodeBatchRows
+		if end > len(nodes) {
+			end = len(nodes)
+		}
+		// PostgreSQL cannot update the same ON CONFLICT target twice within one
+		// statement. Split before repeated IDs to preserve sequential upserts.
+		seen := make(map[string]bool, end-start)
+		for i := start; i < end; i++ {
+			if seen[nodes[i].NodeID] {
+				end = i
+				break
 			}
-		} else {
-			// Use empty JSON object instead of NULL
-			attributesJSON = []byte("{}")
+			seen[nodes[i].NodeID] = true
 		}
-
-		_, err := stmt.ExecContext(ctx,
-			node.NodeID, node.FileID, node.Type, node.ParentID,
-			node.StartLine, node.EndLine, node.StartByte, node.EndByte,
-			node.Text, attributesJSON, node.CreatedAt)
-		if err != nil {
-			return fmt.Errorf("failed to insert AST node %s: %w", node.NodeID, err)
+		values := make([]string, 0, end-start)
+		args := make([]interface{}, 0, (end-start)*11)
+		for i, node := range nodes[start:end] {
+			node.CreatedAt = now
+			attributes := []byte("{}")
+			if len(node.Attributes) > 0 {
+				var err error
+				attributes, err = json.Marshal(node.Attributes)
+				if err != nil {
+					return fmt.Errorf("failed to marshal attributes for node %s: %w", node.NodeID, err)
+				}
+			}
+			n := i * 11
+			values = append(values, fmt.Sprintf("($%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d,$%d)",
+				n+1, n+2, n+3, n+4, n+5, n+6, n+7, n+8, n+9, n+10, n+11))
+			args = append(args, node.NodeID, node.FileID, node.Type, node.ParentID,
+				node.StartLine, node.EndLine, node.StartByte, node.EndByte, node.Text, attributes, node.CreatedAt)
 		}
-		if progress != nil && ((i+1)%1000 == 0 || i+1 == len(nodes)) {
-			progress(i + 1)
+		query := `INSERT INTO ast_nodes (node_id,file_id,type,parent_id,start_line,end_line,start_byte,end_byte,text,attributes,created_at) VALUES ` + strings.Join(values, ",") + `
+		ON CONFLICT (node_id) DO UPDATE SET
+			type=EXCLUDED.type, parent_id=EXCLUDED.parent_id,
+			start_line=EXCLUDED.start_line, end_line=EXCLUDED.end_line,
+			start_byte=EXCLUDED.start_byte, end_byte=EXCLUDED.end_byte,
+			text=EXCLUDED.text, attributes=EXCLUDED.attributes`
+		if _, err := executor.ExecContext(ctx, query, args...); err != nil {
+			return fmt.Errorf("failed to insert AST batch starting at node %s: %w", nodes[start].NodeID, err)
+		}
+		start = end
+		if progress != nil {
+			progress(start)
 		}
 	}
-
 	return nil
 }
 

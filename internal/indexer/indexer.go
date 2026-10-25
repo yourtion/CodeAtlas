@@ -221,6 +221,7 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 	run := StartStage(ctx, "run", "runs", 1)
 	defer func() {
 		obs := ctx.Value(observationKey{}).(*observation)
+		run.Finish(runErr, 1, 0)
 		if result != nil {
 			result.RunID = obs.runID
 			if result.Summary == nil {
@@ -233,7 +234,6 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 				result.Summary["embedding_status"] = "not_started"
 			}
 		}
-		run.Finish(runErr, 1, 0)
 	}()
 	startTime := time.Now()
 	result = &IndexResult{

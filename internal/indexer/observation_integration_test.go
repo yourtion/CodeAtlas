@@ -30,7 +30,7 @@ func TestIndexObservationRollback(t *testing.T) {
 	if testing.Short() {
 		t.Skip("requires PostgreSQL")
 	}
-	for _, scenario := range []string{"cancel", "deadline", "write_error"} {
+	for _, scenario := range []string{"cancel", "progress_cancel", "deadline", "write_error", "reindex_write_error"} {
 		t.Run(scenario, func(t *testing.T) {
 			db := models.SetupTestDB(t)
 			defer db.TeardownTestDB(t)
@@ -38,16 +38,26 @@ func TestIndexObservationRollback(t *testing.T) {
 			config.RepoID, config.RepoName, config.SkipVectors = uuid.NewString(), "rollback", true
 			idx := NewIndexer(db.DB, config)
 			input := observationTree(1200)
+			previousRows := 0
+			if scenario == "reindex_write_error" {
+				previous := *input
+				previous.Files = append([]schema.File(nil), input.Files...)
+				previous.Files[0].Nodes = previous.Files[0].Nodes[:1]
+				if _, err := idx.Index(context.Background(), &previous); err != nil {
+					t.Fatal(err)
+				}
+				previousRows = 1
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 			defer cancel()
-			if scenario == "write_error" {
+			if scenario == "write_error" || scenario == "reindex_write_error" {
 				input.Files[0].Nodes[1100].Type = strings.Repeat("x", 101) // exceeds the real varchar(100)
 			}
 			var events []StageEvent
 			ctx = WithStageObserver(ctx, func(e StageEvent) {
 				events = append(events, e)
 				if e.Stage == "ast_write" && e.Status == "progress" {
-					if scenario == "cancel" {
+					if scenario == "cancel" || scenario == "progress_cancel" {
 						cancel()
 					}
 					if scenario == "deadline" {
@@ -55,7 +65,13 @@ func TestIndexObservationRollback(t *testing.T) {
 					}
 				}
 			})
-			result, err := idx.Index(ctx, input)
+			var result *IndexResult
+			var err error
+			if scenario == "progress_cancel" {
+				result, err = idx.IndexWithProgress(ctx, input, make(chan IndexProgress, 20))
+			} else {
+				result, err = idx.Index(ctx, input)
+			}
 			if err == nil || result.Status != "failed" || result.NodesCreated != 0 || result.FilesProcessed != 0 {
 				t.Fatalf("expected rollback with zero committed counts: %+v, %v", result, err)
 			}
@@ -63,13 +79,17 @@ func TestIndexObservationRollback(t *testing.T) {
 				t.Fatalf("wrong failure stage: %+v", result.Summary)
 			}
 			for _, table := range []string{"ast_nodes", "symbols"} {
+				expected := 0
+				if table == "ast_nodes" {
+					expected = previousRows
+				}
 				var count int
-				if err := db.QueryRow("SELECT count(*) FROM " + table).Scan(&count); err != nil || count != 0 {
+				if err := db.QueryRow("SELECT count(*) FROM " + table).Scan(&count); err != nil || count != expected {
 					t.Fatalf("%s contains partial transaction: count=%d, %v", table, count, err)
 				}
 			}
 			var count int
-			if err := db.QueryRow("SELECT count(*) FROM files WHERE file_id=$1", input.Files[0].FileID).Scan(&count); err != nil || count != 0 {
+			if err := db.QueryRow("SELECT count(*) FROM files WHERE file_id=$1", input.Files[0].FileID).Scan(&count); err != nil || count != previousRows {
 				t.Fatalf("file survived rollback: %d, %v", count, err)
 			}
 			for _, e := range events {

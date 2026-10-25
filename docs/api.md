@@ -85,6 +85,31 @@ GET /api/v1/repositories/:repo_id
 DELETE /api/v1/repositories/:repo_id
 ```
 
+### 索引与阶段收据
+
+`POST /api/v1/index` 接收 `repo_name`、CLI `parse` 生成的 `parse_output` 和可选的 `options`，例如 `skip_vectors`。正常响应包含下列字段（数值为示例）：
+
+```json
+{
+  "run_id": "uuid",
+  "repo_id": "uuid",
+  "status": "success",
+  "files_processed": 1,
+  "symbols_created": 3,
+  "nodes_created": 200,
+  "edges_created": 2,
+  "vectors_created": 0,
+  "duration": "100ms",
+  "summary": {"embedding_status": "disabled"}
+}
+```
+
+`run_id` 对应服务端 `index_stage` 结构化日志。日志区分解码、验证、元数据、旧数据处理、文件/符号/AST/边、结构提交、图处理和 embedding 请求/入库，包含阶段耗时、累计 `processed`、`committed`、总量与单位。事务内处理完成的数量不等于已经提交；AST 进度按批次采样，最多每秒一次。
+
+schema 验证失败返回 HTTP 400，数据库/结构写入失败返回 HTTP 500，并返回 `status=failed`、`run_id`、`summary.failed_stage` 和 `errors`。同时保留旧客户端读取的 `error`/`details`。结构事务失败时该事务的最终计数为 0；提交后的取消仍保留已提交数量。仓库元数据可能独立存在，不能仅依据仓库列表判定索引就绪。
+
+`summary.embedding_status` 区分 `not_started`、`disabled`、`completed`、`failed`；模型失败与结构写入失败分别记录。当前字段不提供版本发布代际保证，相关来源契约仍在后续计划中。
+
 ### 代码搜索
 
 #### 搜索符号

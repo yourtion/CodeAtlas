@@ -29,8 +29,12 @@ func run() error {
 	count := flag.Int("nodes", 8000, "Parent-closed node prefix")
 	timeout := flag.Duration("timeout", 45*time.Second, "Write deadline")
 	explain := flag.Bool("auto-explain", false, "Sample nested PostgreSQL plans (diagnostic only)")
+	sampleRate := flag.Float64("plan-sample-rate", 0.002, "Nested plan sampling rate (diagnostic only)")
 	indexPlan := flag.Bool("force-index-plan", false, "SET LOCAL enable_seqscan=off (diagnostic control, never a product fix)")
 	flag.Parse()
+	if *sampleRate < 0 || *sampleRate > 1 {
+		return fmt.Errorf("plan sample rate must be between zero and one")
+	}
 	if !strings.HasPrefix(os.Getenv("DB_NAME"), "codeatlas_wp1_") {
 		return fmt.Errorf("DB_NAME must start with codeatlas_wp1_ (dedicated disposable database)")
 	}
@@ -93,7 +97,7 @@ func run() error {
 			"SET LOCAL auto_explain.log_parameter_max_length = 0",
 			"SET LOCAL auto_explain.log_nested_statements = on", "SET LOCAL auto_explain.log_analyze = on",
 			"SET LOCAL auto_explain.log_buffers = on", "SET LOCAL auto_explain.log_timing = off",
-			"SET LOCAL auto_explain.sample_rate = 0.002"} {
+			fmt.Sprintf("SET LOCAL auto_explain.sample_rate = %g", *sampleRate)} {
 			if _, err := tx.ExecContext(ctx, query); err != nil {
 				return err
 			}

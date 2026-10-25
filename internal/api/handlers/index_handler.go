@@ -49,6 +49,8 @@ type IndexResponse struct {
 	RunID          string                 `json:"run_id"`
 	NodesCreated   int                    `json:"nodes_created"`
 	Summary        map[string]interface{} `json:"summary,omitempty"`
+	Error          string                 `json:"error,omitempty"`
+	Details        []IndexError           `json:"details,omitempty"`
 	RepoID         string                 `json:"repo_id"`
 	Status         string                 `json:"status"`
 	FilesProcessed int                    `json:"files_processed"`
@@ -144,7 +146,10 @@ func (h *IndexHandler) Index(c *gin.Context) {
 		}
 		c.Error(err)
 		if result != nil {
-			c.JSON(status, buildIndexResponse(result))
+			response := buildIndexResponse(result)
+			response.Error = "Indexing failed"
+			response.Details = response.Errors
+			c.JSON(status, response)
 		} else {
 			c.JSON(status, gin.H{"error": "Indexing failed"})
 		}
