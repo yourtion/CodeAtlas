@@ -1,0 +1,20 @@
+[
+  {
+    "backend_pid": "2429",
+    "state": "fresh",
+    "plan": "seq",
+    "sampled_count": 68
+  },
+  {
+    "backend_pid": "2429",
+    "state": "after_rollback",
+    "plan": "seq",
+    "sampled_count": 76
+  },
+  {
+    "backend_pid": "2429",
+    "state": "after_truncate",
+    "plan": "index",
+    "sampled_count": 54
+  }
+]

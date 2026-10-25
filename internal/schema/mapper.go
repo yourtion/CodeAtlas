@@ -21,6 +21,7 @@ type SchemaMapper struct {
 	// 新字段：两遍扫描
 	// 候选集：符号名 → 该名字的所有候选（累积，不覆盖）
 	symbolCandidates map[string][]symbolCandidate
+	symbolFilePaths  map[string]string
 	// import 关系：fileID → 该文件 import 过的模块/文件路径集合
 	fileImports map[string]map[string]bool
 	// 累积的待解析依赖（第一遍收集，第二遍解析）
@@ -54,6 +55,7 @@ func NewSchemaMapper() *SchemaMapper {
 		symbolIDMap:      make(map[string]string),
 		externalSymbols:  make(map[string]*Symbol),
 		symbolCandidates: make(map[string][]symbolCandidate),
+		symbolFilePaths:  make(map[string]string),
 		fileImports:      make(map[string]map[string]bool),
 		fileLang:         make(map[string]string),
 		fileSymbols:      make(map[string]string),
@@ -144,6 +146,7 @@ func (m *SchemaMapper) collectSymbolRecursive(parsedSymbol parser.ParsedSymbol, 
 	}
 	seenIDs[symbol.SymbolID] = true
 	file.Symbols = append(file.Symbols, symbol)
+	m.symbolFilePaths[symbol.SymbolID] = filePath
 	m.symbolIDMap[parsedSymbol.Name] = symbol.SymbolID // 向后兼容
 	m.symbolCandidates[parsedSymbol.Name] = append(
 		m.symbolCandidates[parsedSymbol.Name],
@@ -227,11 +230,12 @@ func (m *SchemaMapper) resolveEdge(pd pendingDependency) *DependencyEdge {
 		}
 		edgeType := m.mapEdgeType(dep.Type)
 		edgeID := utils.GenerateDeterministicUUID(fmt.Sprintf("edge:%s:%s:%s:%s", pd.SourceFilePath, dep.Type, dep.Target, dep.TargetModule))
-		targetID := m.resolveImportTarget(dep)
+		targetID := m.resolveImportTarget(dep, pd.SourceFileID, pd.SourceFilePath)
 		return &DependencyEdge{
 			EdgeID:       edgeID,
 			SourceID:     sourceID,
 			TargetID:     targetID,
+			TargetFile:   m.symbolFilePaths[targetID],
 			EdgeType:     edgeType,
 			SourceFile:   pd.SourceFilePath,
 			TargetModule: dep.TargetModule,
@@ -275,6 +279,10 @@ func (m *SchemaMapper) resolveCandidateWithFile(name, sourceFileID, sourceFilePa
 	if len(candidates) == 0 {
 		return m.symbolIDMap[lookupName], ""
 	}
+	candidates = m.compatibleTargetCandidates(candidates, sourceFileID)
+	if len(candidates) == 0 {
+		return "", ""
+	}
 	if len(candidates) == 1 {
 		return candidates[0].SymbolID, candidates[0].FilePath
 	}
@@ -286,6 +294,33 @@ func (m *SchemaMapper) resolveCandidateWithFile(name, sourceFileID, sourceFilePa
 		}
 	}
 	return resolvedID, ""
+}
+
+// Compatible runtime families are necessary evidence for implicit short-name
+// bindings. A sole C++ "add" cannot satisfy a Kotlin javaList.add call.
+func (m *SchemaMapper) compatibleTargetCandidates(candidates []symbolCandidate, sourceFileID string) []symbolCandidate {
+	source := m.fileLang[sourceFileID]
+	family := func(language string) string {
+		switch language {
+		case "c", "cpp", "objc", "objcpp":
+			return "c"
+		case "kotlin", "java":
+			return "jvm"
+		case "js", "javascript", "ts", "typescript":
+			return "js"
+		default:
+			return language
+		}
+	}
+	var compatible []symbolCandidate
+	for _, c := range candidates {
+		if source == "" || c.Language == "" || family(source) == family(c.Language) ||
+			(source == "swift" && (c.Language == "objc" || c.Language == "objcpp")) ||
+			(c.Language == "swift" && (source == "objc" || source == "objcpp")) {
+			compatible = append(compatible, c)
+		}
+	}
+	return compatible
 }
 
 // resolveCandidateID resolves a symbol name to its ID using the candidate set,
@@ -386,12 +421,12 @@ func (m *SchemaMapper) logDisambiguation(name, sourceFile string, count int, str
 
 // resolveImportTarget resolves an import edge's target to a symbol ID.
 // 不同语言的 import TargetModule 语义不同，按以下优先级消解：
-// 1. FQN 直接查符号：Kotlin/Java 类符号的 name 是 FQN（如 com.x.Y），
-//    import target 也是 FQN，可直接命中 symbolCandidates[FQN]。
-// 2. FQN 末段查短名符号：函数/属性 import 的 target 是 FQN（com.x.Y.func），
-//    但函数符号 name 是短名（func），取末段查候选，并用包路径前缀校验。
-// 3. 文件路径匹配（兜底）：ObjC 头文件 import（MyClass.h）等 target 是文件名的场景。
-func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency) string {
+//  1. FQN 直接查符号：Kotlin/Java 类符号的 name 是 FQN（如 com.x.Y），
+//     import target 也是 FQN，可直接命中 symbolCandidates[FQN]。
+//  2. FQN 末段查短名符号：函数/属性 import 的 target 是 FQN（com.x.Y.func），
+//     但函数符号 name 是短名（func），取末段查候选，并用包路径前缀校验。
+//  3. 文件路径匹配（兜底）：ObjC 头文件 import（MyClass.h）等 target 是文件名的场景。
+func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency, sourceFileID, sourceFilePath string) string {
 	if dep.TargetModule == "" {
 		return ""
 	}
@@ -403,9 +438,7 @@ func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency) string {
 			return cands[0].SymbolID
 		}
 		if len(cands) > 1 {
-			sort.Slice(cands, func(i, j int) bool { return cands[i].SymbolID < cands[j].SymbolID })
-			m.logDisambiguation(target, "", len(cands), "import_fqn_multiple")
-			return cands[0].SymbolID
+			return m.disambiguate(target, cands, sourceFileID, sourceFilePath)
 		}
 	}
 
@@ -453,8 +486,10 @@ func (m *SchemaMapper) resolveImportTarget(dep parser.ParsedDependency) string {
 		return ""
 	}
 	if len(matches) > 1 {
-		m.logDisambiguation(targetBase, "", len(matches), "import_target_multiple")
-		sort.Slice(matches, func(i, j int) bool { return matches[i].SymbolID < matches[j].SymbolID })
+		// A file import does not identify any one of its functions. Keep the
+		// module path instead of inventing a target based on UUID ordering.
+		m.logDisambiguation(targetBase, sourceFilePath, len(matches), "import_target_ambiguous")
+		return ""
 	}
 	return matches[0].SymbolID
 }

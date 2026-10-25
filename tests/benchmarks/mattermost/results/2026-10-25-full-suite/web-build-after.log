@@ -1,0 +1,61 @@
+? Verifying lockfile against supply-chain policies (101 entries)...
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/yourtionguo/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Update available! 12.11.2 → 12.15.0.
+Changelog: https://pnpm.io/v/12.15.0
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+Downloading @rspack/binding-darwin-arm64@0.4.5: 0.00 B/12.07 MB
+✓ Lockfile passes supply-chain policies (101 entries in 2s)
+Lockfile is up to date, resolution step is skipped
+Packages: +93
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 93, reused 21, downloaded 72, added 93, done
+
+dependencies:
++ svelte 4.2.20
+
+devDependencies:
++ @rsbuild/core 0.2.18
++ @rsbuild/plugin-svelte 0.2.18
+
+Error: ERR_PNPM_IGNORED_BUILDS
+
+  × installing dependencies
+  ╰─▶ Ignored build scripts: core-js@3.32.2, svelte-preprocess@5.1.4
+  help: Run "pnpm approve-builds" to pick which dependencies should be allowed
+        to run scripts.
+
+[WARN] The install that runs before scripts failed, so your node_modules may be out of sync with your lockfile. Set "verifyDepsBeforeRun: false" to skip this install.
+$ rsbuild build
+  Rsbuild v0.2.18
+
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ready   Client compiled in 0.2 s
+warn    Compile Warning: 
+Module Warning
+  ⚠ Error: Unused CSS selector ".message.error" (135:1)
+  │ 133:   }
+  │ 134:
+  │ 135:   .message.error {
+  │        ^
+  │ 136:     background: #ffebee;
+  │ 137:     color: #c62828;
+  │     at handleWarning (/Users/yourtionguo/codes/open/CodeAtlas/web/node_modules/.pnpm/svelte-loader@3.1.9_svelte@4.2.20/node_modules/svelte-loader/index.js:89:52)
+  │     at Array.forEach (<anonymous>)
+  │     at preprocess.then.file (/Users/yourtionguo/codes/open/CodeAtlas/web/node_modules/.pnpm/svelte-loader@3.1.9_svelte@4.2.20/node_modules/svelte-loader/index.js:111:12)
+  │ (from: /Users/yourtionguo/codes/open/CodeAtlas/web/node_modules/.pnpm/svelte-loader@3.1.9_svelte@4.2.20/node_modules/svelte-loader/index.js??ruleSet[1].rules[13].use[0])
+
+info    Production file sizes:
+
+  File                                  Size       Gzipped    
+  dist/index.html                       0.38 kB    0.25 kB
+  dist/static/css/index.0d598e77.css    0.92 kB    0.36 kB
+  dist/static/js/index.39c885a4.js      5.2 kB     2.0 kB
+  dist/static/js/779.24c3d9d5.js        7.8 kB     2.8 kB
+
+  Total size:  14.3 kB
+  Gzipped size:  5.4 kB
+

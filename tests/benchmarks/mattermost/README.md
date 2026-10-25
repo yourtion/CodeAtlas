@@ -155,4 +155,4 @@ python3 tests/benchmarks/mattermost/wp1_full.py \
   --db-prefix codeatlas_wp1_repeat --db-port 55441 --api-port 18092
 ```
 
-先独立构建待测版本的二进制；环境中的 `DB_PASSWORD` 必须对应专用容器。输出目录和数据库前缀每次换新，脚本不会清空旧测试库。`tests/benchmarks/astwrite` 提供只回滚的父闭合节点前缀探针，`repeat.py` 可用相同探针对原始/修复二进制交换顺序。局部计划设置只用于诊断，不是产品开关或验收修复。
+先独立构建待测版本的二进制；环境中的 `DB_PASSWORD` 必须对应专用容器。输出目录和数据库前缀每次换新，脚本不会清空旧测试库。`tests/benchmarks/astwrite` 默认提供只回滚的父闭合节点前缀探针，`repeat.py` 可用相同探针对原始/修复二进制交换顺序。额外的 `--state-sequence` 仅允许最初为空且名称以 `codeatlas_wp1_` 开头的专用库，在同一连接依次运行 fresh、after_rollback、after_truncate；最后一种状态会清空该探针库。输出包括 backend_pid、物理大小与初始统计值。局部计划设置只用于诊断，不是产品开关或验收修复。

@@ -114,7 +114,7 @@ func (p *SwiftParser) extractSignature(node *sitter.Node, content []byte) string
 	// Get the first line or up to opening brace
 	nodeText := node.Content(content)
 	lines := strings.Split(nodeText, "\n")
-	
+
 	signature := ""
 	for _, line := range lines {
 		signature += line
@@ -128,7 +128,7 @@ func (p *SwiftParser) extractSignature(node *sitter.Node, content []byte) string
 		}
 		signature += " "
 	}
-	
+
 	return strings.TrimSpace(signature)
 }
 
@@ -163,10 +163,10 @@ func (p *SwiftParser) isInsideType(node *sitter.Node) bool {
 	current := node.Parent()
 	for current != nil {
 		nodeType := current.Type()
-		if nodeType == "class_declaration" || 
-		   nodeType == "struct_declaration" || 
-		   nodeType == "enum_declaration" || 
-		   nodeType == "protocol_declaration" {
+		if nodeType == "class_declaration" ||
+			nodeType == "struct_declaration" ||
+			nodeType == "enum_declaration" ||
+			nodeType == "protocol_declaration" {
 			return true
 		}
 		current = current.Parent()
@@ -187,16 +187,16 @@ func (p *SwiftParser) extractImports(rootNode *sitter.Node, parsedFile *ParsedFi
 	for _, match := range matches {
 		for _, capture := range match.Captures {
 			importText := capture.Node.Content(content)
-			
+
 			// Parse import statement: "import Foundation" or "import UIKit.UIView"
 			importText = strings.TrimPrefix(importText, "import")
 			importText = strings.TrimSpace(importText)
-			
+
 			// Extract the module name (first part before any dot)
 			parts := strings.Fields(importText)
 			if len(parts) > 0 {
 				importPath := parts[0]
-				
+
 				dependency := ParsedDependency{
 					Type:         "import",
 					Source:       "", // Swift doesn't have packages like Java/Kotlin
@@ -246,24 +246,24 @@ func (p *SwiftParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedFi
 					break
 				}
 			}
-			
+
 			if !isClass {
 				continue
 			}
-			
+
 			// Extract class members
 			properties := p.extractTypeProperties(classNode, content)
 			methods := p.extractTypeMethods(classNode, content)
-			
+
 			// Extract protocol conformance
 			protocols := p.extractProtocolConformance(classNode, content)
-			
+
 			// Extract superclass
 			superclass := p.extractSuperclass(classNode, content)
-			
+
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(classNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(classNode, content)
 
@@ -337,20 +337,20 @@ func (p *SwiftParser) extractStructs(rootNode *sitter.Node, parsedFile *ParsedFi
 					break
 				}
 			}
-			
+
 			if !isStruct {
 				continue
 			}
 			// Extract struct members
 			properties := p.extractTypeProperties(structNode, content)
 			methods := p.extractTypeMethods(structNode, content)
-			
+
 			// Extract protocol conformance
 			protocols := p.extractProtocolConformance(structNode, content)
-			
+
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(structNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(structNode, content)
 
@@ -414,22 +414,22 @@ func (p *SwiftParser) extractEnums(rootNode *sitter.Node, parsedFile *ParsedFile
 					break
 				}
 			}
-			
+
 			if !isEnum {
 				continue
 			}
 			// Extract enum cases
 			cases := p.extractEnumCases(enumNode, content)
-			
+
 			// Extract methods (enums can have methods in Swift)
 			methods := p.extractTypeMethods(enumNode, content)
-			
+
 			// Extract protocol conformance
 			protocols := p.extractProtocolConformance(enumNode, content)
-			
+
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(enumNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(enumNode, content)
 
@@ -487,13 +487,13 @@ func (p *SwiftParser) extractProtocols(rootNode *sitter.Node, parsedFile *Parsed
 			// Extract protocol requirements (methods and properties)
 			methods := p.extractProtocolMethods(protocolNode, content)
 			properties := p.extractProtocolProperties(protocolNode, content)
-			
+
 			// Extract inherited protocols
 			inheritedProtocols := p.extractInheritedProtocols(protocolNode, content)
-			
+
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(protocolNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(protocolNode, content)
 
@@ -545,7 +545,7 @@ func (p *SwiftParser) extractExtensions(rootNode *sitter.Node, parsedFile *Parse
 			// Check if this is actually an extension (not a class/struct/enum)
 			isExtension := false
 			var extendedType string
-			
+
 			for i := 0; i < int(extensionNode.ChildCount()); i++ {
 				child := extensionNode.Child(i)
 				if child.Type() == "extension" {
@@ -561,20 +561,20 @@ func (p *SwiftParser) extractExtensions(rootNode *sitter.Node, parsedFile *Parse
 					}
 				}
 			}
-			
+
 			if !isExtension || extendedType == "" {
 				continue
 			}
 			// Extract extension members
 			properties := p.extractTypeProperties(extensionNode, content)
 			methods := p.extractTypeMethods(extensionNode, content)
-			
+
 			// Extract protocol conformance added by extension
 			protocols := p.extractProtocolConformance(extensionNode, content)
-			
+
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(extensionNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(extensionNode, content)
 
@@ -647,7 +647,7 @@ func (p *SwiftParser) extractFunctions(rootNode *sitter.Node, parsedFile *Parsed
 
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(funcNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(funcNode, content)
 
@@ -706,7 +706,7 @@ func (p *SwiftParser) extractProperties(rootNode *sitter.Node, parsedFile *Parse
 
 			// Extract Swift documentation
 			docstring := p.extractSwiftDoc(propNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(propNode, content)
 
@@ -740,12 +740,19 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	for _, match := range matches {
 		for _, capture := range match.Captures {
 			callTarget := capture.Node.Content(content)
+			relationType := "call"
+			for ancestor := capture.Node.Parent(); ancestor != nil && ancestor.Type() != "function_declaration"; ancestor = ancestor.Parent() {
+				if strings.HasPrefix(strings.TrimSpace(ancestor.Content(content)), "#selector(") {
+					relationType = "reference"
+					break
+				}
+			}
 
 			// Find the containing function for this call
 			caller := p.findContainingFunction(capture.Node, parsedFile)
 			if caller != "" {
 				dependency := ParsedDependency{
-					Type:   "call",
+					Type:   relationType,
 					Source: caller,
 					Target: callTarget,
 				}
@@ -770,12 +777,17 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	for _, match := range matches {
 		for _, capture := range match.Captures {
 			callTarget := capture.Node.Content(content)
+			relationType := "reference"
+			parent := capture.Node.Parent()
+			if parent != nil && parent.Type() == "call_expression" && parent.StartByte() == capture.Node.StartByte() {
+				relationType = "call"
+			}
 
 			// Find the containing function for this call
 			caller := p.findContainingFunction(capture.Node, parsedFile)
 			if caller != "" {
 				dependency := ParsedDependency{
-					Type:   "call",
+					Type:   relationType,
 					Source: caller,
 					Target: callTarget,
 				}
@@ -791,7 +803,6 @@ func (p *SwiftParser) extractCallRelationships(rootNode *sitter.Node, parsedFile
 	return nil
 }
 
-
 // Helper methods for symbol extraction
 
 // extractTypeProperties extracts properties from a class, struct, enum, or extension
@@ -802,8 +813,8 @@ func (p *SwiftParser) extractTypeProperties(typeNode *sitter.Node, content []byt
 	var body *sitter.Node
 	for i := 0; i < int(typeNode.ChildCount()); i++ {
 		child := typeNode.Child(i)
-		if child.Type() == "class_body" || child.Type() == "struct_body" || 
-		   child.Type() == "enum_class_body" || child.Type() == "protocol_body" {
+		if child.Type() == "class_body" || child.Type() == "struct_body" ||
+			child.Type() == "enum_class_body" || child.Type() == "protocol_body" {
 			body = child
 			break
 		}
@@ -816,10 +827,10 @@ func (p *SwiftParser) extractTypeProperties(typeNode *sitter.Node, content []byt
 	// Iterate through body children
 	for i := 0; i < int(body.ChildCount()); i++ {
 		child := body.Child(i)
-		
+
 		if child.Type() == "property_declaration" {
 			propName := ""
-			
+
 			// Find the pattern with simple_identifier
 			pattern := findChildByType(child, "pattern")
 			if pattern != nil {
@@ -865,8 +876,8 @@ func (p *SwiftParser) extractTypeMethods(typeNode *sitter.Node, content []byte) 
 	var body *sitter.Node
 	for i := 0; i < int(typeNode.ChildCount()); i++ {
 		child := typeNode.Child(i)
-		if child.Type() == "class_body" || child.Type() == "struct_body" || 
-		   child.Type() == "enum_class_body" || child.Type() == "protocol_body" {
+		if child.Type() == "class_body" || child.Type() == "struct_body" ||
+			child.Type() == "enum_class_body" || child.Type() == "protocol_body" {
 			body = child
 			break
 		}
@@ -879,10 +890,10 @@ func (p *SwiftParser) extractTypeMethods(typeNode *sitter.Node, content []byte) 
 	// Iterate through body children
 	for i := 0; i < int(body.ChildCount()); i++ {
 		child := body.Child(i)
-		
+
 		if child.Type() == "function_declaration" {
 			methodName := ""
-			
+
 			// Find the simple_identifier
 			for j := 0; j < int(child.ChildCount()); j++ {
 				nameNode := child.Child(j)
@@ -945,7 +956,7 @@ func (p *SwiftParser) extractProtocolConformance(typeNode *sitter.Node, content 
 func (p *SwiftParser) extractSuperclass(classNode *sitter.Node, content []byte) string {
 	// In Swift, the first inheritance_specifier is typically the superclass
 	// Subsequent ones are protocols
-	
+
 	for i := 0; i < int(classNode.ChildCount()); i++ {
 		child := classNode.Child(i)
 		if child.Type() == "inheritance_specifier" {
@@ -979,15 +990,15 @@ func (p *SwiftParser) extractEnumCases(enumNode *sitter.Node, content []byte) []
 	// Find enum cases
 	for i := 0; i < int(enumNode.ChildCount()); i++ {
 		child := enumNode.Child(i)
-		
+
 		if child.Type() == "enum_class_body" {
 			// Iterate through body
 			for j := 0; j < int(child.ChildCount()); j++ {
 				bodyChild := child.Child(j)
-				
+
 				if bodyChild.Type() == "enum_entry" {
 					caseName := ""
-					
+
 					// Find the simple_identifier
 					for k := 0; k < int(bodyChild.ChildCount()); k++ {
 						nameNode := bodyChild.Child(k)
@@ -1025,16 +1036,16 @@ func (p *SwiftParser) extractProtocolMethods(protocolNode *sitter.Node, content 
 	// Find protocol body
 	for i := 0; i < int(protocolNode.ChildCount()); i++ {
 		child := protocolNode.Child(i)
-		
+
 		if child.Type() == "protocol_body" {
 			// Iterate through body
 			for j := 0; j < int(child.ChildCount()); j++ {
 				bodyChild := child.Child(j)
-				
-				if bodyChild.Type() == "protocol_function_declaration" || 
-				   bodyChild.Type() == "function_declaration" {
+
+				if bodyChild.Type() == "protocol_function_declaration" ||
+					bodyChild.Type() == "function_declaration" {
 					methodName := ""
-					
+
 					// Find the simple_identifier
 					for k := 0; k < int(bodyChild.ChildCount()); k++ {
 						nameNode := bodyChild.Child(k)
@@ -1074,16 +1085,16 @@ func (p *SwiftParser) extractProtocolProperties(protocolNode *sitter.Node, conte
 	// Find protocol body
 	for i := 0; i < int(protocolNode.ChildCount()); i++ {
 		child := protocolNode.Child(i)
-		
+
 		if child.Type() == "protocol_body" {
 			// Iterate through body
 			for j := 0; j < int(child.ChildCount()); j++ {
 				bodyChild := child.Child(j)
-				
-				if bodyChild.Type() == "protocol_property_declaration" || 
-				   bodyChild.Type() == "property_declaration" {
+
+				if bodyChild.Type() == "protocol_property_declaration" ||
+					bodyChild.Type() == "property_declaration" {
 					propName := ""
-					
+
 					// Find the pattern with simple_identifier
 					pattern := findChildByType(bodyChild, "pattern")
 					if pattern != nil {

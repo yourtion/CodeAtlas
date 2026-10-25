@@ -1,5 +1,6 @@
 // Command astwrite measures the production AST writer in a disposable database.
-// It never truncates existing data. All fixture rows are rolled back.
+// All fixture rows are rolled back. The optional state sequence truncates only
+// an initially empty, explicitly dedicated probe database.
 package main
 
 import (
@@ -31,6 +32,7 @@ func run() error {
 	explain := flag.Bool("auto-explain", false, "Sample nested PostgreSQL plans (diagnostic only)")
 	sampleRate := flag.Float64("plan-sample-rate", 0.002, "Nested plan sampling rate (diagnostic only)")
 	indexPlan := flag.Bool("force-index-plan", false, "SET LOCAL enable_seqscan=off (diagnostic control, never a product fix)")
+	stateSequence := flag.Bool("state-sequence", false, "Reuse one connection: fresh, rollback, TRUNCATE (dedicated initially empty database only)")
 	flag.Parse()
 	if *sampleRate < 0 || *sampleRate > 1 {
 		return fmt.Errorf("plan sample rate must be between zero and one")
@@ -80,24 +82,51 @@ func run() error {
 	if err := models.NewSchemaManager(db).InitializeSchema(context.Background()); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
+	if !*stateSequence {
+		return measureAST(db, file, nodes, *timeout, *indexPlan, *explain, *sampleRate, "single")
+	}
+	var rows int
+	if err := db.QueryRow("SELECT (SELECT count(*) FROM repositories)+(SELECT count(*) FROM ast_nodes)").Scan(&rows); err != nil {
+		return err
+	}
+	if rows != 0 {
+		return fmt.Errorf("state sequence requires an initially empty dedicated database")
+	}
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	var firstErr error
+	for _, state := range []string{"fresh", "after_rollback", "after_truncate"} {
+		if state == "after_truncate" {
+			if _, err := db.Exec("TRUNCATE ast_nodes,files,repositories CASCADE"); err != nil {
+				return err
+			}
+		}
+		if err := measureAST(db, file, nodes, *timeout, *indexPlan, *explain, *sampleRate, state); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
+}
+
+func measureAST(db *models.DB, file *schema.File, nodes []*models.ASTNode, timeout time.Duration, indexPlan, explain bool, sampleRate float64, state string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	if *indexPlan {
+	if indexPlan {
 		if _, err := tx.ExecContext(ctx, "SET LOCAL enable_seqscan=off"); err != nil {
 			return err
 		}
 	}
-	if *explain {
+	if explain {
 		for _, query := range []string{"LOAD 'auto_explain'", "SET LOCAL auto_explain.log_min_duration = 0",
 			"SET LOCAL auto_explain.log_parameter_max_length = 0",
 			"SET LOCAL auto_explain.log_nested_statements = on", "SET LOCAL auto_explain.log_analyze = on",
 			"SET LOCAL auto_explain.log_buffers = on", "SET LOCAL auto_explain.log_timing = off",
-			fmt.Sprintf("SET LOCAL auto_explain.sample_rate = %g", *sampleRate)} {
+			fmt.Sprintf("SET LOCAL auto_explain.sample_rate = %g", sampleRate)} {
 			if _, err := tx.ExecContext(ctx, query); err != nil {
 				return err
 			}
@@ -111,10 +140,17 @@ func run() error {
 		file.FileID, repoID, file.Path, file.Language, file.Size, file.Checksum); err != nil {
 		return err
 	}
+	var backendPID int
+	var pages int
+	var tuples float64
+	var relationBytes int64
+	if err := tx.QueryRowContext(ctx, `SELECT pg_backend_pid(),relpages,reltuples,pg_relation_size(oid) FROM pg_class WHERE oid='ast_nodes'::regclass`).Scan(&backendPID, &pages, &tuples, &relationBytes); err != nil {
+		return err
+	}
 	start := time.Now()
 	err = models.NewASTNodeRepository(db).BatchCreateTx(ctx, tx, nodes)
-	result := map[string]interface{}{"nodes": *count, "file": *fileSuffix,
-		"elapsed_ms": time.Since(start).Milliseconds(), "committed": 0, "status": "success", "diagnostic_force_index_plan": *indexPlan}
+	result := map[string]interface{}{"nodes": len(nodes), "file": file.Path,
+		"elapsed_ms": time.Since(start).Milliseconds(), "committed": 0, "status": "success", "state": state, "backend_pid": backendPID, "initial_relpages": pages, "initial_reltuples": tuples, "initial_relation_bytes": relationBytes, "diagnostic_force_index_plan": indexPlan}
 	if err != nil {
 		result["status"] = "failed"
 		result["error"] = err.Error()

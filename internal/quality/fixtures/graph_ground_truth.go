@@ -29,6 +29,7 @@ package fixtures
 
 import (
 	"context"
+	"fmt"
 	"sort"
 
 	"github.com/yourtionguo/CodeAtlas/internal/quality"
@@ -144,13 +145,13 @@ var CallAnalysisGroundTruth = []quality.GraphGroundTruth{
 
 	// ──────────────────────────────────────────────────────────────
 	// 4. simple_c_calls.m —— ObjC 类引用自身（SimpleWrapper 的 @interface/@implementation
-	//    互引，target 同文件内可消解）。C 函数调用（c_add/c_log/strlen/printf）解析器
-	//    当前未提取为 call 边，故不标注。
+	//    互引，target 同文件内可消解）。addNumbers:and: 的 c_add 调用在源码中有定义。
 	// ──────────────────────────────────────────────────────────────
 	{
 		FixtureFile: "tests/fixtures/objc/simple_c_calls.m",
 		Edges: []quality.ExpectedEdge{
 			{SourceName: "SimpleWrapper", EdgeType: "reference", TargetName: "SimpleWrapper"},
+			{SourceName: "addNumbers:and:", EdgeType: "call", TargetName: "c_add"},
 		},
 	},
 
@@ -161,6 +162,7 @@ var CallAnalysisGroundTruth = []quality.GraphGroundTruth{
 	{
 		FixtureFile: "tests/fixtures/swift/swift_calls_objc.swift",
 		Edges: []quality.ExpectedEdge{
+			{SourceName: "setupNotifications", EdgeType: "reference", TargetName: "handleNotification"},
 			{SourceName: "SwiftViewController", EdgeType: "extends", TargetName: "", Optional: true},
 			{SourceName: "SwiftViewController", EdgeType: "reference", TargetName: "", Optional: true},
 			{SourceName: "BridgedClass", EdgeType: "extends", TargetName: "", Optional: true},
@@ -175,22 +177,17 @@ var CallAnalysisGroundTruth = []quality.GraphGroundTruth{
 	//    方法符号展平后，这些调用边的 target_id 应能消解到 UserRepository 的方法符号。
 	//    Optional 的边为 Kotlin 标准库调用（toList/find/removeIf 等，源文件无定义）。
 	//
-	// ResolveTruthIDs 现按各条目的 FixtureFile 做 source/target 同文件消歧，
-	// 故 Kotlin/Java 同名方法可分别落到各自文件的符号上。
-	//
-	// 注：这里不挂 Chains——getAllUsers→findAll 的 target 在索引器消歧时因
-	// Kotlin/Java 两个 UserRepository 同名（import 模块基名撞）会落到 Java 的 findAll，
-	// 使「getAllUsers(KT) → findAll(KT repo)」链不可达。该跨语言消歧弱点超出本任务
-	// （方法符号展平）范围；跨文件方法调用链的连通性由第 8 条（Java findById→getId）
-	// 验证，后者终点 getId 仅存在于 User.java，无同名歧义。
+	// 同名跨文件目标使用显式 TargetFilePath；不会由随机 symbol_id 选中 Java 候选。
 	// ──────────────────────────────────────────────────────────────
 	{
 		FixtureFile: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/service/UserService.kt",
 		Edges: []quality.ExpectedEdge{
-			{SourceName: "getAllUsers", EdgeType: "call", TargetName: "findAll"},
-			{SourceName: "getUserById", EdgeType: "call", TargetName: "findById"},
-			{SourceName: "createUser", EdgeType: "call", TargetName: "save"},
-			{SourceName: "deleteUser", EdgeType: "call", TargetName: "delete"},
+			{SourceName: "com.example.myapp.service", EdgeType: "import", TargetName: "com.example.myapp.repository.UserRepository", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt"},
+			{SourceName: "com.example.myapp.service", EdgeType: "import", TargetName: "com.example.myapp.model.User", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/model/User.kt"},
+			{SourceName: "getAllUsers", EdgeType: "call", TargetName: "findAll", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt"},
+			{SourceName: "getUserById", EdgeType: "call", TargetName: "findById", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt"},
+			{SourceName: "createUser", EdgeType: "call", TargetName: "save", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt"},
+			{SourceName: "deleteUser", EdgeType: "call", TargetName: "delete", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt"},
 			// Kotlin 标准库调用（悬空）
 			{SourceName: "getAllUsers", EdgeType: "call", TargetName: "", Optional: true},
 		},
@@ -203,9 +200,10 @@ var CallAnalysisGroundTruth = []quality.GraphGroundTruth{
 	{
 		FixtureFile: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/repository/UserRepository.kt",
 		Edges: []quality.ExpectedEdge{
+			{SourceName: "com.example.myapp.repository", EdgeType: "import", TargetName: "com.example.myapp.model.User", TargetFilePath: "tests/fixtures/kotlin/src/main/kotlin/com/example/myapp/model/User.kt"},
 			// findById/delete 内部 it.id 属性访问（消解到 User.kt 的 id 字段）
-			{SourceName: "findById", EdgeType: "call", TargetName: "id"},
-			{SourceName: "delete", EdgeType: "call", TargetName: "id"},
+			{SourceName: "findById", EdgeType: "reference", TargetName: "id"},
+			{SourceName: "delete", EdgeType: "reference", TargetName: "id"},
 			// save 调用 users.add(user)（Kotlin 标准库 List.add，悬空）
 			{SourceName: "save", EdgeType: "call", TargetName: "add", Optional: true},
 			// Kotlin 标准库调用（悬空）
@@ -221,6 +219,7 @@ var CallAnalysisGroundTruth = []quality.GraphGroundTruth{
 	{
 		FixtureFile: "tests/fixtures/java/src/main/java/com/example/myapp/repository/UserRepository.java",
 		Edges: []quality.ExpectedEdge{
+			{SourceName: "com.example.myapp.repository", EdgeType: "import", TargetName: "com.example.myapp.model.User", TargetFilePath: "tests/fixtures/java/src/main/java/com/example/myapp/model/User.java"},
 			// findById/delete 内部调用 user.getId()（跨文件到 User.java）
 			{SourceName: "findById", EdgeType: "call", TargetName: "getId"},
 			{SourceName: "delete", EdgeType: "call", TargetName: "getId"},
@@ -306,9 +305,21 @@ func ResolveTruthIDs(ctx context.Context, symbolRepo *models.SymbolRepository, f
 			if edge.TargetName != "" && edge.TargetID == "" {
 				// target 优先与 source 同文件，其次与 FixtureFile 同文件。
 				prefer := []string{edge.SourceFilePath, gt.FixtureFile}
-				sid, _, err := lookupSymbolInFile(ctx, symbolRepo, pathOf, edge.TargetName, prefer)
+				if edge.TargetFilePath != "" {
+					prefer = []string{edge.TargetFilePath}
+				}
+				sid, targetFileID, err := lookupSymbolInFile(ctx, symbolRepo, pathOf, edge.TargetName, prefer)
 				if err != nil {
 					return err
+				}
+				if edge.TargetFilePath != "" {
+					actualPath, err := pathOf(ctx, targetFileID)
+					if err != nil {
+						return err
+					}
+					if actualPath != edge.TargetFilePath {
+						return fmt.Errorf("ground-truth target %s is missing in %s", edge.TargetName, edge.TargetFilePath)
+					}
 				}
 				edge.TargetID = sid
 			}
@@ -335,8 +346,8 @@ type symbolNameLookup interface {
 // 与 SchemaMapper.disambiguate 的关系：此函数近似 disambiguate 的「同文件优先」第一层
 // （preferPaths 即真值侧的「source 同文件 / FixtureFile」集合），但 **不包含**
 // disambiguate 的第二层 import-path 匹配——truth 解析阶段拿不到源文件的 import 表，
-// 无法复刻索引器的 import-match 消歧。故对索引器最终经 import-match 解析的边，真值
-// 可能落到不同符号上而偏离（已知偏差）。fileOf 解析候选 file_id -> path；调用方
+// 无法复刻索引器的 import-match 消歧。跨文件真值应显式指定 TargetFilePath，
+// ResolveTruthIDs 会严格核对它，不依赖此处的首个候选回退。fileOf 解析候选 file_id -> path；调用方
 // （ResolveTruthIDs）在其实现里带 file_id -> path 缓存，故 source 与候选的路径解析
 // 共用同一缓存，避免逐候选重复查 DB。
 func lookupSymbolInFile(ctx context.Context, repo symbolNameLookup, fileOf func(ctx context.Context, fileID string) (string, error), name string, preferPaths []string) (string, string, error) {

@@ -1,0 +1,9 @@
+2026/10/25 12:59:24 OK   20260101000001_init.sql (29.12ms)
+2026/10/25 12:59:24 OK   20260101000002_vector_hnsw.sql (2.29ms)
+2026/10/25 12:59:24 OK   20260101000003_keyword_search.sql (17.23ms)
+2026/10/25 12:59:24 OK   20260101000004_drop_age.sql (1.72ms)
+2026/10/25 12:59:24 OK   20260101000005_performance_indexes.sql (11.9ms)
+2026/10/25 12:59:24 goose: successfully migrated database to version: 20260101000005
+{"backend_pid":2445,"committed":0,"diagnostic_force_index_plan":false,"elapsed_ms":728,"file":"server/public/model/client4.go","initial_relation_bytes":0,"initial_relpages":0,"initial_reltuples":0,"nodes":32000,"state":"fresh","status":"success"}
+{"backend_pid":2445,"committed":0,"diagnostic_force_index_plan":false,"elapsed_ms":778,"file":"server/public/model/client4.go","initial_relation_bytes":4554752,"initial_relpages":0,"initial_reltuples":0,"nodes":32000,"state":"after_rollback","status":"success"}
+{"backend_pid":2445,"committed":0,"diagnostic_force_index_plan":false,"elapsed_ms":716,"file":"server/public/model/client4.go","initial_relation_bytes":0,"initial_relpages":0,"initial_reltuples":-1,"nodes":32000,"state":"after_truncate","status":"success"}

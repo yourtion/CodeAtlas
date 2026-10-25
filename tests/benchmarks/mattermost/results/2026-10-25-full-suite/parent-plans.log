@@ -1,0 +1,26 @@
+('2429', 'fresh', 'seq')
+2026-10-25 04:55:38.189 UTC [2429] LOG:  duration: 0.021 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=12
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 603
+	        Buffers: shared hit=11
+('2429', 'after_rollback', 'seq')
+2026-10-25 04:56:04.757 UTC [2429] LOG:  duration: 0.245 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=592
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 2006
+	        Buffers: shared hit=591
+('2429', 'after_truncate', 'index')
+2026-10-25 04:56:37.122 UTC [2429] LOG:  duration: 0.002 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.14..8.17 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=3
+	  ->  Index Scan using ast_nodes_pkey on ast_nodes x  (cost=0.14..8.16 rows=1 width=10) (actual rows=1 loops=1)
+	        Index Cond: (node_id = $1)
+	        Buffers: shared hit=2

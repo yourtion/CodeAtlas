@@ -2,6 +2,7 @@ package integration
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -59,6 +60,9 @@ func TestCallAnalysis_CPPCallsC_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 		}
 	}
 
@@ -104,10 +108,10 @@ func TestCallAnalysis_ObjCCallsC_Fixture(t *testing.T) {
 
 	// Expected C function calls from simple_c_calls.m
 	expectedCCalls := []string{
-		"c_add",    // Custom C function
-		"c_log",    // Custom C function
-		"printf",   // Standard C library
-		"strlen",   // Standard C library
+		"c_add",  // Custom C function
+		"c_log",  // Custom C function
+		"printf", // Standard C library
+		"strlen", // Standard C library
 	}
 
 	// Extract all call dependencies
@@ -115,6 +119,9 @@ func TestCallAnalysis_ObjCCallsC_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 			t.Logf("Found call: %s from %s", dep.Target, dep.Source)
 		}
 	}
@@ -155,7 +162,7 @@ func TestCallAnalysis_ObjCppCallsCpp_Fixture(t *testing.T) {
 	}
 
 	parsedFile, err := objcppParser.Parse(file)
-	
+
 	// Note: Objective-C++ parser may have issues, so we handle errors gracefully
 	if err != nil {
 		t.Logf("Warning: Parser error (expected for complex ObjC++): %v", err)
@@ -179,6 +186,9 @@ func TestCallAnalysis_ObjCppCallsCpp_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 			t.Logf("Found call: %s from %s", dep.Target, dep.Source)
 		}
 	}
@@ -239,30 +249,30 @@ func TestCallAnalysis_KotlinCallsJava_Fixture(t *testing.T) {
 
 	// Expected Java API calls
 	expectedJavaCalls := []string{
-		"ArrayList",      // Constructor
-		"add",            // ArrayList.add
-		"get",            // ArrayList.get
-		"HashMap",        // Constructor
-		"put",            // HashMap.put
-		"Date",           // Constructor
-		"SimpleDateFormat", // Constructor
-		"format",         // SimpleDateFormat.format
-		"File",           // Constructor
-		"exists",         // File.exists
-		"FileReader",     // Constructor
-		"BufferedReader", // Constructor
-		"readLine",       // BufferedReader.readLine
-		"close",          // Closeable.close
-		"length",         // String.length
-		"toUpperCase",    // String.toUpperCase
-		"substring",      // String.substring
+		"ArrayList",         // Constructor
+		"add",               // ArrayList.add
+		"get",               // ArrayList.get
+		"HashMap",           // Constructor
+		"put",               // HashMap.put
+		"Date",              // Constructor
+		"SimpleDateFormat",  // Constructor
+		"format",            // SimpleDateFormat.format
+		"File",              // Constructor
+		"exists",            // File.exists
+		"FileReader",        // Constructor
+		"BufferedReader",    // Constructor
+		"readLine",          // BufferedReader.readLine
+		"close",             // Closeable.close
+		"length",            // String.length
+		"toUpperCase",       // String.toUpperCase
+		"substring",         // String.substring
 		"currentTimeMillis", // System.currentTimeMillis
-		"getProperty",    // System.getProperty
-		"println",        // System.out.println
-		"max",            // Math.max
-		"sqrt",           // Math.sqrt
-		"parseInt",       // Integer.parseInt
-		"toHexString",    // Integer.toHexString
+		"getProperty",       // System.getProperty
+		"println",           // System.out.println
+		"max",               // Math.max
+		"sqrt",              // Math.sqrt
+		"parseInt",          // Integer.parseInt
+		"toHexString",       // Integer.toHexString
 	}
 
 	// Extract imports
@@ -279,6 +289,9 @@ func TestCallAnalysis_KotlinCallsJava_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 		}
 	}
 
@@ -302,7 +315,7 @@ func TestCallAnalysis_KotlinCallsJava_Fixture(t *testing.T) {
 
 	assert.GreaterOrEqual(t, foundImports, 5, "Should find at least 5 Java imports")
 	assert.GreaterOrEqual(t, foundCalls, 10, "Should find at least 10 Java API calls")
-	t.Logf("Found %d/%d Java imports and %d/%d Java calls", 
+	t.Logf("Found %d/%d Java imports and %d/%d Java calls",
 		foundImports, len(expectedJavaImports), foundCalls, len(expectedJavaCalls))
 }
 
@@ -340,18 +353,18 @@ func TestCallAnalysis_SwiftCallsObjC_Fixture(t *testing.T) {
 
 	// Expected Objective-C API calls
 	expectedObjCCalls := []string{
-		"NSString",           // Constructor
-		"length",             // NSString.length
-		"uppercased",         // NSString.uppercased
-		"NSArray",            // Constructor
-		"count",              // NSArray.count
-		"firstObject",        // NSArray.firstObject
-		"NSDictionary",       // Constructor
-		"object",             // NSDictionary.object(forKey:)
-		"addObserver",        // NotificationCenter.addObserver
-		"set",                // UserDefaults.set
-		"synchronize",        // UserDefaults.synchronize
-		"fileExists",         // FileManager.fileExists
+		"NSString",     // Constructor
+		"length",       // NSString.length
+		"uppercased",   // NSString.uppercased
+		"NSArray",      // Constructor
+		"count",        // NSArray.count
+		"firstObject",  // NSArray.firstObject
+		"NSDictionary", // Constructor
+		"object",       // NSDictionary.object(forKey:)
+		"addObserver",  // NotificationCenter.addObserver
+		"set",          // UserDefaults.set
+		"synchronize",  // UserDefaults.synchronize
+		"fileExists",   // FileManager.fileExists
 	}
 
 	// Expected inheritance
@@ -374,6 +387,9 @@ func TestCallAnalysis_SwiftCallsObjC_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 		}
 	}
 
@@ -416,8 +432,8 @@ func TestCallAnalysis_SwiftCallsObjC_Fixture(t *testing.T) {
 	assert.GreaterOrEqual(t, foundFrameworks, 2, "Should find at least 2 framework imports")
 	assert.GreaterOrEqual(t, foundCalls, 5, "Should find at least 5 ObjC API calls")
 	assert.GreaterOrEqual(t, foundInheritance, 2, "Should find at least 2 inheritance relationships")
-	t.Logf("Found %d/%d frameworks, %d/%d ObjC calls, %d/%d inheritance", 
-		foundFrameworks, len(expectedFrameworks), 
+	t.Logf("Found %d/%d frameworks, %d/%d ObjC calls, %d/%d inheritance",
+		foundFrameworks, len(expectedFrameworks),
 		foundCalls, len(expectedObjCCalls),
 		foundInheritance, len(expectedInheritance))
 }
@@ -482,6 +498,9 @@ func TestCallAnalysis_TypeScriptCallsJS_Fixture(t *testing.T) {
 	for _, dep := range parsedFile.Dependencies {
 		if dep.Type == "call" {
 			actualCalls[dep.Target] = true
+			if dot := strings.LastIndex(dep.Target, "."); dot >= 0 {
+				actualCalls[dep.Target[dot+1:]] = true
+			}
 		}
 	}
 
@@ -505,7 +524,7 @@ func TestCallAnalysis_TypeScriptCallsJS_Fixture(t *testing.T) {
 
 	assert.GreaterOrEqual(t, foundImports, 2, "Should find at least 2 JS module imports")
 	assert.GreaterOrEqual(t, foundCalls, 3, "Should find at least 3 JS API calls")
-	t.Logf("Found %d/%d JS imports and %d/%d JS calls", 
+	t.Logf("Found %d/%d JS imports and %d/%d JS calls",
 		foundImports, len(expectedJSImports), foundCalls, len(expectedJSCalls))
 }
 

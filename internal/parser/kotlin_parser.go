@@ -118,7 +118,7 @@ func (p *KotlinParser) extractSignature(node *sitter.Node, content []byte) strin
 	// Get the first line or up to opening brace
 	nodeText := node.Content(content)
 	lines := strings.Split(nodeText, "\n")
-	
+
 	signature := ""
 	for _, line := range lines {
 		signature += line
@@ -132,7 +132,7 @@ func (p *KotlinParser) extractSignature(node *sitter.Node, content []byte) strin
 		}
 		signature += " "
 	}
-	
+
 	return strings.TrimSpace(signature)
 }
 
@@ -207,23 +207,23 @@ func (p *KotlinParser) extractPackage(rootNode *sitter.Node, parsedFile *ParsedF
 func (p *KotlinParser) inferPackageFromPath(filePath string) string {
 	// Normalize path separators
 	filePath = strings.ReplaceAll(filePath, "\\", "/")
-	
+
 	// Common Kotlin/Java source roots
 	sourceRoots := []string{
 		"src/main/kotlin/",
 		"src/test/kotlin/",
-		"src/main/java/",  // Kotlin can be in java folders too
+		"src/main/java/", // Kotlin can be in java folders too
 		"src/test/java/",
 		"src/",
 		"kotlin/",
 		"java/",
 	}
-	
+
 	for _, root := range sourceRoots {
 		if idx := strings.Index(filePath, root); idx != -1 {
 			// Extract path after source root
 			packagePath := filePath[idx+len(root):]
-			
+
 			// Remove filename
 			if lastSlash := strings.LastIndex(packagePath, "/"); lastSlash != -1 {
 				packagePath = packagePath[:lastSlash]
@@ -231,13 +231,13 @@ func (p *KotlinParser) inferPackageFromPath(filePath string) string {
 				// No subdirectory, default package
 				return ""
 			}
-			
+
 			// Convert path to package name (replace / with .)
 			packageName := strings.ReplaceAll(packagePath, "/", ".")
 			return packageName
 		}
 	}
-	
+
 	return ""
 }
 
@@ -285,7 +285,7 @@ func (p *KotlinParser) isExternalImport(importPath string) bool {
 	if strings.HasPrefix(importPath, "kotlin.") || strings.HasPrefix(importPath, "kotlinx.") {
 		return false
 	}
-	
+
 	// Everything else is external (third-party libraries)
 	return true
 }
@@ -297,25 +297,25 @@ func (p *KotlinParser) isExternalImportWithContext(importPath string, currentPac
 	if strings.HasPrefix(importPath, "kotlin.") || strings.HasPrefix(importPath, "kotlinx.") {
 		return false
 	}
-	
+
 	// Java standard library (for Kotlin-Java interop)
 	if strings.HasPrefix(importPath, "java.") || strings.HasPrefix(importPath, "javax.") {
 		return false
 	}
-	
+
 	// If import is from the same package or subpackage, it's internal to the project
 	if currentPackage != "" {
 		// Extract base package (first 2-3 segments, e.g., com.example from com.example.module)
 		basePackage := p.extractBasePackage(currentPackage)
 		importBasePackage := p.extractBasePackage(importPath)
-		
+
 		// If they share the same base package, consider it internal to the project
 		// This works for both Kotlin-Kotlin and Kotlin-Java interop
 		if basePackage != "" && importBasePackage != "" && basePackage == importBasePackage {
 			return false
 		}
 	}
-	
+
 	// Everything else is external (third-party libraries)
 	return true
 }
@@ -324,13 +324,13 @@ func (p *KotlinParser) isExternalImportWithContext(importPath string, currentPac
 // e.g., com.example.module.service -> com.example
 func (p *KotlinParser) extractBasePackage(packageName string) string {
 	parts := strings.Split(packageName, ".")
-	
+
 	// For typical packages like com.example.*, org.project.*, etc.
 	// we consider the first 2 segments as the base package
 	if len(parts) >= 2 {
 		return strings.Join(parts[:2], ".")
 	}
-	
+
 	return packageName
 }
 
@@ -366,26 +366,26 @@ func (p *KotlinParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedF
 					break
 				}
 			}
-			
+
 			// Build fully qualified name
 			fullyQualifiedName := className
 			if packageName != "" {
 				fullyQualifiedName = packageName + "." + className
 			}
-			
+
 			// Determine class kind (class, data class, sealed class)
 			kind := p.determineClassKind(classNode, content)
-			
+
 			// Extract class members
 			properties := p.extractClassProperties(classNode, content)
 			methods := p.extractClassMethods(classNode, content)
-			
+
 			// Extract inheritance
 			superTypes := p.extractSuperTypes(classNode, content)
-			
+
 			// Extract KDoc
 			docstring := p.extractKDoc(classNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(classNode, content)
 
@@ -443,20 +443,20 @@ func (p *KotlinParser) extractClasses(rootNode *sitter.Node, parsedFile *ParsedF
 					break
 				}
 			}
-			
+
 			// Build fully qualified name
 			fullyQualifiedName := objectName
 			if packageName != "" {
 				fullyQualifiedName = packageName + "." + objectName
 			}
-			
+
 			// Extract object members
 			properties := p.extractClassProperties(objectNode, content)
 			methods := p.extractClassMethods(objectNode, content)
-			
+
 			// Extract KDoc
 			docstring := p.extractKDoc(objectNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(objectNode, content)
 
@@ -575,7 +575,7 @@ func (p *KotlinParser) extractClassMethods(classNode *sitter.Node, content []byt
 			if methodName != "" {
 				signature := p.extractSignature(child, content)
 				docstring := p.extractKDoc(child, content)
-				
+
 				// Check if it's a suspend function
 				kind := "method"
 				if p.isSuspendFunction(child, content) {
@@ -615,7 +615,7 @@ func (p *KotlinParser) extractSuperTypes(classNode *sitter.Node, content []byte)
 
 	for i := 0; i < int(classNode.ChildCount()); i++ {
 		child := classNode.Child(i)
-		
+
 		// Direct delegation_specifier (most common case)
 		if child.Type() == "delegation_specifier" {
 			// Recursively search for type_identifier
@@ -733,26 +733,26 @@ func (p *KotlinParser) isExtensionFunction(funcNode *sitter.Node, content []byte
 			return true
 		}
 	}
-	
+
 	// Fallback: Parse the function text more carefully
 	funcText := funcNode.Content(content)
-	
+
 	// Extension functions have format: fun Type.functionName() or fun <T> Type.functionName()
 	// Regular functions: fun functionName()
 	// We need to distinguish between:
 	//   - fun greet() -> NOT extension
 	//   - fun String.addExclamation() -> IS extension
-	
+
 	// Find the 'fun' keyword
 	funIndex := strings.Index(funcText, "fun ")
 	if funIndex == -1 {
 		return false
 	}
-	
+
 	// Skip past 'fun ' and any type parameters
 	afterFun := funcText[funIndex+4:]
 	afterFun = strings.TrimSpace(afterFun)
-	
+
 	// Skip type parameters if present: <T>
 	if strings.HasPrefix(afterFun, "<") {
 		closeAngle := strings.Index(afterFun, ">")
@@ -760,25 +760,25 @@ func (p *KotlinParser) isExtensionFunction(funcNode *sitter.Node, content []byte
 			afterFun = strings.TrimSpace(afterFun[closeAngle+1:])
 		}
 	}
-	
+
 	// Now check if there's a dot before the opening parenthesis
 	// The pattern should be: Type.functionName(
 	parenIndex := strings.Index(afterFun, "(")
 	if parenIndex == -1 {
 		return false
 	}
-	
+
 	beforeParen := afterFun[:parenIndex]
 	// Count dots - if there's exactly one dot, it's likely an extension function
 	// (More than one might be a qualified name like com.example.func)
 	dotCount := strings.Count(beforeParen, ".")
-	
+
 	// Extension function: exactly one dot, and it's not at the start or end
 	if dotCount == 1 {
 		dotIndex := strings.Index(beforeParen, ".")
 		return dotIndex > 0 && dotIndex < len(beforeParen)-1
 	}
-	
+
 	return false
 }
 
@@ -861,19 +861,19 @@ func (p *KotlinParser) extractInterfaces(rootNode *sitter.Node, parsedFile *Pars
 					break
 				}
 			}
-			
+
 			// Build fully qualified name
 			fullyQualifiedName := interfaceName
 			if packageName != "" {
 				fullyQualifiedName = packageName + "." + interfaceName
 			}
-			
+
 			// Extract interface methods
 			methods := p.extractInterfaceMethods(interfaceNode, content)
-			
+
 			// Extract KDoc
 			docstring := p.extractKDoc(interfaceNode, content)
-			
+
 			// Build signature
 			signature := p.extractSignature(interfaceNode, content)
 
@@ -1058,32 +1058,32 @@ func (p *KotlinParser) extractKDoc(node *sitter.Node, content []byte) string {
 	// Search backwards in the source for KDoc comments
 	// Look for /** ... */ pattern before the node
 	beforeNode := string(content[:startByte])
-	
+
 	// Find the last occurrence of */ before the node
 	lastCommentEnd := strings.LastIndex(beforeNode, "*/")
 	if lastCommentEnd == -1 {
 		return ""
 	}
-	
+
 	// Find the corresponding /** before it
 	commentStart := strings.LastIndex(beforeNode[:lastCommentEnd], "/**")
 	if commentStart == -1 {
 		return ""
 	}
-	
+
 	// Check if there's any non-whitespace between the comment and the node
 	betweenCommentAndNode := beforeNode[lastCommentEnd+2:]
 	if strings.TrimSpace(betweenCommentAndNode) != "" {
 		// There's code between the comment and the node, not a doc comment
 		return ""
 	}
-	
+
 	// Extract and clean the comment
 	commentText := beforeNode[commentStart : lastCommentEnd+2]
 	commentText = strings.TrimPrefix(commentText, "/**")
 	commentText = strings.TrimSuffix(commentText, "*/")
 	commentText = strings.TrimSpace(commentText)
-	
+
 	// Clean up KDoc formatting
 	lines := strings.Split(commentText, "\n")
 	var cleanLines []string
@@ -1095,7 +1095,7 @@ func (p *KotlinParser) extractKDoc(node *sitter.Node, content []byte) string {
 			cleanLines = append(cleanLines, line)
 		}
 	}
-	
+
 	return strings.Join(cleanLines, "\n")
 }
 
@@ -1142,12 +1142,17 @@ func (p *KotlinParser) extractCallRelationships(rootNode *sitter.Node, parsedFil
 	for _, match := range matches {
 		for _, capture := range match.Captures {
 			callTarget := capture.Node.Content(content)
+			relationType := "reference"
+			parent := capture.Node.Parent()
+			if parent != nil && parent.Type() == "call_expression" && parent.StartByte() == capture.Node.StartByte() {
+				relationType = "call"
+			}
 
 			// Find the containing function for this call
 			caller := p.findContainingFunction(capture.Node, parsedFile)
 			if caller != "" {
 				dependency := ParsedDependency{
-					Type:   "call",
+					Type:   relationType,
 					Source: caller,
 					Target: callTarget,
 				}

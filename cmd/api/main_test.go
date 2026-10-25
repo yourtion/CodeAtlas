@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -63,16 +64,10 @@ func TestConfigurationLoading(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Set environment variables
+			// Restore the caller's DB configuration after each subtest.
 			for key, value := range tt.envVars {
-				os.Setenv(key, value)
+				t.Setenv(key, value)
 			}
-			defer func() {
-				// Clean up environment variables
-				for key := range tt.envVars {
-					os.Unsetenv(key)
-				}
-			}()
 
 			// Load configuration
 			cfg, err := config.LoadConfig()
@@ -123,7 +118,7 @@ func TestDatabaseConnection(t *testing.T) {
 	// Test database connection with valid configuration
 	cfg := &config.DatabaseConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
-		Port:     5432,
+		Port:     testDatabasePort(t),
 		User:     getEnv("DB_USER", "codeatlas"),
 		Password: getEnv("DB_PASSWORD", "codeatlas"),
 		Database: getEnv("DB_NAME", "codeatlas"),
@@ -155,7 +150,7 @@ func TestDatabaseSchemaInitialization(t *testing.T) {
 	// Connect to database
 	cfg := &config.DatabaseConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
-		Port:     5432,
+		Port:     testDatabasePort(t),
 		User:     getEnv("DB_USER", "codeatlas"),
 		Password: getEnv("DB_PASSWORD", "codeatlas"),
 		Database: getEnv("DB_NAME", "codeatlas"),
@@ -216,7 +211,7 @@ func TestDatabaseHealthCheck(t *testing.T) {
 	// Connect to database
 	cfg := &config.DatabaseConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
-		Port:     5432,
+		Port:     testDatabasePort(t),
 		User:     getEnv("DB_USER", "codeatlas"),
 		Password: getEnv("DB_PASSWORD", "codeatlas"),
 		Database: getEnv("DB_NAME", "codeatlas"),
@@ -249,7 +244,7 @@ func TestDatabaseStatistics(t *testing.T) {
 	// Connect to database
 	cfg := &config.DatabaseConfig{
 		Host:     getEnv("DB_HOST", "localhost"),
-		Port:     5432,
+		Port:     testDatabasePort(t),
 		User:     getEnv("DB_USER", "codeatlas"),
 		Password: getEnv("DB_PASSWORD", "codeatlas"),
 		Database: getEnv("DB_NAME", "codeatlas"),
@@ -348,4 +343,13 @@ func getEnv(key, defaultValue string) string {
 		return defaultValue
 	}
 	return value
+}
+
+func testDatabasePort(t *testing.T) int {
+	t.Helper()
+	port, err := strconv.Atoi(getEnv("DB_PORT", "5432"))
+	if err != nil {
+		t.Fatalf("invalid DB_PORT: %v", err)
+	}
+	return port
 }
