@@ -1,6 +1,6 @@
 # 第一阶段实施计划：可靠索引与证据读取
 
-日期：2026-10-24。状态：计划文档，产品实施尚未开始。整理起点为 `ef691df`；实测产品代码为 `eb4e7cc`。后续执行从包含本文的最新已提交状态开始，并记录实际 HEAD、工作区差异和运行配置。
+日期：2026-10-24；执行更新：2026-10-25。状态：WP1 执行中，尚未通过完整验收。整理起点为 `ef691df`；实测产品代码为 `eb4e7cc`。后续执行从包含本文的最新已提交状态开始，并记录实际 HEAD、工作区差异和运行配置。
 
 本计划是当前执行入口，[问题台账](known-issues.md)负责维护发现与状态，[长期迭代指导](iteration-guide.md)提供架构约束，research 文档保留历史证据。以下工作包、字段、Interface 与错误码均为计划值，不是现有能力说明。
 
@@ -99,6 +99,14 @@ flowchart LR
 - [Indexer 事务与编排](../../internal/indexer/indexer.go)、[Writer](../../internal/indexer/writer.go)。
 - [AST repository](../../pkg/models/ast_node.go)、[索引 handler](../../internal/api/handlers/index_handler.go)、[CLI index](../../cmd/cli/index_command.go)。
 - [真实集成测试](../../tests/integration/)、[Mattermost 验证工具](../../tests/benchmarks/mattermost/README.md)。
+
+### 执行记录：2026-10-25（第一步）
+
+从干净的 `b02825d` 开始，无需补交起点代码。29 份素材 SHA-256 与历史收据一致，复用 10 月 24 日冻结 parse JSON（352,364 + 65,843 个 AST 节点），不重新生成随机身份。
+
+已实现现有 Indexer 的阶段事件：运行 ID、阶段、耗时、单位、累计 processed 与 committed；AST 进度最多每秒采样一次，批次内不增加 SQL。API 记录接收/解码，返回 AST 数量与失败阶段；进度入口复用同步管道，消费者停止读取不会阻塞事务。真实 PostgreSQL 回归覆盖 AST 中途取消、截止、列约束错误与旧文件清理失败。修复清理失败路径漏掉 Rollback 的资源释放问题；元数据仍可独立存在，不能据此判断结构已发布。
+
+`tests/benchmarks/astwrite` 是仅允许 `codeatlas_wp1_` 专用库的诊断入口，保留父节点闭合前缀和退出码，不清空已有表。8,000 节点采样到父外键的顺序扫描；32,000 节点触发 10 秒诊断截止。这个缩减信号尚不替代原始 900 秒完整场景，根因与必要修复仍在验证。新证据保存于 [WP1 结果目录](../../tests/benchmarks/mattermost/results/2026-10-25-wp1/)，不改写历史结果。快速测试通过；真实全量集成测试已执行，CA-22 的既有解析/精度失败在原始 `b02825d` 复现，WP1 的全量测试验收项保持未勾选。
 
 ### 3.5 WP1 完成条件
 

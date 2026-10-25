@@ -91,14 +91,17 @@ type IndexOptions struct {
 
 // IndexResponse represents the response for POST /api/v1/index
 type IndexResponse struct {
-	RepoID         string       `json:"repo_id"`
-	Status         string       `json:"status"`
-	FilesProcessed int          `json:"files_processed"`
-	SymbolsCreated int          `json:"symbols_created"`
-	EdgesCreated   int          `json:"edges_created"`
-	VectorsCreated int          `json:"vectors_created"`
-	Errors         []IndexError `json:"errors,omitempty"`
-	Duration       string       `json:"duration"`
+	RunID          string                 `json:"run_id"`
+	NodesCreated   int                    `json:"nodes_created"`
+	Summary        map[string]interface{} `json:"summary,omitempty"`
+	RepoID         string                 `json:"repo_id"`
+	Status         string                 `json:"status"`
+	FilesProcessed int                    `json:"files_processed"`
+	SymbolsCreated int                    `json:"symbols_created"`
+	EdgesCreated   int                    `json:"edges_created"`
+	VectorsCreated int                    `json:"vectors_created"`
+	Errors         []IndexError           `json:"errors,omitempty"`
+	Duration       string                 `json:"duration"`
 }
 
 // IndexError represents an error that occurred during indexing

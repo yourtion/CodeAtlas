@@ -416,6 +416,8 @@ func displayIndexResults(resp *client.IndexResponse, duration time.Duration, log
 	fmt.Println()
 	fmt.Printf("Files processed: %d\n", resp.FilesProcessed)
 	fmt.Printf("Symbols created: %d\n", resp.SymbolsCreated)
+	fmt.Printf("AST nodes created: %d\n", resp.NodesCreated)
+	fmt.Printf("Run ID: %s\n", resp.RunID)
 	fmt.Printf("Edges created: %d\n", resp.EdgesCreated)
 	fmt.Printf("Vectors created: %d\n", resp.VectorsCreated)
 

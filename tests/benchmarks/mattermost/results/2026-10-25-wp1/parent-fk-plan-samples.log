@@ -1,0 +1,63 @@
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=87
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 4921
+	        Buffers: shared hit=86
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=98
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 5534
+	        Buffers: shared hit=97
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=101
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 5719
+	        Buffers: shared hit=100
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=101
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 5734
+	        Buffers: shared hit=100
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=106
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 6019
+	        Buffers: shared hit=105
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=107
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 6064
+	        Buffers: shared hit=106
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=119
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 6719
+	        Buffers: shared hit=118
+
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.00..1.27 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=140
+	  ->  Seq Scan on ast_nodes x  (cost=0.00..1.26 rows=1 width=10) (actual rows=1 loops=1)
+	        Filter: (node_id = $1)
+	        Rows Removed by Filter: 7968
+	        Buffers: shared hit=139

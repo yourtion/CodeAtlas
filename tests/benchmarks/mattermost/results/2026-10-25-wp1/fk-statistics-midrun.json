@@ -1,0 +1,6 @@
+[{"datname":"codeatlas_wp1_baseline","calls":143526,"exec_ms":350147.6,"shared_blks_hit":180897973,"rows":143526}, 
+ {"datname":"codeatlas_wp1_probe_a","calls":7999,"exec_ms":1184.1,"shared_blks_hit":543259,"rows":7999}, 
+ {"datname":"codeatlas_wp1_probe_b","calls":16504,"exec_ms":4260.0,"shared_blks_hit":2334546,"rows":16504}, 
+ {"datname":"codeatlas_wp1_probe_c","calls":29991,"exec_ms":44.5,"shared_blks_hit":119676,"rows":29991}, 
+ {"datname":"codeatlas_wp1_probe_d","calls":16430,"exec_ms":4503.6,"shared_blks_hit":2314150,"rows":16430}, 
+ {"datname":"codeatlas_wp1_suite","calls":1,"exec_ms":0.0,"shared_blks_hit":3,"rows":1}]

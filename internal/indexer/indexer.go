@@ -177,17 +177,18 @@ func (idx *Indexer) ensureExecutor() {
 // noOpLogger is a no-op logger implementation
 type noOpLogger struct{}
 
-func (l *noOpLogger) Info(msg string, args ...interface{})                          {}
-func (l *noOpLogger) Warn(msg string, args ...interface{})                          {}
-func (l *noOpLogger) Error(msg string, args ...interface{})                         {}
-func (l *noOpLogger) Debug(msg string, args ...interface{})                         {}
-func (l *noOpLogger) InfoWithFields(msg string, fields ...LogField)                 {}
-func (l *noOpLogger) WarnWithFields(msg string, fields ...LogField)                 {}
-func (l *noOpLogger) ErrorWithFields(msg string, err error, fields ...LogField)     {}
-func (l *noOpLogger) DebugWithFields(msg string, fields ...LogField)                {}
+func (l *noOpLogger) Info(msg string, args ...interface{})                      {}
+func (l *noOpLogger) Warn(msg string, args ...interface{})                      {}
+func (l *noOpLogger) Error(msg string, args ...interface{})                     {}
+func (l *noOpLogger) Debug(msg string, args ...interface{})                     {}
+func (l *noOpLogger) InfoWithFields(msg string, fields ...LogField)             {}
+func (l *noOpLogger) WarnWithFields(msg string, fields ...LogField)             {}
+func (l *noOpLogger) ErrorWithFields(msg string, err error, fields ...LogField) {}
+func (l *noOpLogger) DebugWithFields(msg string, fields ...LogField)            {}
 
 // IndexResult contains the results of an indexing operation
 type IndexResult struct {
+	RunID          string                 `json:"run_id"`
 	RepoID         string                 `json:"repo_id"`
 	Status         string                 `json:"status"`
 	FilesProcessed int                    `json:"files_processed"`
@@ -214,10 +215,28 @@ func (idx *Indexer) failResult(startTime time.Time, stage string, cause error) *
 }
 
 // Index coordinates the validation → write → graph → embeddings pipeline
-func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*IndexResult, error) {
+func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (result *IndexResult, runErr error) {
 	idx.ensureExecutor()
+	ctx = idx.observeRun(ctx)
+	run := StartStage(ctx, "run", "runs", 1)
+	defer func() {
+		obs := ctx.Value(observationKey{}).(*observation)
+		if result != nil {
+			result.RunID = obs.runID
+			if result.Summary == nil {
+				result.Summary = make(map[string]interface{})
+			}
+			if obs.failed != "" && (runErr != nil || result.Status != "success") {
+				result.Summary["failed_stage"] = obs.failed
+			}
+			if _, ok := result.Summary["embedding_status"]; !ok {
+				result.Summary["embedding_status"] = "not_started"
+			}
+		}
+		run.Finish(runErr, 1, 0)
+	}()
 	startTime := time.Now()
-	result := &IndexResult{
+	result = &IndexResult{
 		RepoID:  idx.config.RepoID,
 		Status:  "in_progress",
 		Summary: make(map[string]interface{}),
@@ -235,7 +254,13 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 
 	// Step 1: Validate input
 	idx.logger.Debug("validating input")
+	validationStage := StartStage(ctx, "validation", "files", len(input.Files))
 	validationResult := idx.validator.Validate(input)
+	var validationErr error
+	if validationResult.HasErrors() {
+		validationErr = fmt.Errorf("validation failed")
+	}
+	validationStage.Finish(validationErr, len(input.Files), 0)
 	if validationResult.HasErrors() {
 		idx.logger.ErrorWithFields("validation failed", nil,
 			LogField{Key: "error_count", Value: validationResult.ErrorCount()},
@@ -260,7 +285,7 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 
 	// Step 2: Write repository metadata
 	idx.logger.Debug("writing repository metadata")
-	if err := idx.executor.writeRepository(ctx); err != nil {
+	if err := observeStage(ctx, "repository", "repositories", 1, func() error { return idx.executor.writeRepository(ctx) }); err != nil {
 		idx.logger.ErrorWithFields("failed to write repository metadata", err,
 			LogField{Key: "repo_id", Value: idx.config.RepoID},
 		)
@@ -282,7 +307,7 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 
 	// Step 2.5: Ensure external file exists
 	idx.logger.Debug("ensuring external file exists")
-	if err := idx.ensureExternalFile(ctx); err != nil {
+	if err := observeStage(ctx, "external_file", "files", 1, func() error { return idx.ensureExternalFile(ctx) }); err != nil {
 		idx.logger.WarnWithFields("failed to create external file", LogField{Key: "error", Value: err})
 		// Non-fatal, continue
 	}
@@ -291,7 +316,9 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 	filesToProcess := input.Files
 	if idx.config.Incremental {
 		idx.logger.Debug("filtering changed files for incremental indexing")
+		filterStage := StartStage(ctx, "incremental", "files", len(input.Files))
 		filesToProcess = idx.filterChangedFiles(ctx, input.Files)
+		filterStage.Finish(nil, len(filesToProcess), 0)
 		idx.logger.InfoWithFields("incremental filtering completed",
 			LogField{Key: "total_files", Value: len(input.Files)},
 			LogField{Key: "changed_files", Value: len(filesToProcess)},
@@ -304,7 +331,13 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 		LogField{Key: "files_to_process", Value: len(filesToProcess)},
 		LogField{Key: "relationships", Value: len(input.Relationships)},
 	)
+	structureStage := StartStage(ctx, "structure", "files", len(filesToProcess))
 	writeResult, err := idx.executor.writeData(ctx, filesToProcess, input.Relationships)
+	if err != nil {
+		structureStage.Finish(err, 0, 0)
+	} else {
+		structureStage.Finish(nil, writeResult.FilesProcessed, writeResult.FilesProcessed)
+	}
 	if err != nil {
 		idx.logger.ErrorWithFields("failed to write data", err,
 			LogField{Key: "repo_id", Value: idx.config.RepoID},
@@ -348,6 +381,7 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 
 	// Step 4.5: Associate header and implementation files (for C/C++/Objective-C)
 	idx.logger.Info("associating header and implementation files")
+	graphStage := StartStage(ctx, "graph", "files", len(filesToProcess))
 	var assocResult *AssociationResult
 	if idx.db == nil {
 		// 测试环境（db 未注入，走 fake executor）下跳过；
@@ -364,12 +398,12 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 		result.Summary["header_impl_pairs"] = assocResult.PairsFound
 		result.Summary["header_impl_edges"] = assocResult.EdgesCreated
 		result.EdgesCreated += assocResult.EdgesCreated
-		
+
 		idx.logger.InfoWithFields("header-implementation association completed",
 			LogField{Key: "pairs_found", Value: assocResult.PairsFound},
 			LogField{Key: "edges_created", Value: assocResult.EdgesCreated},
 		)
-		
+
 		// Collect association errors (non-fatal)
 		for _, assocErr := range assocResult.Errors {
 			idx.logger.WarnWithFields("association error occurred",
@@ -379,10 +413,21 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 		}
 	}
 
+	graphStage.Finish(err, len(filesToProcess), 0)
+
 	// Step 5: Generate embeddings (async, optional)
+	result.Summary["embedding_status"] = "disabled"
 	if idx.embedder != nil && !idx.config.SkipVectors {
 		idx.logger.Info("generating vector embeddings")
+		embeddingStage := StartStage(ctx, "embedding", "vectors", 0)
 		embedResult := idx.executor.generateEmbeddings(ctx, filesToProcess)
+		var embeddingErr error
+		result.Summary["embedding_status"] = "completed"
+		if len(embedResult.Errors) > 0 {
+			embeddingErr = fmt.Errorf("%d embedding errors", len(embedResult.Errors))
+			result.Summary["embedding_status"] = "failed"
+		}
+		embeddingStage.Finish(embeddingErr, embedResult.VectorsCreated, embedResult.VectorsCreated)
 		result.VectorsCreated = embedResult.VectorsCreated
 
 		idx.logger.InfoWithFields("vector embeddings generated",
@@ -450,159 +495,49 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (*Inde
 		LogField{Key: "total_errors", Value: errorCollector.Count()},
 	)
 
+	if err := ctx.Err(); err != nil {
+		result.Status = "failed"
+		return result, err
+	}
 	return result, nil
 }
 
 // IndexWithProgress indexes with progress tracking
 func (idx *Indexer) IndexWithProgress(ctx context.Context, input *schema.ParseOutput, progressChan chan<- IndexProgress) (*IndexResult, error) {
-	idx.ensureExecutor()
-	startTime := time.Now()
-
-	// Send initial progress
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:      "validation",
-			Progress:   0,
-			TotalFiles: len(input.Files),
-			Message:    "Validating input...",
+	if progressChan == nil {
+		return idx.Index(ctx, input)
+	}
+	defer close(progressChan)
+	ctx = idx.observeRun(ctx)
+	obs := ctx.Value(observationKey{}).(*observation)
+	previous := obs.observer
+	// A slow/disconnected progress consumer cannot keep a transaction open.
+	// The final IndexResult is authoritative; intermediate events are best effort.
+	obs.observer = func(e StageEvent) {
+		if previous != nil {
+			previous(e)
+		}
+		stage := map[string]string{"validation": "validation", "repository": "repository", "incremental": "incremental", "structure": "writing", "embedding": "embeddings", "run": "complete"}[e.Stage]
+		if stage == "" || (e.Stage == "run" && e.Status == "started") {
+			return
+		}
+		progress := float64(0)
+		if e.Status == "completed" {
+			progress = 100
+		}
+		update := IndexProgress{Stage: stage, Progress: progress, TotalFiles: len(input.Files), Message: e.Stage + ": " + e.Status,
+			Error: e.Status == "failed" || e.Status == "canceled" || e.Status == "timed_out"}
+		if stage == "writing" {
+			update.FilesProcessed = e.Committed
+		}
+		select {
+		case progressChan <- update:
+		case <-ctx.Done():
+		default:
 		}
 	}
-
-	// Validate
-	validationResult := idx.validator.Validate(input)
-	if validationResult.HasErrors() {
-		if progressChan != nil {
-			progressChan <- IndexProgress{
-				Stage:    "validation",
-				Progress: 0,
-				Message:  fmt.Sprintf("Validation failed with %d errors", validationResult.ErrorCount()),
-				Error:    true,
-			}
-		}
-		// 与 Index 的契约一致：返回带 Status 的失败结果而非 nil，
-		// 避免调用方 nil 解引用。
-		return idx.failResult(startTime, "validation failed", fmt.Errorf("validation failed")), fmt.Errorf("validation failed")
-	}
-
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:    "validation",
-			Progress: 100,
-			Message:  "Validation complete",
-		}
-	}
-
-	// Write repository
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:    "repository",
-			Progress: 0,
-			Message:  "Writing repository metadata...",
-		}
-	}
-
-	if err := idx.executor.writeRepository(ctx); err != nil {
-		return idx.failResult(startTime, "write_repository", err), err
-	}
-
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:    "repository",
-			Progress: 100,
-			Message:  "Repository metadata written",
-		}
-	}
-
-	// Process files with progress updates
-	filesToProcess := input.Files
-	if idx.config.Incremental {
-		filesToProcess = idx.filterChangedFiles(ctx, input.Files)
-		if progressChan != nil {
-			progressChan <- IndexProgress{
-				Stage:      "incremental",
-				Progress:   100,
-				TotalFiles: len(filesToProcess),
-				Message:    fmt.Sprintf("Filtered to %d changed files", len(filesToProcess)),
-			}
-		}
-	}
-
-	// Write data with progress
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:      "writing",
-			Progress:   0,
-			TotalFiles: len(filesToProcess),
-			Message:    "Writing data to database...",
-		}
-	}
-
-	writeResult, err := idx.executor.writeData(ctx, filesToProcess, input.Relationships)
-	if err != nil {
-		// 与 Index 的契约一致：返回带 Status 的失败结果而非 nil。
-		// writeData 失败时 writeResult 的部分计数不可靠，不上报。
-		return idx.failResult(startTime, "write_data", err), err
-	}
-
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:          "writing",
-			Progress:       100,
-			FilesProcessed: writeResult.FilesProcessed,
-			Message:        fmt.Sprintf("Wrote %d files, %d symbols", writeResult.FilesProcessed, writeResult.SymbolsCreated),
-		}
-	}
-
-	// Generate embeddings
-	var vectorsCreated int
-	if idx.embedder != nil && !idx.config.SkipVectors {
-		if progressChan != nil {
-			progressChan <- IndexProgress{
-				Stage:    "embeddings",
-				Progress: 0,
-				Message:  "Generating embeddings...",
-			}
-		}
-
-		embedResult := idx.executor.generateEmbeddings(ctx, filesToProcess)
-		vectorsCreated = embedResult.VectorsCreated
-
-		if progressChan != nil {
-			progressChan <- IndexProgress{
-				Stage:    "embeddings",
-				Progress: 100,
-				Message:  fmt.Sprintf("Generated %d embeddings", embedResult.VectorsCreated),
-			}
-		}
-	}
-
-	// Complete
-	if progressChan != nil {
-		progressChan <- IndexProgress{
-			Stage:    "complete",
-			Progress: 100,
-			Message:  fmt.Sprintf("Indexing complete in %s", time.Since(startTime)),
-		}
-		close(progressChan)
-	}
-
-	// 构造与 Index 等价的返回结果。
-	// 历史实现这里错误地调用了 idx.Index(ctx, input)，会把整个索引管道
-	// （写库、建图、生成 embedding）再执行一遍，导致数据重复写入。
-	// 本方法已在上文按序执行了全部阶段，这里只需汇总结果。
-	result := &IndexResult{
-		RepoID:         idx.config.RepoID,
-		Status:         "success",
-		FilesProcessed: writeResult.FilesProcessed,
-		SymbolsCreated: writeResult.SymbolsCreated,
-		NodesCreated:   writeResult.NodesCreated,
-		EdgesCreated:   writeResult.EdgesCreated,
-		VectorsCreated: vectorsCreated,
-		Duration:       time.Since(startTime),
-		Summary:        make(map[string]interface{}),
-	}
-
-	return result, nil
+	defer func() { obs.observer = previous }()
+	return idx.Index(ctx, input)
 }
 
 // writeRepository writes repository metadata
@@ -730,11 +665,9 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 	if err != nil {
 		return result, fmt.Errorf("failed to begin transaction: %w", err)
 	}
-	defer func() {
-		if err != nil {
-			tx.Rollback()
-		}
-	}()
+	// Rollback is harmless after Commit and also covers errors returned through
+	// local variables (for example stale-file cleanup failures).
+	defer tx.Rollback()
 
 	// Convert and write files
 	fileRepo := models.NewFileRepository(idx.db)
@@ -750,7 +683,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		}
 		modelFiles = append(modelFiles, modelFile)
 	}
-	
+
 	if len(modelFiles) > 0 {
 		// Delete-then-insert：先删同 (repo_id, path) 的旧文件行（级联清理
 		// symbols/ast_nodes/edges，vectors 手动清理），再插入新数据。
@@ -761,7 +694,12 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		for _, f := range modelFiles {
 			paths = append(paths, f.Path)
 		}
-		deleted, delErr := fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
+		var deleted int64
+		delErr := observeStage(ctx, "old_data", "paths", len(paths), func() error {
+			var cleanupErr error
+			deleted, cleanupErr = fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
+			return cleanupErr
+		})
 		if delErr != nil {
 			return result, fmt.Errorf("failed to clean stale files: %w", delErr)
 		}
@@ -771,7 +709,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 			)
 		}
 
-		err = fileRepo.BatchCreateTx(ctx, tx, modelFiles)
+		err = observeStage(ctx, "files", "files", len(modelFiles), func() error { return fileRepo.BatchCreateTx(ctx, tx, modelFiles) })
 		if err != nil {
 			return result, fmt.Errorf("failed to write files: %w", err)
 		}
@@ -805,9 +743,9 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		}
 		modelSymbols = append(modelSymbols, modelSymbol)
 	}
-	
+
 	if len(modelSymbols) > 0 {
-		err = symbolRepo.BatchCreateTx(ctx, tx, modelSymbols)
+		err = observeStage(ctx, "symbols", "symbols", len(modelSymbols), func() error { return symbolRepo.BatchCreateTx(ctx, tx, modelSymbols) })
 		if err != nil {
 			return result, fmt.Errorf("failed to write symbols: %w", err)
 		}
@@ -815,6 +753,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 	}
 
 	// Convert and write AST nodes
+	conversionStage := StartStage(ctx, "ast_convert", "nodes", len(allNodes))
 	astNodeRepo := models.NewASTNodeRepository(idx.db)
 	modelNodes := make([]*models.ASTNode, 0, len(allNodes))
 	for _, node := range allNodes {
@@ -837,9 +776,12 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		}
 		modelNodes = append(modelNodes, modelNode)
 	}
-	
+
+	conversionStage.Finish(nil, len(modelNodes), 0)
 	if len(modelNodes) > 0 {
-		err = astNodeRepo.BatchCreateTx(ctx, tx, modelNodes)
+		astStage := StartStage(ctx, "ast_write", "nodes", len(modelNodes))
+		err = astNodeRepo.BatchCreateTxWithProgress(ctx, tx, modelNodes, astStage.Progress)
+		astStage.Finish(err, astStage.processed, 0)
 		if err != nil {
 			return result, fmt.Errorf("failed to write AST nodes: %w", err)
 		}
@@ -876,9 +818,9 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		}
 		modelEdges = append(modelEdges, modelEdge)
 	}
-	
+
 	if len(modelEdges) > 0 {
-		err = edgeRepo.BatchCreateTx(ctx, tx, modelEdges)
+		err = observeStage(ctx, "edges", "edges", len(modelEdges), func() error { return edgeRepo.BatchCreateTx(ctx, tx, modelEdges) })
 		if err != nil {
 			return result, fmt.Errorf("failed to write edges: %w", err)
 		}
@@ -886,9 +828,13 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 	}
 
 	// Commit transaction
-	if err = tx.Commit(); err != nil {
+	commitStage := StartStage(ctx, "commit", "transactions", 1)
+	err = tx.Commit()
+	if err != nil {
+		commitStage.Finish(err, 0, 0)
 		return result, fmt.Errorf("failed to commit transaction: %w", err)
 	}
+	commitStage.Finish(nil, 1, 1)
 
 	return result, nil
 }
@@ -1130,26 +1076,26 @@ func (idx *Indexer) GetPerformanceStats() map[string]interface{} {
 
 	return map[string]interface{}{
 		"memory": map[string]interface{}{
-			"current_mb":        memStats.CurrentMemoryMB,
-			"max_mb":            memStats.MaxMemoryMB,
-			"pressure_percent":  memStats.MemoryPressure(),
+			"current_mb":       memStats.CurrentMemoryMB,
+			"max_mb":           memStats.MaxMemoryMB,
+			"pressure_percent": memStats.MemoryPressure(),
 		},
 		"goroutines": map[string]interface{}{
-			"active":            memStats.ActiveGoroutines,
-			"max":               memStats.MaxGoroutines,
-			"pressure_percent":  memStats.GoroutinePressure(),
+			"active":           memStats.ActiveGoroutines,
+			"max":              memStats.MaxGoroutines,
+			"pressure_percent": memStats.GoroutinePressure(),
 		},
 		"batch": map[string]interface{}{
-			"current_size":      batchStats.CurrentBatchSize,
+			"current_size":       batchStats.CurrentBatchSize,
 			"average_latency_ms": batchStats.AverageLatency.Milliseconds(),
 		},
 		"connection_pool": map[string]interface{}{
-			"open_connections":   poolStats.OpenConnections,
-			"in_use":             poolStats.InUse,
-			"idle":               poolStats.Idle,
-			"wait_count":         poolStats.WaitCount,
-			"wait_duration_ms":   poolStats.WaitDuration.Milliseconds(),
-			"max_idle_closed":    poolStats.MaxIdleClosed,
+			"open_connections":    poolStats.OpenConnections,
+			"in_use":              poolStats.InUse,
+			"idle":                poolStats.Idle,
+			"wait_count":          poolStats.WaitCount,
+			"wait_duration_ms":    poolStats.WaitDuration.Milliseconds(),
+			"max_idle_closed":     poolStats.MaxIdleClosed,
 			"max_lifetime_closed": poolStats.MaxLifetimeClosed,
 		},
 	}

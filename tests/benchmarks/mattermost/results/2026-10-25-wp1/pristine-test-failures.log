@@ -1,0 +1,185 @@
+=== RUN   TestCallAnalysis_KotlinCallsJava_Fixture
+    call_analysis_fixtures_test.go:273: Found import: java.util.ArrayList
+    call_analysis_fixtures_test.go:273: Found import: java.util.HashMap
+    call_analysis_fixtures_test.go:273: Found import: java.util.Date
+    call_analysis_fixtures_test.go:273: Found import: java.text.SimpleDateFormat
+    call_analysis_fixtures_test.go:273: Found import: java.io.File
+    call_analysis_fixtures_test.go:273: Found import: java.io.FileReader
+    call_analysis_fixtures_test.go:273: Found import: java.io.BufferedReader
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.ArrayList
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.HashMap
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.Date
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.text.SimpleDateFormat
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.File
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.FileReader
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.BufferedReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: ArrayList
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: HashMap
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: Date
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: SimpleDateFormat
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: File
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: FileReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: BufferedReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: println
+    call_analysis_fixtures_test.go:304: 
+        	Error Trace:	/private/tmp/codeatlas-wp1-baseline-src/tests/integration/call_analysis_fixtures_test.go:304
+        	Error:      	"8" is not greater than or equal to "10"
+        	Test:       	TestCallAnalysis_KotlinCallsJava_Fixture
+        	Messages:   	Should find at least 10 Java API calls
+    call_analysis_fixtures_test.go:305: Found 7/7 Java imports and 8/24 Java calls
+--- FAIL: TestCallAnalysis_KotlinCallsJava_Fixture (0.06s)
+=== RUN   TestCallAnalysis_SwiftCallsObjC_Fixture
+    call_analysis_fixtures_test.go:368: Found import: Foundation (external: true)
+    call_analysis_fixtures_test.go:368: Found import: UIKit (external: true)
+    call_analysis_fixtures_test.go:385: Found inheritance: SwiftViewController extends UIViewController
+    call_analysis_fixtures_test.go:385: Found inheritance: BridgedClass extends NSObject
+    call_analysis_fixtures_test.go:394: ✓ Found framework: Foundation
+    call_analysis_fixtures_test.go:394: ✓ Found framework: UIKit
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSString
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSArray
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSDictionary
+    call_analysis_fixtures_test.go:412: ✓ Found inheritance: SwiftViewController extends UIViewController
+    call_analysis_fixtures_test.go:412: ✓ Found inheritance: BridgedClass extends NSObject
+    call_analysis_fixtures_test.go:417: 
+        	Error Trace:	/private/tmp/codeatlas-wp1-baseline-src/tests/integration/call_analysis_fixtures_test.go:417
+        	Error:      	"3" is not greater than or equal to "5"
+        	Test:       	TestCallAnalysis_SwiftCallsObjC_Fixture
+        	Messages:   	Should find at least 5 ObjC API calls
+    call_analysis_fixtures_test.go:419: Found 2/2 frameworks, 3/12 ObjC calls, 2/2 inheritance
+--- FAIL: TestCallAnalysis_SwiftCallsObjC_Fixture (0.16s)
+=== RUN   TestCallAnalysis_AllFixtures
+=== RUN   TestCallAnalysis_AllFixtures/CPPCallsC
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_init
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_free
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_cleanup
+    call_analysis_fixtures_test.go:70: ✓ Found C call: strlen
+    call_analysis_fixtures_test.go:70: ✓ Found C call: malloc
+    call_analysis_fixtures_test.go:70: ✓ Found C call: strcpy
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_process_string
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_add
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_multiply
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_init_struct
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_process_struct
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_free_struct
+    call_analysis_fixtures_test.go:70: ✓ Found C call: printf
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_log_message
+    call_analysis_fixtures_test.go:70: ✓ Found C call: c_validate_input
+    call_analysis_fixtures_test.go:76: Found 15/15 expected C calls
+=== RUN   TestCallAnalysis_AllFixtures/ObjCCallsC
+    call_analysis_fixtures_test.go:118: Found call: messageUTF8String from logMessage:
+    call_analysis_fixtures_test.go:118: Found call: c_add from addNumbers:and:
+    call_analysis_fixtures_test.go:118: Found call: c_log from logMessage:
+    call_analysis_fixtures_test.go:118: Found call: printf from logMessage:
+    call_analysis_fixtures_test.go:118: Found call: strlen from logMessage:
+    call_analysis_fixtures_test.go:118: Found call: printf from logMessage:
+    call_analysis_fixtures_test.go:127: ✓ Found C call: c_add
+    call_analysis_fixtures_test.go:127: ✓ Found C call: c_log
+    call_analysis_fixtures_test.go:127: ✓ Found C call: printf
+    call_analysis_fixtures_test.go:127: ✓ Found C call: strlen
+    call_analysis_fixtures_test.go:132: Found 4/4 expected C calls
+=== RUN   TestCallAnalysis_AllFixtures/ObjCppCallsCpp
+    call_analysis_fixtures_test.go:161: Warning: Parser error (expected for complex ObjC++): ../../tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    call_analysis_fixtures_test.go:199: Warning: No C++ calls detected (ObjC++ parsing is complex)
+=== RUN   TestCallAnalysis_AllFixtures/KotlinCallsJava
+    call_analysis_fixtures_test.go:273: Found import: java.util.ArrayList
+    call_analysis_fixtures_test.go:273: Found import: java.util.HashMap
+    call_analysis_fixtures_test.go:273: Found import: java.util.Date
+    call_analysis_fixtures_test.go:273: Found import: java.text.SimpleDateFormat
+    call_analysis_fixtures_test.go:273: Found import: java.io.File
+    call_analysis_fixtures_test.go:273: Found import: java.io.FileReader
+    call_analysis_fixtures_test.go:273: Found import: java.io.BufferedReader
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.ArrayList
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.HashMap
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.util.Date
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.text.SimpleDateFormat
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.File
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.FileReader
+    call_analysis_fixtures_test.go:290: ✓ Found Java import: java.io.BufferedReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: ArrayList
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: HashMap
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: Date
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: SimpleDateFormat
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: File
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: FileReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: BufferedReader
+    call_analysis_fixtures_test.go:299: ✓ Found Java call: println
+    call_analysis_fixtures_test.go:304: 
+        	Error Trace:	/private/tmp/codeatlas-wp1-baseline-src/tests/integration/call_analysis_fixtures_test.go:304
+        	Error:      	"8" is not greater than or equal to "10"
+        	Test:       	TestCallAnalysis_AllFixtures/KotlinCallsJava
+        	Messages:   	Should find at least 10 Java API calls
+    call_analysis_fixtures_test.go:305: Found 7/7 Java imports and 8/24 Java calls
+=== RUN   TestCallAnalysis_AllFixtures/SwiftCallsObjC
+    call_analysis_fixtures_test.go:368: Found import: Foundation (external: true)
+    call_analysis_fixtures_test.go:368: Found import: UIKit (external: true)
+    call_analysis_fixtures_test.go:385: Found inheritance: SwiftViewController extends UIViewController
+    call_analysis_fixtures_test.go:385: Found inheritance: BridgedClass extends NSObject
+    call_analysis_fixtures_test.go:394: ✓ Found framework: Foundation
+    call_analysis_fixtures_test.go:394: ✓ Found framework: UIKit
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSString
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSArray
+    call_analysis_fixtures_test.go:403: ✓ Found ObjC call: NSDictionary
+    call_analysis_fixtures_test.go:412: ✓ Found inheritance: SwiftViewController extends UIViewController
+    call_analysis_fixtures_test.go:412: ✓ Found inheritance: BridgedClass extends NSObject
+    call_analysis_fixtures_test.go:417: 
+        	Error Trace:	/private/tmp/codeatlas-wp1-baseline-src/tests/integration/call_analysis_fixtures_test.go:417
+        	Error:      	"3" is not greater than or equal to "5"
+        	Test:       	TestCallAnalysis_AllFixtures/SwiftCallsObjC
+        	Messages:   	Should find at least 5 ObjC API calls
+    call_analysis_fixtures_test.go:419: Found 2/2 frameworks, 3/12 ObjC calls, 2/2 inheritance
+=== RUN   TestCallAnalysis_AllFixtures/TypeScriptCallsJS
+    call_analysis_fixtures_test.go:476: Found import: old-js-library (module: old-js-library)
+    call_analysis_fixtures_test.go:476: Found import: ./default-export.js (module: ./default-export.js)
+    call_analysis_fixtures_test.go:476: Found import: ./legacy-module.js (module: ./legacy-module.js)
+    call_analysis_fixtures_test.go:476: Found import: ./utils.js (module: ./utils.js)
+    call_analysis_fixtures_test.go:476: Found import: fs (module: fs)
+    call_analysis_fixtures_test.go:476: Found import: path (module: path)
+    call_analysis_fixtures_test.go:476: Found import: util (module: util)
+    call_analysis_fixtures_test.go:493: ✓ Found JS import: ./legacy-module.js
+    call_analysis_fixtures_test.go:493: ✓ Found JS import: ./utils.js
+    call_analysis_fixtures_test.go:493: ✓ Found JS import: ./default-export.js
+    call_analysis_fixtures_test.go:502: ✓ Found JS call: setTimeout
+    call_analysis_fixtures_test.go:502: ✓ Found JS call: setInterval
+    call_analysis_fixtures_test.go:502: ✓ Found JS call: clearInterval
+    call_analysis_fixtures_test.go:502: ✓ Found JS call: fetch
+    call_analysis_fixtures_test.go:502: ✓ Found JS call: require
+    call_analysis_fixtures_test.go:508: Found 3/3 JS imports and 5/8 JS calls
+--- FAIL: TestCallAnalysis_AllFixtures (0.42s)
+    --- PASS: TestCallAnalysis_AllFixtures/CPPCallsC (0.07s)
+    --- PASS: TestCallAnalysis_AllFixtures/ObjCCallsC (0.04s)
+    --- PASS: TestCallAnalysis_AllFixtures/ObjCppCallsCpp (0.07s)
+    --- FAIL: TestCallAnalysis_AllFixtures/KotlinCallsJava (0.05s)
+    --- FAIL: TestCallAnalysis_AllFixtures/SwiftCallsObjC (0.16s)
+    --- PASS: TestCallAnalysis_AllFixtures/TypeScriptCallsJS (0.02s)
+=== RUN   TestQualityGate_FixtureMode
+2026/10/25 12:29:05 OK   20260101000001_init.sql (23.31ms)
+2026/10/25 12:29:05 OK   20260101000002_vector_hnsw.sql (2.44ms)
+2026/10/25 12:29:05 OK   20260101000003_keyword_search.sql (18.53ms)
+2026/10/25 12:29:05 OK   20260101000004_drop_age.sql (1.88ms)
+2026/10/25 12:29:05 OK   20260101000005_performance_indexes.sql (12.57ms)
+2026/10/25 12:29:05 goose: successfully migrated database to version: 20260101000005
+    quality_gate_test.go:38: 解析 tests/fixtures/objc/simple_cpp_calls.mm 有错误（使用已提取结果）: tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    quality_gate_test.go:38: ResolveEdges 产出 218 条边（filterValidEdges 前）
+    quality_gate_test.go:38: filterValidEdges 后保留 218 条边
+    quality_gate_test.go:71: === Fixture 模式报告（合并真值）===
+    quality_gate_test.go:73:   dangling_edge_ratio (bucket=) = 0.8440 threshold=0.00 passed=true
+    quality_gate_test.go:73:   dangling_edge_ratio (bucket=extends) = 1.0000 threshold=0.00 passed=true
+    quality_gate_test.go:73:   edge_type_distribution (bucket=extends) = 0.0092 threshold=0.00 passed=true
+    quality_gate_test.go:73:   dangling_edge_ratio (bucket=call) = 0.8462 threshold=0.90 passed=true
+    quality_gate_test.go:73:   edge_type_distribution (bucket=call) = 0.8349 threshold=0.00 passed=true
+    quality_gate_test.go:73:   dangling_edge_ratio (bucket=import) = 0.8387 threshold=0.00 passed=true
+    quality_gate_test.go:73:   edge_type_distribution (bucket=import) = 0.1422 threshold=0.00 passed=true
+    quality_gate_test.go:73:   dangling_edge_ratio (bucket=reference) = 0.6667 threshold=0.80 passed=true
+    quality_gate_test.go:73:   edge_type_distribution (bucket=reference) = 0.0138 threshold=0.00 passed=true
+    quality_gate_test.go:73:   symbol_resolution_rate (bucket=) = 0.1560 threshold=0.00 passed=true
+    quality_gate_test.go:73:   symbol_resolution_rate (bucket=call) = 0.1538 threshold=0.10 passed=true
+    quality_gate_test.go:73:   orphan_symbol_ratio (bucket=) = 0.3025 threshold=0.40 passed=true
+    quality_gate_test.go:73:   cross_file_connectivity (bucket=) = 0.1101 threshold=0.10 passed=true
+    quality_gate_test.go:73:   edge_recall (bucket=) = 0.9130 threshold=0.90 passed=true
+    quality_gate_test.go:73:   edge_precision (bucket=) = 0.6765 threshold=0.85 passed=false
+    quality_gate_test.go:73:   call_chain_connectivity (bucket=) = 1.0000 threshold=0.95 passed=true
+    quality_gate_test.go:79: 质量门禁失败: edge_precision (bucket=) = 0.6765, 阈值 0.85
+--- FAIL: TestQualityGate_FixtureMode (3.03s)
+FAIL
+FAIL	github.com/yourtionguo/CodeAtlas/tests/integration	4.173s
+FAIL

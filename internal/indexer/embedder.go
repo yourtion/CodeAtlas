@@ -456,7 +456,13 @@ func (e *OpenAIEmbedder) EmbedSymbols(ctx context.Context, symbols []schema.Symb
 		}
 
 		// Generate embeddings for batch
+		requestStage := StartStage(ctx, "embedding_request", "texts", len(batchContents))
 		embeddings, err := e.BatchEmbed(ctx, batchContents)
+		processed := len(batchContents)
+		if err != nil {
+			processed = 0
+		}
+		requestStage.Finish(err, processed, 0)
 		if err != nil {
 			// Log error but continue with other batches
 			for _, in := range batch {
@@ -494,9 +500,13 @@ func (e *OpenAIEmbedder) EmbedSymbols(ctx context.Context, symbols []schema.Symb
 		}
 
 		// 批量写入；失败时降级为逐条写入以定位具体出错条目
+		storeStage := StartStage(ctx, "embedding_store", "vectors", len(vectorsToStore))
+		before := result.VectorsCreated
+		var storeErr error
 		if err := e.vectorRepo.BatchCreate(ctx, vectorsToStore); err != nil {
 			for _, v := range vectorsToStore {
 				if err := e.vectorRepo.Create(ctx, v); err != nil {
+					storeErr = err
 					result.Errors = append(result.Errors, EmbedError{
 						EntityID: v.EntityID,
 						Message:  fmt.Sprintf("failed to store embedding: %v", err),
@@ -508,6 +518,7 @@ func (e *OpenAIEmbedder) EmbedSymbols(ctx context.Context, symbols []schema.Symb
 		} else {
 			result.VectorsCreated += len(vectorsToStore)
 		}
+		storeStage.Finish(storeErr, result.VectorsCreated-before, result.VectorsCreated-before)
 	}
 
 	result.Duration = time.Since(startTime)

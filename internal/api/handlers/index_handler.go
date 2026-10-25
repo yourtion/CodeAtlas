@@ -26,13 +26,13 @@ func NewIndexHandler(db *models.DB, embedderConfig *EmbedderConfig) *IndexHandle
 
 // IndexRequest represents the request body for POST /api/v1/index
 type IndexRequest struct {
-	RepoID      string              `json:"repo_id,omitempty"`
-	RepoName    string              `json:"repo_name" binding:"required"`
-	RepoURL     string              `json:"repo_url,omitempty"`
-	Branch      string              `json:"branch,omitempty"`
-	CommitHash  string              `json:"commit_hash,omitempty"`
-	ParseOutput schema.ParseOutput  `json:"parse_output" binding:"required"`
-	Options     IndexOptions        `json:"options,omitempty"`
+	RepoID      string             `json:"repo_id,omitempty"`
+	RepoName    string             `json:"repo_name" binding:"required"`
+	RepoURL     string             `json:"repo_url,omitempty"`
+	Branch      string             `json:"branch,omitempty"`
+	CommitHash  string             `json:"commit_hash,omitempty"`
+	ParseOutput schema.ParseOutput `json:"parse_output" binding:"required"`
+	Options     IndexOptions       `json:"options,omitempty"`
 }
 
 // IndexOptions contains optional configuration for indexing
@@ -46,14 +46,17 @@ type IndexOptions struct {
 
 // IndexResponse represents the response for POST /api/v1/index
 type IndexResponse struct {
-	RepoID         string        `json:"repo_id"`
-	Status         string        `json:"status"`
-	FilesProcessed int           `json:"files_processed"`
-	SymbolsCreated int           `json:"symbols_created"`
-	EdgesCreated   int           `json:"edges_created"`
-	VectorsCreated int           `json:"vectors_created"`
-	Errors         []IndexError  `json:"errors,omitempty"`
-	Duration       string        `json:"duration"`
+	RunID          string                 `json:"run_id"`
+	NodesCreated   int                    `json:"nodes_created"`
+	Summary        map[string]interface{} `json:"summary,omitempty"`
+	RepoID         string                 `json:"repo_id"`
+	Status         string                 `json:"status"`
+	FilesProcessed int                    `json:"files_processed"`
+	SymbolsCreated int                    `json:"symbols_created"`
+	EdgesCreated   int                    `json:"edges_created"`
+	VectorsCreated int                    `json:"vectors_created"`
+	Errors         []IndexError           `json:"errors,omitempty"`
+	Duration       string                 `json:"duration"`
 }
 
 // IndexError represents an error that occurred during indexing
@@ -67,8 +70,12 @@ type IndexError struct {
 
 // Index handles POST /api/v1/index
 func (h *IndexHandler) Index(c *gin.Context) {
+	ctx := indexer.WithStageObserver(c.Request.Context(), indexer.LogStageEvent)
+	decode := indexer.StartStage(ctx, "decode", "requests", 1)
 	var req IndexRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
+	bindErr := c.ShouldBindJSON(&req)
+	decode.Finish(bindErr, 1, 0)
+	if err := bindErr; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error":   "Invalid request body",
 			"details": err.Error(),
@@ -128,39 +135,24 @@ func (h *IndexHandler) Index(c *gin.Context) {
 	}
 
 	// Run indexing
-	ctx := c.Request.Context()
 	result, err := idx.Index(ctx, &req.ParseOutput)
 
 	if err != nil {
-
-		// Check if it's a validation error
-		if result != nil && result.Status == "failed" {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error":   "Indexing failed due to validation errors",
-				"details": convertIndexErrors(result.Errors),
-			})
-			return
+		status := http.StatusInternalServerError
+		if result != nil && result.Summary["failed_stage"] == "validation" {
+			status = http.StatusBadRequest
 		}
-
-		// Other errors
 		c.Error(err)
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Indexing failed",
-		})
+		if result != nil {
+			c.JSON(status, buildIndexResponse(result))
+		} else {
+			c.JSON(status, gin.H{"error": "Indexing failed"})
+		}
 		return
 	}
 
 	// Build response
-	response := IndexResponse{
-		RepoID:         result.RepoID,
-		Status:         result.Status,
-		FilesProcessed: result.FilesProcessed,
-		SymbolsCreated: result.SymbolsCreated,
-		EdgesCreated:   result.EdgesCreated,
-		VectorsCreated: result.VectorsCreated,
-		Duration:       result.Duration.String(),
-		Errors:         convertIndexErrors(result.Errors),
-	}
+	response := buildIndexResponse(result)
 
 	// Determine HTTP status code based on result status
 	statusCode := http.StatusOK
@@ -176,6 +168,14 @@ func (h *IndexHandler) Index(c *gin.Context) {
 	}
 
 	c.JSON(statusCode, response)
+}
+
+func buildIndexResponse(result *indexer.IndexResult) IndexResponse {
+	return IndexResponse{RunID: result.RunID, RepoID: result.RepoID, Status: result.Status,
+		FilesProcessed: result.FilesProcessed, SymbolsCreated: result.SymbolsCreated,
+		NodesCreated: result.NodesCreated, EdgesCreated: result.EdgesCreated,
+		VectorsCreated: result.VectorsCreated, Duration: result.Duration.String(),
+		Errors: convertIndexErrors(result.Errors), Summary: result.Summary}
 }
 
 // convertIndexErrors converts indexer errors to API error format

@@ -1,0 +1,9 @@
+2026/10/25 12:24:13 OK   20260101000001_init.sql (24.31ms)
+2026/10/25 12:24:13 OK   20260101000002_vector_hnsw.sql (1.87ms)
+2026/10/25 12:24:13 OK   20260101000003_keyword_search.sql (15.16ms)
+2026/10/25 12:24:13 OK   20260101000004_drop_age.sql (1.69ms)
+2026/10/25 12:24:13 OK   20260101000005_performance_indexes.sql (10.07ms)
+2026/10/25 12:24:13 goose: successfully migrated database to version: 20260101000005
+{"committed":0,"elapsed_ms":10000,"error":"failed to insert AST node 069d96e0-52bb-44e2-9ba6-3bffe971afa2: context deadline exceeded","file":"server/public/model/client4.go","nodes":32000,"status":"failed"}
+failed to insert AST node 069d96e0-52bb-44e2-9ba6-3bffe971afa2: context deadline exceeded
+exit status 1

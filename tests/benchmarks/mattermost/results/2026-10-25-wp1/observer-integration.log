@@ -1,0 +1,42 @@
+=== RUN   TestIndexObservationRollback
+=== RUN   TestIndexObservationRollback/cancel
+2026/10/25 12:26:08 OK   20260101000001_init.sql (30.81ms)
+2026/10/25 12:26:08 OK   20260101000002_vector_hnsw.sql (6.91ms)
+2026/10/25 12:26:08 OK   20260101000003_keyword_search.sql (20.92ms)
+2026/10/25 12:26:08 OK   20260101000004_drop_age.sql (6.74ms)
+2026/10/25 12:26:08 OK   20260101000005_performance_indexes.sql (17.38ms)
+2026/10/25 12:26:08 goose: successfully migrated database to version: 20260101000005
+=== RUN   TestIndexObservationRollback/deadline
+2026/10/25 12:26:08 OK   20260101000001_init.sql (36.87ms)
+2026/10/25 12:26:08 OK   20260101000002_vector_hnsw.sql (6.23ms)
+2026/10/25 12:26:08 OK   20260101000003_keyword_search.sql (19.65ms)
+2026/10/25 12:26:08 OK   20260101000004_drop_age.sql (6.06ms)
+2026/10/25 12:26:08 OK   20260101000005_performance_indexes.sql (16.61ms)
+2026/10/25 12:26:08 goose: successfully migrated database to version: 20260101000005
+=== RUN   TestIndexObservationRollback/write_error
+2026/10/25 12:26:11 OK   20260101000001_init.sql (48.45ms)
+2026/10/25 12:26:11 OK   20260101000002_vector_hnsw.sql (12.14ms)
+2026/10/25 12:26:11 OK   20260101000003_keyword_search.sql (31.99ms)
+2026/10/25 12:26:11 OK   20260101000004_drop_age.sql (10.07ms)
+2026/10/25 12:26:11 OK   20260101000005_performance_indexes.sql (21.61ms)
+2026/10/25 12:26:11 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestIndexObservationRollback (3.90s)
+    --- PASS: TestIndexObservationRollback/cancel (0.78s)
+    --- PASS: TestIndexObservationRollback/deadline (2.26s)
+    --- PASS: TestIndexObservationRollback/write_error (0.86s)
+=== RUN   TestCleanupFailureReleasesTransaction
+2026/10/25 12:26:11 OK   20260101000001_init.sql (61.29ms)
+2026/10/25 12:26:11 OK   20260101000002_vector_hnsw.sql (11.48ms)
+2026/10/25 12:26:12 OK   20260101000003_keyword_search.sql (39.01ms)
+2026/10/25 12:26:12 OK   20260101000004_drop_age.sql (10.79ms)
+2026/10/25 12:26:12 OK   20260101000005_performance_indexes.sql (33.91ms)
+2026/10/25 12:26:12 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestCleanupFailureReleasesTransaction (0.48s)
+=== RUN   TestObservationSharedBySyncAndProgress
+--- PASS: TestObservationSharedBySyncAndProgress (0.00s)
+=== RUN   TestObservationDoesNotCommitFailedStructure
+--- PASS: TestObservationDoesNotCommitFailedStructure (0.00s)
+=== RUN   TestObservationProgressIsBounded
+--- PASS: TestObservationProgressIsBounded (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	4.859s

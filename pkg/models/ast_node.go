@@ -361,6 +361,12 @@ func (r *ASTNodeRepository) BatchCreate(ctx context.Context, nodes []*ASTNode) e
 
 // BatchCreateTx inserts multiple AST nodes within a transaction
 func (r *ASTNodeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, nodes []*ASTNode) error {
+	return r.BatchCreateTxWithProgress(ctx, tx, nodes, nil)
+}
+
+// BatchCreateTxWithProgress reports cumulative processed rows at bounded batch
+// boundaries. These rows are not committed until the caller commits tx.
+func (r *ASTNodeRepository) BatchCreateTxWithProgress(ctx context.Context, tx *sql.Tx, nodes []*ASTNode, progress func(int)) error {
 	if len(nodes) == 0 {
 		return nil
 	}
@@ -388,7 +394,7 @@ func (r *ASTNodeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, nodes
 	defer stmt.Close()
 
 	now := time.Now()
-	for _, node := range nodes {
+	for i, node := range nodes {
 		node.CreatedAt = now
 
 		// Convert attributes to JSON
@@ -409,6 +415,9 @@ func (r *ASTNodeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, nodes
 			node.Text, attributesJSON, node.CreatedAt)
 		if err != nil {
 			return fmt.Errorf("failed to insert AST node %s: %w", node.NodeID, err)
+		}
+		if progress != nil && ((i+1)%1000 == 0 || i+1 == len(nodes)) {
+			progress(i + 1)
 		}
 	}
 
