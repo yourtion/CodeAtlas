@@ -82,6 +82,7 @@ type IndexRequest struct {
 
 // IndexOptions contains optional configuration for indexing
 type IndexOptions struct {
+	IdentityScheme string `json:"identity_scheme,omitempty"`
 	Incremental    bool   `json:"incremental"`
 	SkipVectors    bool   `json:"skip_vectors"`
 	BatchSize      int    `json:"batch_size"`

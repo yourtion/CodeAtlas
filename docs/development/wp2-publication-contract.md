@@ -1,6 +1,6 @@
 # WP2 设计决策：当前结构代际与来源可信边界
 
-日期：2026-10-25。状态：首个实现切片；WP2 尚未整体验收。
+日期：2026-10-25。状态：发布、身份及文件/符号读取切片已回归；Git/内容核验待完成，WP2 尚未整体验收。
 
 ## 决策
 
@@ -16,7 +16,7 @@ HTTP 的 commit_hash 透传到 Indexer。接受完整 40/64 位十六进制 revi
 
 ## 后续读取与来源契约
 
-后续 ReadScope(repo, revision, generation) 使用一致读事务，先严格核对当前 publication，并在同一快照读取内容。旧 scope 已被替换时明确返回不可用；不将最新路径内容冒充旧版本。现有查询尚未接入此接口，首个切片不宣称查询已固定代际。
+ReadScope(repo, revision, generation) 使用一致读事务，先严格核对当前 publication，并在同一快照读取内容。旧 scope 已被替换时明确返回不可用；不将最新路径内容冒充旧版本。第二切片已接入文件列表与文件符号 API；search、QA 和调用关系尚未接入，不宣称全部查询已固定代际。
 
 SourceRef 将包含 repo、revision、generation、规范化仓库相对 path、原文字节哈希和半开 byte_range；行号用于展示。先引入能验证的 manifest 与原始字节身份，再标记来源 verified。当前旧 parse bundle 只有调用者提供的 checksum/路径，不能从中证明 Git revision，所以 reported 状态保持显式。
 
@@ -26,4 +26,12 @@ SourceRef 将包含 repo、revision、generation、规范化仓库相对 path、
 
 第一切片覆盖 A→B、同内容重索引、删除/重命名、空输入/不支持模式、失败与取消保留旧版本、并发发布、派生阶段竞争、两仓同路径与身份冲突；使用真实 PostgreSQL、最大连接数 1/多连接和 production migrations。运行快速与真实全量测试；存储来源检索包含迁移、测试、初始化脚本及 CI。
 
-剩余验收：CLI manifest/Git 与内容校验、repo scoped 身份迁移、ReadScope、一致读取、SourceRef 与旧引用不可用错误。它们完成前，CA-06/07/17 只能记录部分进展，不能关闭 WP2。
+第二切片已验证可选 repo_v1 迁移、文件/符号 ReadScope、SourceRef 与旧 scope 不可用错误。剩余验收优先处理 CLI manifest/Git 与实际内容校验，再接入其他查询；原文读取仍依赖 WP3。它们完成前，CA-06/07/17 只能记录部分进展，不能关闭 WP2。
+
+## 第二切片决策：先闭合身份与读取
+
+核对发现旧清理路径使用了与实际值不同的 external 路径，先改为按固定 file ID 保留共享占位并验证其他仓的依赖不被级联删除。随后先实施身份与读取，避免在尚可跨仓撞 ID、读取混合代际时增加来源标签。
+
+新增显式 identity_scheme=repo_v1：在服务端统一将相对路径、文件/符号/AST/关系身份映射到 repo namespace，不修改调用者原始输入。新 CLI 直接解析的完整请求默认采用它；旧 bundle 与增量请求继续 legacy，调用者可显式选择。repo_v1 只接受非空、事务化的完整清单，迁移会替换整个索引，不与旧身份混用；不支持绝对路径、路径逃逸或共享虚拟文件作为代码清单。
+
+ReadScope 使用只读 REPEATABLE READ 事务，在同一快照核对 repo/revision/generation 并读取文件与符号。新 scoped 文件列表及已有文件符号端点提供可用入口；旧查询仍保持兼容，不自动宣称 scoped。新请求中的旧 generation 返回 scope_unavailable，不静默取最新内容；已开始的读取可以在原快照完成。SourceRef 仅在相对路径、SHA-256 checksum 和字节范围有效时生成，并保留 publication 的 reported/version_unknown 状态。此切片尚未核验 Git/内容，也不提供原文读取，不能声称来源 verified。

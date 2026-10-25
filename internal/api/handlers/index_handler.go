@@ -37,6 +37,7 @@ type IndexRequest struct {
 
 // IndexOptions contains optional configuration for indexing
 type IndexOptions struct {
+	IdentityScheme string `json:"identity_scheme,omitempty"`
 	Incremental    bool   `json:"incremental"`
 	SkipVectors    bool   `json:"skip_vectors"`
 	BatchSize      int    `json:"batch_size"`
@@ -110,6 +111,7 @@ func (h *IndexHandler) Index(c *gin.Context) {
 		RepoURL:         req.RepoURL,
 		Branch:          req.Branch,
 		CommitHash:      req.CommitHash,
+		IdentityScheme:  req.Options.IdentityScheme,
 		BatchSize:       req.Options.BatchSize,
 		WorkerCount:     req.Options.WorkerCount,
 		SkipVectors:     req.Options.SkipVectors,

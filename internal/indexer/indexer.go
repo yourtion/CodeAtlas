@@ -62,11 +62,12 @@ type LogField struct {
 // IndexerConfig contains configuration options for the indexer
 type IndexerConfig struct {
 	// Repository information
-	RepoID     string `json:"repo_id"`
-	RepoName   string `json:"repo_name"`
-	RepoURL    string `json:"repo_url,omitempty"`
-	Branch     string `json:"branch,omitempty"`
-	CommitHash string `json:"commit_hash,omitempty"`
+	RepoID         string `json:"repo_id"`
+	RepoName       string `json:"repo_name"`
+	RepoURL        string `json:"repo_url,omitempty"`
+	Branch         string `json:"branch,omitempty"`
+	CommitHash     string `json:"commit_hash,omitempty"`
+	IdentityScheme string `json:"identity_scheme,omitempty"`
 
 	// Processing options
 	BatchSize       int  `json:"batch_size"`
@@ -261,14 +262,16 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 	// Step 1: Validate input
 	idx.logger.Debug("validating input")
 	validationStage := StartStage(ctx, "validation", "files", len(input.Files))
-	validationResult := idx.validator.Validate(input)
 	var validationErr error
-	if err := idx.validatePublication(input); err != nil {
+	prepared, err := idx.prepareInput(input)
+	if err != nil {
 		validationStage.Finish(err, len(input.Files), 0)
 		result := idx.failResult(startTime, "validation", err)
 		result.Errors = []*IndexerError{NewValidationError(err.Error(), idx.config.RepoID, "", err)}
 		return result, err
 	}
+	input = prepared
+	validationResult := idx.validator.Validate(input)
 	if validationResult.HasErrors() {
 		validationErr = fmt.Errorf("validation failed")
 	}
@@ -614,6 +617,26 @@ func (idx *Indexer) validatePublication(input *schema.ParseOutput) error {
 	return nil
 }
 
+func (idx *Indexer) prepareInput(input *schema.ParseOutput) (*schema.ParseOutput, error) {
+	if err := idx.validatePublication(input); err != nil {
+		return nil, err
+	}
+	if idx.config.IdentityScheme == "" {
+		idx.config.IdentityScheme = schema.LegacyIdentity
+	}
+	switch idx.config.IdentityScheme {
+	case schema.LegacyIdentity:
+		return input, nil
+	case schema.RepositoryIdentityV1:
+		if !idx.config.UseTransactions || idx.config.Incremental || len(input.Files) == 0 || input.Metadata.FailureCount > 0 {
+			return nil, fmt.Errorf("repo_v1 requires a nonempty complete indexed manifest and transactional full replacement")
+		}
+		return schema.ScopeRepository(input, idx.config.RepoID)
+	default:
+		return nil, fmt.Errorf("unsupported identity_scheme: %s", idx.config.IdentityScheme)
+	}
+}
+
 // filterChangedFiles filters files based on checksum for incremental indexing
 func (idx *Indexer) filterChangedFiles(ctx context.Context, files []schema.File) []schema.File {
 	fileRepo := models.NewFileRepository(idx.db)
@@ -757,7 +780,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		var deleted int64
 		delErr := observeStage(ctx, "old_data", "paths", len(paths), func() error {
 			var cleanupErr error
-			if idx.config.CommitHash != "" {
+			if idx.config.CommitHash != "" || idx.config.IdentityScheme == schema.RepositoryIdentityV1 {
 				deleted, cleanupErr = fileRepo.DeleteByRepoTx(ctx, tx, idx.config.RepoID, schema.ExternalFileID)
 			} else {
 				deleted, cleanupErr = fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
@@ -891,7 +914,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		result.EdgesCreated = len(modelEdges)
 	}
 
-	publication, err := models.NewRepositoryRepository(idx.db).PublishIndexTx(ctx, tx, idx.repository())
+	publication, err := models.NewRepositoryRepository(idx.db).PublishIndexTx(ctx, tx, idx.repository(), idx.config.IdentityScheme)
 	if err != nil {
 		return result, fmt.Errorf("failed to publish structure: %w", err)
 	}

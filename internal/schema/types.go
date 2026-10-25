@@ -1,6 +1,9 @@
 package schema
 
-import "time"
+import (
+	"github.com/yourtionguo/CodeAtlas/internal/source"
+	"time"
+)
 
 // ParseOutput represents the top-level output structure
 type ParseOutput struct {
@@ -77,8 +80,8 @@ const (
 
 // Constants for external file management
 const (
-	ExternalFileID   = "00000000-0000-0000-0000-000000000000"
-	ExternalFilePath = "__external__"
+	ExternalFileID   = source.ExternalFileID
+	ExternalFilePath = source.ExternalFilePath
 )
 
 // ASTNode represents a Tree-sitter AST node

@@ -1,0 +1,18 @@
+=== RUN   TestPublicationRetainsSharedExternalIdentity
+2026/10/25 13:54:12 OK   20260101000001_init.sql (29.87ms)
+2026/10/25 13:54:12 OK   20260101000002_vector_hnsw.sql (6.99ms)
+2026/10/25 13:54:12 OK   20260101000003_keyword_search.sql (17.74ms)
+2026/10/25 13:54:12 OK   20260101000004_drop_age.sql (6.62ms)
+2026/10/25 13:54:12 OK   20260101000005_performance_indexes.sql (16.54ms)
+2026/10/25 13:54:12 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestPublicationRetainsSharedExternalIdentity (0.27s)
+=== RUN   TestPublicationReplacesManifestAndPreservesFailures
+2026/10/25 13:54:12 OK   20260101000001_init.sql (31.11ms)
+2026/10/25 13:54:12 OK   20260101000002_vector_hnsw.sql (6.41ms)
+2026/10/25 13:54:12 OK   20260101000003_keyword_search.sql (18.27ms)
+2026/10/25 13:54:12 OK   20260101000004_drop_age.sql (6.01ms)
+2026/10/25 13:54:12 OK   20260101000005_performance_indexes.sql (17.74ms)
+2026/10/25 13:54:12 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestPublicationReplacesManifestAndPreservesFailures (0.33s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	1.242s

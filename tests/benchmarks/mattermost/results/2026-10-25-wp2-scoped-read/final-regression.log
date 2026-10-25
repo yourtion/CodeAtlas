@@ -1,0 +1,208 @@
+=== RUN   TestScopedFileHTTPContract
+2026/10/25 13:49:37 OK   20260101000001_init.sql (28.68ms)
+2026/10/25 13:49:37 OK   20260101000002_vector_hnsw.sql (6.11ms)
+2026/10/25 13:49:37 OK   20260101000003_keyword_search.sql (17.2ms)
+2026/10/25 13:49:37 OK   20260101000004_drop_age.sql (5.13ms)
+2026/10/25 13:49:37 OK   20260101000005_performance_indexes.sql (16.19ms)
+2026/10/25 13:49:37 goose: successfully migrated database to version: 20260101000005
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id="" stage=decode status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=run status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=runs
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=validation status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=validation status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=publication_lock status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=publication_lock status=completed elapsed_ms=4 processed=1 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=repository status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=repository status=completed elapsed_ms=1 processed=1 committed=1 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=external_file status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=external_file status=completed elapsed_ms=1 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=structure status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=old_data status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=old_data status=completed elapsed_ms=2 processed=1 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=files status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=files status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=symbols status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=symbols status=completed elapsed_ms=1 processed=1 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=ast_convert status=started elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=ast_convert status=completed elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=commit status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=commit status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=structure status=completed elapsed_ms=6 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=graph status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=graph status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=eb787c48-32a8-4145-974a-a9e60a25a981 repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=run status=completed elapsed_ms=14 processed=1 committed=0 total=1 unit=runs
+INFO: 2026/10/25 13:49:37 HTTP request method=POST path=/api/v1/index status=200 latency=15.089584ms client_ip=192.0.2.1
+INFO: 2026/10/25 13:49:37 HTTP request method=GET path=/api/v1/repositories/629ce703-6c5f-4e8c-92a1-6fbd94446cdd/files status=200 latency=6.079042ms client_ip=192.0.2.1 query=generation=ef79093a-0d90-4711-9bb4-aa4816b7d3cf&revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+INFO: 2026/10/25 13:49:37 HTTP request method=GET path=/api/v1/files/672a0d7a-15be-5931-b51f-7237dcca70b7/symbols status=200 latency=6.564583ms client_ip=192.0.2.1 query=generation=ef79093a-0d90-4711-9bb4-aa4816b7d3cf&repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd&revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+WARN: 2026/10/25 13:49:37 HTTP request client error method=GET path=/api/v1/files/672a0d7a-15be-5931-b51f-7237dcca70b7/symbols status=400 latency=22.292µs client_ip=192.0.2.1 query=generation=
+INFO: 2026/10/25 13:49:37 HTTP request method=GET path=/api/v1/files/672a0d7a-15be-5931-b51f-7237dcca70b7/symbols status=200 latency=8.015875ms client_ip=192.0.2.1
+WARN: 2026/10/25 13:49:37 HTTP request client error method=POST path=/api/v1/files status=409 latency=5.513ms client_ip=192.0.2.1
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id="" stage=decode status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=run status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=runs
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=validation status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=validation status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=publication_lock status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=publication_lock status=completed elapsed_ms=3 processed=1 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=repository status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=repository status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=external_file status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=external_file status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=structure status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=old_data status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=old_data status=completed elapsed_ms=3 processed=1 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=files status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=files status=completed elapsed_ms=1 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=symbols status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=symbols status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=ast_convert status=started elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=ast_convert status=completed elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=commit status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=commit status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=structure status=completed elapsed_ms=7 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=graph status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=graph status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=d218a9da-4325-434b-acf9-986e99b931ab repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd stage=run status=completed elapsed_ms=13 processed=1 committed=0 total=1 unit=runs
+INFO: 2026/10/25 13:49:37 HTTP request method=POST path=/api/v1/index status=200 latency=13.291417ms client_ip=192.0.2.1
+WARN: 2026/10/25 13:49:37 HTTP request client error method=GET path=/api/v1/repositories/629ce703-6c5f-4e8c-92a1-6fbd94446cdd/files status=409 latency=6.302041ms client_ip=192.0.2.1 query=generation=ef79093a-0d90-4711-9bb4-aa4816b7d3cf&revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+WARN: 2026/10/25 13:49:37 HTTP request client error method=GET path=/api/v1/files/672a0d7a-15be-5931-b51f-7237dcca70b7/symbols status=409 latency=5.256666ms client_ip=192.0.2.1 query=generation=ef79093a-0d90-4711-9bb4-aa4816b7d3cf&repo_id=629ce703-6c5f-4e8c-92a1-6fbd94446cdd&revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id="" stage=decode status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=run status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=runs
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=validation status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=validation status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=publication_lock status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=publication_lock status=completed elapsed_ms=5 processed=1 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=repository status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=repository status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=repositories
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=external_file status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=external_file status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=structure status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=old_data status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=old_data status=completed elapsed_ms=2 processed=1 committed=0 total=1 unit=paths
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=files status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=files status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=symbols status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=symbols status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=symbols
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=ast_convert status=started elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=ast_convert status=completed elapsed_ms=0 processed=0 committed=0 total=0 unit=nodes
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=commit status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=commit status=completed elapsed_ms=0 processed=1 committed=1 total=1 unit=transactions
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=structure status=completed elapsed_ms=6 processed=1 committed=1 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=graph status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=graph status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=files
+2026/10/25 13:49:37 INFO index_stage run_id=880e5581-2a4c-45b0-9555-e10bc5c3eebb repo_id=2796284b-0a60-434e-b508-97e3fb449bcb stage=run status=completed elapsed_ms=13 processed=1 committed=0 total=1 unit=runs
+INFO: 2026/10/25 13:49:37 HTTP request method=POST path=/api/v1/index status=200 latency=13.44975ms client_ip=192.0.2.1
+WARN: 2026/10/25 13:49:37 HTTP request client error method=GET path=/api/v1/repositories/2796284b-0a60-434e-b508-97e3fb449bcb/files status=409 latency=5.356959ms client_ip=192.0.2.1 query=generation=008b0a1c-2a04-4e3f-84aa-96fb1e2295f7&revision=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+INFO: 2026/10/25 13:49:37 HTTP request method=POST path=/api/v1/repositories status=201 latency=8.284333ms client_ip=192.0.2.1
+INFO: 2026/10/25 13:49:37 HTTP request method=POST path=/api/v1/files status=201 latency=7.064625ms client_ip=192.0.2.1
+--- PASS: TestScopedFileHTTPContract (0.31s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/api	0.942s
+=== RUN   TestReadScopeKeepsSnapshotDuringPublication
+2026/10/25 13:49:38 OK   20260101000001_init.sql (29ms)
+2026/10/25 13:49:38 OK   20260101000002_vector_hnsw.sql (5.88ms)
+2026/10/25 13:49:38 OK   20260101000003_keyword_search.sql (18.22ms)
+2026/10/25 13:49:38 OK   20260101000004_drop_age.sql (6.14ms)
+2026/10/25 13:49:38 OK   20260101000005_performance_indexes.sql (19.08ms)
+2026/10/25 13:49:38 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestReadScopeKeepsSnapshotDuringPublication (0.28s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	0.759s
+=== RUN   TestIndexCLIIdentitySelection
+=== RUN   TestIndexCLIIdentitySelection/path
+INFO: 2026/10/25 13:49:39 Starting index operation for repository: 001
+INFO: 2026/10/25 13:49:39 Parsing repository at: /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestIndexCLIIdentitySelectionpath744154381/001
+INFO: 2026/10/25 13:49:39 Found 1 files to parse
+INFO: 2026/10/25 13:49:39 Parsing with 1 workers
+INFO: 2026/10/25 13:49:39 Parsed 1 files in 4.846625ms
+INFO: 2026/10/25 13:49:39 Parsed 1 files successfully
+INFO: 2026/10/25 13:49:39 Checking API server health...
+INFO: 2026/10/25 13:49:39 API server is healthy
+INFO: 2026/10/25 13:49:39 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: test
+Status: success
+Duration: 914.125µs
+
+Files processed: 0
+Symbols created: 0
+AST nodes created: 0
+Run ID: 
+Edges created: 0
+Vectors created: 0
+INFO: 2026/10/25 13:49:39 Indexing completed successfully!
+=== RUN   TestIndexCLIIdentitySelection/input
+INFO: 2026/10/25 13:49:39 Starting index operation for repository: input
+INFO: 2026/10/25 13:49:39 Loading parse output from: /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestIndexCLIIdentitySelectioninput2780993290/001/parsed.json
+INFO: 2026/10/25 13:49:39 Loaded 0 files from parse output
+INFO: 2026/10/25 13:49:39 Checking API server health...
+INFO: 2026/10/25 13:49:39 API server is healthy
+INFO: 2026/10/25 13:49:39 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: test
+Status: success
+Duration: 188.042µs
+
+Files processed: 0
+Symbols created: 0
+AST nodes created: 0
+Run ID: 
+Edges created: 0
+Vectors created: 0
+INFO: 2026/10/25 13:49:39 Indexing completed successfully!
+=== RUN   TestIndexCLIIdentitySelection/explicit_legacy
+INFO: 2026/10/25 13:49:39 Starting index operation for repository: 001
+INFO: 2026/10/25 13:49:39 Parsing repository at: /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestIndexCLIIdentitySelectionexplicit_legacy816326282/001
+INFO: 2026/10/25 13:49:39 Found 1 files to parse
+INFO: 2026/10/25 13:49:39 Parsing with 1 workers
+INFO: 2026/10/25 13:49:39 Parsed 1 files in 2.769833ms
+INFO: 2026/10/25 13:49:39 Parsed 1 files successfully
+INFO: 2026/10/25 13:49:39 Checking API server health...
+INFO: 2026/10/25 13:49:39 API server is healthy
+INFO: 2026/10/25 13:49:39 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: test
+Status: success
+Duration: 265µs
+
+Files processed: 0
+Symbols created: 0
+AST nodes created: 0
+Run ID: 
+Edges created: 0
+Vectors created: 0
+INFO: 2026/10/25 13:49:39 Indexing completed successfully!
+=== RUN   TestIndexCLIIdentitySelection/incremental
+INFO: 2026/10/25 13:49:39 Starting index operation for repository: 001
+INFO: 2026/10/25 13:49:39 Parsing repository at: /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestIndexCLIIdentitySelectionincremental3955978872/001
+INFO: 2026/10/25 13:49:39 Found 1 files to parse
+INFO: 2026/10/25 13:49:39 Parsing with 1 workers
+INFO: 2026/10/25 13:49:39 Parsed 1 files in 2.874792ms
+INFO: 2026/10/25 13:49:39 Parsed 1 files successfully
+INFO: 2026/10/25 13:49:39 Checking API server health...
+INFO: 2026/10/25 13:49:39 API server is healthy
+INFO: 2026/10/25 13:49:39 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: test
+Status: success
+Duration: 271.709µs
+
+Files processed: 0
+Symbols created: 0
+AST nodes created: 0
+Run ID: 
+Edges created: 0
+Vectors created: 0
+INFO: 2026/10/25 13:49:39 Indexing completed successfully!
+--- PASS: TestIndexCLIIdentitySelection (0.02s)
+    --- PASS: TestIndexCLIIdentitySelection/path (0.01s)
+    --- PASS: TestIndexCLIIdentitySelection/input (0.00s)
+    --- PASS: TestIndexCLIIdentitySelection/explicit_legacy (0.00s)
+    --- PASS: TestIndexCLIIdentitySelection/incremental (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/cmd/cli	0.528s

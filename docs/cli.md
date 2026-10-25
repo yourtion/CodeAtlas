@@ -120,6 +120,7 @@ codeatlas index --input result.json \
 - `--verbose, -v` - 详细日志
 - `--repo-id, -r` - 重索引时使用同一个仓库 ID
 - `--commit` - 调用者声明的完整 40/64 位十六进制 revision；与 --incremental 不兼容
+- `--identity-scheme` - repo_v1 或 legacy；完整 --path 默认 repo_v1，--input/--incremental 默认 legacy
 
 ### 示例
 
@@ -135,7 +136,9 @@ codeatlas index -i result.json -n myproject \
   --api-url https://codeatlas.example.com
 ```
 
-提供 --commit 时，非空代码清单会完整替换该仓已索引文件，包含删除与重命名；解析报告失败则拒绝发布。省略时采用按路径更新兼容语义，成功后标记 version_unknown。服务端保存的 reported revision 尚未核验 Git 和内容，固定 ReadScope/SourceRef 仍在 WP2 后续工作中。详见 [发布契约](development/wp2-publication-contract.md)。
+完整 --path 索引默认使用 repo_v1，服务端按 repo_id 隔离同路径文件及所有关系身份，并完整替换该仓索引。首次返回的 repo_id 应在后续重索引时复用；旧 bundle 保持 legacy，可用 --identity-scheme repo_v1 显式迁移，输入必须是规范化仓库相对路径。绝对路径 bundle 应重新用 --path 解析；显式 repo_v1 与 --incremental 不兼容。
+
+提供 --commit 时，非空代码清单会完整替换该仓已索引文件，包含删除与重命名；解析报告失败则拒绝发布。省略时采用按路径更新兼容语义，成功后标记 version_unknown。服务端保存的 reported revision 尚未核验 Git 和内容，文件列表/文件符号 API 已提供可选 ReadScope 与 SourceRef，Git/内容核验及其他查询接入仍在 WP2 后续工作中。详见 [发布契约](development/wp2-publication-contract.md)。
 
 ## Impact 命令
 

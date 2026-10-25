@@ -120,7 +120,26 @@ schema 验证失败返回 HTTP 400，数据库/结构写入失败返回 HTTP 500
 
 可选 `commit_hash` 必须是完整 40/64 位十六进制 revision。提供时，本次非空代码文件清单完整替换该仓已索引文件，包括删除和重命名；不支持 incremental、非事务发布或解析报告失败的清单。省略时保持旧请求按路径更新兼容语义，成功写入清空旧 revision 并标记 `version_unknown`。错误配置返回 HTTP 400。两仓同路径需要独立 file ID，旧解析身份碰撞将明确拒绝并回滚。
 
-非空 revision 的 `revision_status=reported` 仅表示调用者声明；服务端尚未核验 Git/content manifest。当前查询尚未接入固定 ReadScope，不能仅凭此字段认定来源可信或读取已固定版本。后续范围见 [WP2 契约](development/wp2-publication-contract.md)。
+非空 revision 的 `revision_status=reported` 仅表示调用者声明；服务端尚未核验 Git/content manifest。文件与符号读取的可选 ReadScope 见下文；其他查询不能仅凭此字段认定来源可信或读取已固定版本。后续范围见 [WP2 契约](development/wp2-publication-contract.md)。
+
+`options.identity_scheme` 可选 `legacy`（旧请求默认）或 `repo_v1`。后者在服务端统一映射文件、符号、AST 与关系 ID 到仓库命名空间，允许同一份相对路径 bundle 索引到两个仓库。它要求非空、无失败文件的事务化完整清单；即使没有 revision，也完整替换该仓已索引文件。绝对路径、路径逃逸和虚拟 external 文件作为代码输入会被拒绝。重建旧索引时使用相同 repo_id，旧身份及旧 generation 随完整替换失效。publication 中返回实际 identity_scheme。
+
+### 固定 generation 的文件与符号读取
+
+先从索引收据或仓库 `metadata.index_publication` 取得 revision/generation，再调用：
+
+```http
+GET /api/v1/repositories/:id/files?generation=<uuid>&revision=<full-commit>
+GET /api/v1/files/:file_id/symbols?repo_id=<uuid>&generation=<uuid>&revision=<full-commit>
+```
+
+无版本发布的 revision 留空，generation 仍必需。两种读取在同一个只读 REPEATABLE READ 事务中核对仓库发布状态、读取文件/符号，并返回 scope 与每项 source_ref。已经开始的读取可以在旧快照完成；替换发生后再请求旧 generation 返回 HTTP 409 `scope_unavailable`，不会自动取最新同路径文件。
+
+source_ref 包含 repo_id、revision、generation、相对路径 path、SHA-256 content_hash、半开区间 byte_range.start/end 和 revision_status。字节从 0 开始，直接对应原始 UTF-8/CRLF 字节；展示行号仍为符号的 start_line/end_line。当前 hash 来自已索引的 checksum，状态仍为 reported 或 version_unknown，不代表 Git/源码已核验，也不代表已存储原文；原文读取留给 WP3。
+
+不完整/非法 scope 返回 400 `invalid_scope`，其他仓库或不存在的文件返回 404 `file_not_in_scope`，旧绝对路径/无 SHA-256/越界范围返回 409 `source_identity_unavailable`。每次最多读取 1,000 个文件或符号，超出返回 422 `evidence_too_large`，不静默截断；后续再增加分页。
+
+文件符号请求完全不带 scope 参数时保持旧响应。当前 search、QA、调用关系接口仍未接入 scope，不提供固定代际保证。`POST /files` 对已发布仓库返回 409 `published_repository_requires_reindex`，避免旁路修改绕过 generation；未发布的旧上传流程继续兼容。
 
 ### 代码搜索
 

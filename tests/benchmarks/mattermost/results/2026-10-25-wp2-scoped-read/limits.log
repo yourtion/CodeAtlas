@@ -1,0 +1,10 @@
+=== RUN   TestScopedEvidenceRejectsMalformedAndOversizedData
+2026/10/25 13:45:59 OK   20260101000001_init.sql (30.05ms)
+2026/10/25 13:45:59 OK   20260101000002_vector_hnsw.sql (6.32ms)
+2026/10/25 13:45:59 OK   20260101000003_keyword_search.sql (17.56ms)
+2026/10/25 13:45:59 OK   20260101000004_drop_age.sql (6.59ms)
+2026/10/25 13:45:59 OK   20260101000005_performance_indexes.sql (15.66ms)
+2026/10/25 13:45:59 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestScopedEvidenceRejectsMalformedAndOversizedData (0.32s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	0.943s

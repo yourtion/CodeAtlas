@@ -49,13 +49,13 @@ type DependencyResponse struct {
 
 // Dependency represents a dependency relationship
 type Dependency struct {
-	SymbolID     string `json:"symbol_id,omitempty"`
-	Name         string `json:"name"`
-	Kind         string `json:"kind"`
-	FilePath     string `json:"file_path,omitempty"`
-	Module       string `json:"module,omitempty"`
-	EdgeType     string `json:"edge_type"`
-	Signature    string `json:"signature,omitempty"`
+	SymbolID  string `json:"symbol_id,omitempty"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	FilePath  string `json:"file_path,omitempty"`
+	Module    string `json:"module,omitempty"`
+	EdgeType  string `json:"edge_type"`
+	Signature string `json:"signature,omitempty"`
 }
 
 // SymbolsResponse represents the response for file symbols query
@@ -91,7 +91,7 @@ func (h *RelationshipHandler) GetCallers(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
@@ -112,7 +112,7 @@ func (h *RelationshipHandler) getCallersSQL(c *gin.Context, symbolID string) {
 	ctx := c.Request.Context()
 
 	edges, err := h.edgeRepo.GetCallersWithDetails(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve callers", err)
 		return
 	}
@@ -146,7 +146,7 @@ func (h *RelationshipHandler) GetCallees(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
@@ -167,7 +167,7 @@ func (h *RelationshipHandler) getCalleesSQL(c *gin.Context, symbolID string) {
 	ctx := c.Request.Context()
 
 	edges, err := h.edgeRepo.GetCalleesWithDetails(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve callees", err)
 		return
 	}
@@ -201,7 +201,7 @@ func (h *RelationshipHandler) GetDependencies(c *gin.Context) {
 
 	// Verify symbol exists
 	symbol, err := h.symbolRepo.GetByID(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve symbol", err)
 		return
 	}
@@ -224,14 +224,14 @@ func (h *RelationshipHandler) getDependenciesSQL(c *gin.Context, symbolID string
 
 	// 1. 内部符号依赖（有 target_id，JOIN 取详情）
 	internalDeps, err := h.edgeRepo.GetDependenciesWithDetails(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve dependencies", err)
 		return
 	}
 
 	// 2. 外部模块依赖（无 target_id，仅有 target_module，如未解析的 import）
 	externalDeps, err := h.edgeRepo.GetExternalDependencies(ctx, symbolID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve external dependencies", err)
 		return
 	}
@@ -266,6 +266,11 @@ if err != nil {
 // GetFileSymbols handles GET /api/v1/files/:id/symbols
 // Retrieves all symbols in a file using SQL queries
 func (h *RelationshipHandler) GetFileSymbols(c *gin.Context) {
+	query := c.Request.URL.Query()
+	if query.Has("repo_id") || query.Has("revision") || query.Has("generation") {
+		h.getScopedFileSymbols(c)
+		return
+	}
 	fileID := c.Param("id")
 	if fileID == "" {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -278,7 +283,7 @@ func (h *RelationshipHandler) GetFileSymbols(c *gin.Context) {
 
 	// Verify file exists
 	file, err := h.fileRepo.GetByID(ctx, fileID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve file", err)
 		return
 	}
@@ -291,7 +296,7 @@ if err != nil {
 
 	// Get all symbols for the file
 	symbols, err := h.symbolRepo.GetByFileID(ctx, fileID)
-if err != nil {
+	if err != nil {
 		internalError(c, "Failed to retrieve symbols", err)
 		return
 	}

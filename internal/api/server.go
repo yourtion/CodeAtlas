@@ -21,15 +21,15 @@ type ServerConfig struct {
 
 // Server represents the API server
 type Server struct {
-	db                   *models.DB
-	config               *ServerConfig
-	repoRepository       *models.RepositoryRepository
-	fileRepository       *models.FileRepository
-	indexHandler         *handlers.IndexHandler
-	repoHandler          *handlers.RepositoryHandler
-	searchHandler        *handlers.SearchHandler
-	relationshipHandler  *handlers.RelationshipHandler
-	qaHandler            *handlers.QAHandler
+	db                  *models.DB
+	config              *ServerConfig
+	repoRepository      *models.RepositoryRepository
+	fileRepository      *models.FileRepository
+	indexHandler        *handlers.IndexHandler
+	repoHandler         *handlers.RepositoryHandler
+	searchHandler       *handlers.SearchHandler
+	relationshipHandler *handlers.RelationshipHandler
+	qaHandler           *handlers.QAHandler
 }
 
 // NewServer creates a new API server
@@ -97,6 +97,7 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 		// Repository endpoints
 		v1.GET("/repositories", s.repoHandler.GetAll)
 		v1.GET("/repositories/:id", s.repoHandler.GetByID)
+		v1.GET("/repositories/:id/files", s.repoHandler.GetFiles)
 		v1.POST("/repositories", s.createRepository)
 
 		// Search endpoint
@@ -225,6 +226,27 @@ func (s *Server) createFile(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
+	ctx, release, err := s.db.LockIndex(ctx, req.RepositoryID)
+	if err != nil {
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to acquire repository write lock"})
+		return
+	}
+	defer release()
+	repo, err := s.repoRepository.GetByID(ctx, req.RepositoryID)
+	if err != nil {
+		c.Error(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve repository"})
+		return
+	}
+	if repo == nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Repository not found"})
+		return
+	}
+	if repo.Metadata["index_publication"] != nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "published_repository_requires_reindex", "code": "published_repository_requires_reindex"})
+		return
+	}
 	if err := s.fileRepository.Create(ctx, file); err != nil {
 		c.Error(err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create file"})

@@ -16,6 +16,7 @@ type IndexPublication struct {
 	Revision        string `json:"revision"`
 	RevisionStatus  string `json:"revision_status"`
 	StructureStatus string `json:"structure_status"`
+	IdentityScheme  string `json:"identity_scheme"`
 }
 
 // EnsureIdentity does not overwrite the metadata of an existing publication.
@@ -25,9 +26,10 @@ func (r *RepositoryRepository) EnsureIdentity(ctx context.Context, repo *Reposit
 	return err
 }
 
-func (r *RepositoryRepository) PublishIndexTx(ctx context.Context, tx *sql.Tx, repo *Repository) (*IndexPublication, error) {
+func (r *RepositoryRepository) PublishIndexTx(ctx context.Context, tx *sql.Tx, repo *Repository, identityScheme string) (*IndexPublication, error) {
 	p := &IndexPublication{Generation: uuid.NewString(), Revision: repo.CommitHash,
 		RevisionStatus: "version_unknown", StructureStatus: "structure_ready"}
+	p.IdentityScheme = identityScheme
 	if p.Revision != "" {
 		p.RevisionStatus = "reported"
 	}

@@ -26,7 +26,7 @@ func (db *DB) session(ctx context.Context) *sql.Conn {
 // session, so a pool with one connection works too. Release after all workers
 // have finished; a canceled request must not leave a session lock in the pool.
 func (db *DB) LockIndex(ctx context.Context, repoID string) (context.Context, func(), error) {
-	if db.session(ctx) != nil {
+	if db.session(ctx) != nil || db.readTx(ctx) != nil {
 		return ctx, nil, fmt.Errorf("nested index session is unsupported")
 	}
 	conn, err := db.DB.Conn(ctx)
@@ -56,6 +56,9 @@ func (db *DB) LockIndex(ctx context.Context, repoID string) (context.Context, fu
 }
 
 func (db *DB) ExecContext(ctx context.Context, query string, args ...interface{}) (sql.Result, error) {
+	if tx := db.readTx(ctx); tx != nil {
+		return tx.ExecContext(ctx, query, args...)
+	}
 	if conn := db.session(ctx); conn != nil {
 		return conn.ExecContext(ctx, query, args...)
 	}
@@ -63,6 +66,9 @@ func (db *DB) ExecContext(ctx context.Context, query string, args ...interface{}
 }
 
 func (db *DB) QueryContext(ctx context.Context, query string, args ...interface{}) (*sql.Rows, error) {
+	if tx := db.readTx(ctx); tx != nil {
+		return tx.QueryContext(ctx, query, args...)
+	}
 	if conn := db.session(ctx); conn != nil {
 		return conn.QueryContext(ctx, query, args...)
 	}
@@ -70,6 +76,9 @@ func (db *DB) QueryContext(ctx context.Context, query string, args ...interface{
 }
 
 func (db *DB) QueryRowContext(ctx context.Context, query string, args ...interface{}) *sql.Row {
+	if tx := db.readTx(ctx); tx != nil {
+		return tx.QueryRowContext(ctx, query, args...)
+	}
 	if conn := db.session(ctx); conn != nil {
 		return conn.QueryRowContext(ctx, query, args...)
 	}
@@ -77,6 +86,9 @@ func (db *DB) QueryRowContext(ctx context.Context, query string, args ...interfa
 }
 
 func (db *DB) PrepareContext(ctx context.Context, query string) (*sql.Stmt, error) {
+	if tx := db.readTx(ctx); tx != nil {
+		return tx.PrepareContext(ctx, query)
+	}
 	if conn := db.session(ctx); conn != nil {
 		return conn.PrepareContext(ctx, query)
 	}
@@ -84,6 +96,9 @@ func (db *DB) PrepareContext(ctx context.Context, query string) (*sql.Stmt, erro
 }
 
 func (db *DB) BeginTx(ctx context.Context, opts *sql.TxOptions) (*sql.Tx, error) {
+	if db.readTx(ctx) != nil {
+		return nil, fmt.Errorf("nested read transaction is unsupported")
+	}
 	if conn := db.session(ctx); conn != nil {
 		return conn.BeginTx(ctx, opts)
 	}

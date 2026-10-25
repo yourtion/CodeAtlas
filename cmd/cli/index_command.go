@@ -55,6 +55,7 @@ ENVIRONMENT VARIABLES:
    CODEATLAS_API_TOKEN      API authentication token
    CODEATLAS_WORKERS        Default number of concurrent workers`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "identity-scheme", Usage: "Identity scheme: repo_v1 or legacy (default repo_v1 for full --path, legacy for --input/incremental)"},
 			&cli.StringFlag{
 				Name:    "path",
 				Aliases: []string{"p"},
@@ -179,6 +180,16 @@ func executeIndexCommand(c *cli.Context) error {
 	}
 
 	logger.Info("Starting index operation for repository: %s", repoName)
+	identityScheme := c.String("identity-scheme")
+	if identityScheme == "" {
+		identityScheme = schema.LegacyIdentity
+		if path != "" && !c.Bool("incremental") {
+			identityScheme = schema.RepositoryIdentityV1
+		}
+	}
+	if identityScheme != schema.LegacyIdentity && identityScheme != schema.RepositoryIdentityV1 {
+		return fmt.Errorf("identity-scheme must be repo_v1 or legacy")
+	}
 
 	// Get or parse the output
 	var parseOutput schema.ParseOutput
@@ -230,6 +241,7 @@ func executeIndexCommand(c *cli.Context) error {
 		CommitHash:  c.String("commit"),
 		ParseOutput: parseOutput,
 		Options: client.IndexOptions{
+			IdentityScheme: identityScheme,
 			Incremental:    c.Bool("incremental"),
 			SkipVectors:    c.Bool("skip-vectors"),
 			BatchSize:      c.Int("batch-size"),

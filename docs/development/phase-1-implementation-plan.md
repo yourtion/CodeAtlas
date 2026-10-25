@@ -1,6 +1,6 @@
 # 第一阶段实施计划：可靠索引与证据读取
 
-日期：2026-10-24；执行更新：2026-10-25。状态：WP1 已验收；WP2 首个发布切片已回归，继续来源核验与一致读取。整理起点为 `ef691df`；实测产品代码为 `eb4e7cc`。后续执行从包含本文的最新已提交状态开始，并记录实际 HEAD、工作区差异和运行配置。
+日期：2026-10-24；执行更新：2026-10-25。状态：WP1 已验收；WP2 发布、身份及文件/符号一致读取切片已回归，继续 Git/内容清单核验。整理起点为 `ef691df`；实测产品代码为 `eb4e7cc`。后续执行从包含本文的最新已提交状态开始，并记录实际 HEAD、工作区差异和运行配置。
 
 本计划是当前执行入口，[问题台账](known-issues.md)负责维护发现与状态，[长期迭代指导](iteration-guide.md)提供架构约束，research 文档保留历史证据。以下工作包、字段、Interface 与错误码均为计划值，不是现有能力说明。
 
@@ -145,6 +145,14 @@ CA-02 已在同一连接复现：回滚后保留物理页且父外键继续顺�
 
 本切片的 revision_status 为 reported，尚未核验 Git/内容清单。ReadScope、SourceRef、规范化路径与 repo scoped 身份迁移继续作为 WP2 后续工作；当前查询仍不能声称固定版本一致读取。WP2 不标记完成。
 
+### 执行记录：2026-10-25（身份与读取切片）
+
+已修复共享 external 占位清理的路径常量误用，改为按固定 file ID 保留，并验证其他仓依赖不被级联删除。新增显式 repo_v1 命名空间与 legacy 完整替换迁移；完整 CLI --path 默认启用，旧 bundle/增量请求保持 legacy 兼容。
+
+文件列表和文件符号 API 已接入只读 REPEATABLE READ 的 ReadScope 与带 reported/version_unknown 状态的 SourceRef。真实回归验证两仓同路径、旧 generation 拒绝、发布期间快照不变、无效 hash/path/range、行数上限、旁路上传保护与旧接口兼容。完整 PostgreSQL/Ollama + CI atomic 覆盖率通过，70.7%；证据见[本轮报告](../research/2026-10-25-wp2-scoped-read.md)。
+
+下一切片优先实现 CLI manifest/Git 与实际解析字节的绑定及服务端可验证契约，不能因 SourceRef 字段已存在就标记 verified。search/QA/调用关系仍未接入 ReadScope；原文读取由 WP3 完成。WP2 保持未整体验收。
+
 建议的最小 Interface：调用者通过 `ReadScope(repo, revision, generation)` 固定一次读取；每个证据持有 `SourceRef(repo, revision, generation, path, content_hash, byte_range)`。revision 为完整 commit，path 为规范化仓库相对路径，字节范围与展示行号分别定义。解析到入库期间内容必须匹配同一 manifest；未提交工作区不伪装成 Git revision。
 
 必须先定的决策：
@@ -249,6 +257,6 @@ WP1 根因未定，暂不承诺日历工期。先完成诊断节点再估算修�
 
 以下仅为交接模板，本次不自动创建任务。新任务先读取仓库指引与本文，使用真实当前状态，不恢复已经清理的旧测试资源。
 
-> WP1 已验收，WP2 的事务发布首个切片已完成。先读取 known-issues.md、wp2-publication-contract.md 与最新执行记录，检查真实 HEAD 和工作区。继续 WP2 的 CLI manifest/Git 内容核验、repo scoped 身份、ReadScope 与 SourceRef，不重做 WP1 诊断。当前 reported revision 不能冒充 verified；未保留旧代际时必须明确拒绝旧 scope，不回退到最新同路径。每个有界切片先实现、后补正反例，存储/身份变更检查全部 schema 来源，运行真实全量测试并提交。WP2 整体验收前不跳到 WP3～WP8；不自动创建其他任务。
+> WP1 已验收，WP2 已完成事务发布、可选 repo_v1 身份及文件/符号的 scoped 读取切片。先读取 known-issues.md、wp2-publication-contract.md 与最新执行记录，检查真实 HEAD 和工作区。下一项继续 CLI manifest/Git 与实际解析字节绑定、服务端核验；不重做已通过的 WP1 诊断或身份/快照实现。当前 reported revision 和 metadata hash 不能冒充 verified，search/QA/调用关系尚未 scoped。未保留旧代际时明确拒绝旧 scope，不回退到最新同路径。每个有界切片先实现、后补正反例，存储/身份变更检查全部 schema 来源，运行真实全量测试并提交。WP2 整体验收前不跳到 WP3～WP8；不自动创建其他任务。
 
 任务结束时更新问题台账与本计划勾选项，写明完成范围、未解决项、相关 commit 和证据目录。新发现先登记再安排，不通过扩大一次变更来掩盖验收缺口。
