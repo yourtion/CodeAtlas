@@ -291,18 +291,18 @@ func (r *FileRepository) CheckOwnershipTx(ctx context.Context, tx *sql.Tx, repoI
 
 // DeleteByRepoTx replaces the entire indexed code manifest. The global external
 // placeholder is excluded even when legacy storage attaches it to this repo.
-func (r *FileRepository) DeleteByRepoTx(ctx context.Context, tx *sql.Tx, repoID string) (int64, error) {
+func (r *FileRepository) DeleteByRepoTx(ctx context.Context, tx *sql.Tx, repoID, retainedFileID string) (int64, error) {
 	_, err := tx.ExecContext(ctx, `DELETE FROM vectors WHERE entity_type='symbol' AND entity_id IN
-		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.path<>'<external>')`, repoID)
+		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.file_id<>$2)`, repoID, retainedFileID)
 	if err != nil {
 		return 0, fmt.Errorf("failed to delete vectors of previous manifest: %w", err)
 	}
 	_, err = tx.ExecContext(ctx, `DELETE FROM summaries WHERE entity_type='symbol' AND entity_id IN
-		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.path<>'<external>')`, repoID)
+		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.file_id<>$2)`, repoID, retainedFileID)
 	if err != nil {
 		return 0, fmt.Errorf("failed to delete summaries of previous manifest: %w", err)
 	}
-	res, err := tx.ExecContext(ctx, `DELETE FROM files WHERE repo_id=$1 AND path<>'<external>'`, repoID)
+	res, err := tx.ExecContext(ctx, `DELETE FROM files WHERE repo_id=$1 AND file_id<>$2`, repoID, retainedFileID)
 	if err != nil {
 		return 0, err
 	}

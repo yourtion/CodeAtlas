@@ -122,7 +122,7 @@ func TestPublicationReplacesManifestAndPreservesFailures(t *testing.T) {
 	require.Equal(t, "structure_ready", p2.StructureStatus)
 	require.Equal(t, "disabled", second.Summary["embedding_status"])
 	var paths []string
-	rows, err := db.QueryContext(ctx, `SELECT path FROM files WHERE repo_id=$1 AND path<>'<external>' ORDER BY path`, cfg.RepoID)
+	rows, err := db.QueryContext(ctx, `SELECT path FROM files WHERE repo_id=$1 AND file_id<>$2 ORDER BY path`, cfg.RepoID, schema.ExternalFileID)
 	require.NoError(t, err)
 	for rows.Next() {
 		var path string

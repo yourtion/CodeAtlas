@@ -758,7 +758,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		delErr := observeStage(ctx, "old_data", "paths", len(paths), func() error {
 			var cleanupErr error
 			if idx.config.CommitHash != "" {
-				deleted, cleanupErr = fileRepo.DeleteByRepoTx(ctx, tx, idx.config.RepoID)
+				deleted, cleanupErr = fileRepo.DeleteByRepoTx(ctx, tx, idx.config.RepoID, schema.ExternalFileID)
 			} else {
 				deleted, cleanupErr = fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
 			}
