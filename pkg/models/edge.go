@@ -291,6 +291,7 @@ func (r *EdgeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, edges []
 			source_file = EXCLUDED.source_file,
 			target_file = EXCLUDED.target_file,
 			target_module = EXCLUDED.target_module
+		WHERE edges.source_id = EXCLUDED.source_id
 	`
 
 	stmt, err := tx.PrepareContext(ctx, query)
@@ -302,11 +303,14 @@ func (r *EdgeRepository) BatchCreateTx(ctx context.Context, tx *sql.Tx, edges []
 	now := time.Now()
 	for _, edge := range edges {
 		edge.CreatedAt = now
-		_, err := stmt.ExecContext(ctx,
+		written, err := stmt.ExecContext(ctx,
 			edge.EdgeID, edge.SourceID, edge.TargetID, edge.EdgeType,
 			edge.SourceFile, edge.TargetFile, edge.TargetModule, edge.CreatedAt)
 		if err != nil {
 			return fmt.Errorf("failed to insert edge %s: %w", edge.EdgeID, err)
+		}
+		if n, err := written.RowsAffected(); err != nil || n != 1 {
+			return fmt.Errorf("edge identity belongs to a different source: %s (written=%d): %v", edge.EdgeID, n, err)
 		}
 	}
 
@@ -495,15 +499,15 @@ func (r *EdgeRepository) CountByTargetID(ctx context.Context, targetID string) (
 // 一次 JOIN 即可取回边两端符号的 name/kind/signature 与文件路径，
 // 替代原先逐条 GetByID 的 N+1 查询。
 type EdgeWithDetails struct {
-	EdgeID      string
-	EdgeType    string
-	SymbolID    string // 关联符号 ID（caller 查询里是 source，callee/dependency 是 target）
-	Name        string
-	Kind        string
-	Signature   string
-	FilePath    string
-	SourceFile  string
-	TargetFile  *string
+	EdgeID       string
+	EdgeType     string
+	SymbolID     string // 关联符号 ID（caller 查询里是 source，callee/dependency 是 target）
+	Name         string
+	Kind         string
+	Signature    string
+	FilePath     string
+	SourceFile   string
+	TargetFile   *string
 	TargetModule *string
 }
 

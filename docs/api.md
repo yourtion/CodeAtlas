@@ -66,7 +66,7 @@ GET /api/v1/repositories
       "name": "myproject",
       "url": "https://github.com/user/repo",
       "branch": "main",
-      "commit_hash": "abc123",
+      "commit_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "indexed_at": "2025-11-20T10:00:00Z"
     }
   ]
@@ -100,7 +100,15 @@ DELETE /api/v1/repositories/:repo_id
   "edges_created": 2,
   "vectors_created": 0,
   "duration": "100ms",
-  "summary": {"embedding_status": "disabled"}
+  "summary": {
+    "embedding_status": "disabled",
+    "index_publication": {
+      "generation": "uuid",
+      "revision": "",
+      "revision_status": "version_unknown",
+      "structure_status": "structure_ready"
+    }
+  }
 }
 ```
 
@@ -108,7 +116,11 @@ DELETE /api/v1/repositories/:repo_id
 
 schema 验证失败返回 HTTP 400，数据库/结构写入失败返回 HTTP 500，并返回 `status=failed`、`run_id`、`summary.failed_stage` 和 `errors`。同时保留旧客户端读取的 `error`/`details`。结构事务失败时该事务的最终计数为 0；提交后的取消仍保留已提交数量。仓库元数据可能独立存在，不能仅依据仓库列表判定索引就绪。
 
-`summary.embedding_status` 区分 `not_started`、`disabled`、`completed`、`failed`；模型失败与结构写入失败分别记录。当前字段不提供版本发布代际保证，相关来源契约仍在后续计划中。
+`summary.embedding_status` 区分 `not_started`、`disabled`、`completed`、`failed`；模型失败与结构写入失败分别记录。事务成功时，`summary.index_publication` 与仓库 `metadata.index_publication` 标识同一个已提交结构代际，和 `commit_hash` 在同一事务发布。首次结构失败可能只留下仓库身份；失败重索引保留旧结构与旧 publication。同仓索引（包含派生写入）串行化。
+
+可选 `commit_hash` 必须是完整 40/64 位十六进制 revision。提供时，本次非空代码文件清单完整替换该仓已索引文件，包括删除和重命名；不支持 incremental、非事务发布或解析报告失败的清单。省略时保持旧请求按路径更新兼容语义，成功写入清空旧 revision 并标记 `version_unknown`。错误配置返回 HTTP 400。两仓同路径需要独立 file ID，旧解析身份碰撞将明确拒绝并回滚。
+
+非空 revision 的 `revision_status=reported` 仅表示调用者声明；服务端尚未核验 Git/content manifest。当前查询尚未接入固定 ReadScope，不能仅凭此字段认定来源可信或读取已固定版本。后续范围见 [WP2 契约](development/wp2-publication-contract.md)。
 
 ### 代码搜索
 

@@ -88,7 +88,7 @@ ENVIRONMENT VARIABLES:
 			},
 			&cli.StringFlag{
 				Name:  "commit",
-				Usage: "Commit hash",
+				Usage: "Reported full commit hash (40/64 hex); replaces indexed manifest, incompatible with --incremental",
 			},
 			&cli.StringFlag{
 				Name:  "api-url",

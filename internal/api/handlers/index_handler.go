@@ -109,6 +109,7 @@ func (h *IndexHandler) Index(c *gin.Context) {
 		RepoName:        req.RepoName,
 		RepoURL:         req.RepoURL,
 		Branch:          req.Branch,
+		CommitHash:      req.CommitHash,
 		BatchSize:       req.Options.BatchSize,
 		WorkerCount:     req.Options.WorkerCount,
 		SkipVectors:     req.Options.SkipVectors,

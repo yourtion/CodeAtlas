@@ -102,35 +102,40 @@ codeatlas parse --path . --semantic
 
 ```bash
 # 索引解析结果
-codeatlas index --input result.json --repo-name myproject
+export CODEATLAS_API_URL=http://localhost:8080
+codeatlas index --input result.json --name myproject
 
 # 指定服务器地址
 codeatlas index --input result.json \
-  --repo-name myproject \
-  --server http://localhost:8080
+  --name myproject \
+  --api-url http://localhost:8080
 ```
 
 ### 选项
 
 - `--input, -i` - 解析结果文件路径（必需）
-- `--repo-name, -r` - 仓库名称（必需）
-- `--server, -s` - API 服务器地址（默认 http://localhost:8080）
+- `--name, -n` - 仓库名称（必需）
+- `--api-url` - API 服务器地址（也可设置 CODEATLAS_API_URL）
 - `--batch-size` - 批处理大小（默认 100）
 - `--verbose, -v` - 详细日志
+- `--repo-id, -r` - 重索引时使用同一个仓库 ID
+- `--commit` - 调用者声明的完整 40/64 位十六进制 revision；与 --incremental 不兼容
 
 ### 示例
 
 ```bash
 # 基本索引
-codeatlas index -i result.json -r myproject
+codeatlas index -i result.json -n myproject
 
 # 大批量索引
-codeatlas index -i result.json -r myproject --batch-size 500
+codeatlas index -i result.json -n myproject --batch-size 500
 
 # 远程服务器
-codeatlas index -i result.json -r myproject \
-  --server https://codeatlas.example.com
+codeatlas index -i result.json -n myproject \
+  --api-url https://codeatlas.example.com
 ```
+
+提供 --commit 时，非空代码清单会完整替换该仓已索引文件，包含删除与重命名；解析报告失败则拒绝发布。省略时采用按路径更新兼容语义，成功后标记 version_unknown。服务端保存的 reported revision 尚未核验 Git 和内容，固定 ReadScope/SourceRef 仍在 WP2 后续工作中。详见 [发布契约](development/wp2-publication-contract.md)。
 
 ## Impact 命令
 

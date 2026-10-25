@@ -2,7 +2,9 @@ package indexer
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -60,10 +62,11 @@ type LogField struct {
 // IndexerConfig contains configuration options for the indexer
 type IndexerConfig struct {
 	// Repository information
-	RepoID   string `json:"repo_id"`
-	RepoName string `json:"repo_name"`
-	RepoURL  string `json:"repo_url,omitempty"`
-	Branch   string `json:"branch,omitempty"`
+	RepoID     string `json:"repo_id"`
+	RepoName   string `json:"repo_name"`
+	RepoURL    string `json:"repo_url,omitempty"`
+	Branch     string `json:"branch,omitempty"`
+	CommitHash string `json:"commit_hash,omitempty"`
 
 	// Processing options
 	BatchSize       int  `json:"batch_size"`
@@ -217,6 +220,9 @@ func (idx *Indexer) failResult(startTime time.Time, stage string, cause error) *
 // Index coordinates the validation → write → graph → embeddings pipeline
 func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (result *IndexResult, runErr error) {
 	idx.ensureExecutor()
+	if idx.config.RepoID == "" {
+		idx.config.RepoID = uuid.NewString()
+	}
 	ctx = idx.observeRun(ctx)
 	run := StartStage(ctx, "run", "runs", 1)
 	defer func() {
@@ -257,6 +263,12 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 	validationStage := StartStage(ctx, "validation", "files", len(input.Files))
 	validationResult := idx.validator.Validate(input)
 	var validationErr error
+	if err := idx.validatePublication(input); err != nil {
+		validationStage.Finish(err, len(input.Files), 0)
+		result := idx.failResult(startTime, "validation", err)
+		result.Errors = []*IndexerError{NewValidationError(err.Error(), idx.config.RepoID, "", err)}
+		return result, err
+	}
 	if validationResult.HasErrors() {
 		validationErr = fmt.Errorf("validation failed")
 	}
@@ -283,7 +295,19 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 		LogField{Key: "repo_id", Value: idx.config.RepoID},
 	)
 
-	// Step 2: Write repository metadata
+	if idx.db != nil {
+		lockStage := StartStage(ctx, "publication_lock", "repositories", 1)
+		var release func()
+		var err error
+		ctx, release, err = idx.db.LockIndex(ctx, idx.config.RepoID)
+		lockStage.Finish(err, 1, 0)
+		if err != nil {
+			return idx.failResult(startTime, "publication_lock", err), err
+		}
+		defer release()
+	}
+
+	// Step 2: Create identity without changing an existing publication
 	idx.logger.Debug("writing repository metadata")
 	if err := observeStage(ctx, "repository", "repositories", 1, func() error { return idx.executor.writeRepository(ctx) }); err != nil {
 		idx.logger.ErrorWithFields("failed to write repository metadata", err,
@@ -353,6 +377,9 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 	result.SymbolsCreated = writeResult.SymbolsCreated
 	result.NodesCreated = writeResult.NodesCreated
 	result.EdgesCreated = writeResult.EdgesCreated
+	if writeResult.Publication != nil {
+		result.Summary["index_publication"] = writeResult.Publication
+	}
 
 	idx.logger.InfoWithFields("data written to database",
 		LogField{Key: "files_processed", Value: writeResult.FilesProcessed},
@@ -542,19 +569,49 @@ func (idx *Indexer) IndexWithProgress(ctx context.Context, input *schema.ParseOu
 
 // writeRepository writes repository metadata
 func (idx *Indexer) writeRepository(ctx context.Context) error {
-	// Generate repo ID if not provided
-	if idx.config.RepoID == "" {
-		idx.config.RepoID = uuid.New().String()
+	repo := idx.repository()
+	repos := models.NewRepositoryRepository(idx.db)
+	if idx.config.UseTransactions {
+		return repos.EnsureIdentity(ctx, repo)
 	}
-
-	repo := &models.Repository{
-		RepoID: idx.config.RepoID,
-		Name:   idx.config.RepoName,
-		URL:    idx.config.RepoURL,
-		Branch: idx.config.Branch,
+	existing, err := repos.GetByID(ctx, repo.RepoID)
+	if err != nil {
+		return err
 	}
-
+	if existing != nil && existing.Metadata["index_publication"] != nil {
+		return fmt.Errorf("nontransactional indexing cannot overwrite a published generation")
+	}
 	return idx.writer.WriteRepository(ctx, repo)
+}
+
+func (idx *Indexer) repository() *models.Repository {
+	return &models.Repository{
+		RepoID:     idx.config.RepoID,
+		Name:       idx.config.RepoName,
+		URL:        idx.config.RepoURL,
+		Branch:     idx.config.Branch,
+		CommitHash: idx.config.CommitHash,
+	}
+}
+
+func (idx *Indexer) validatePublication(input *schema.ParseOutput) error {
+	if idx.config.CommitHash == "" {
+		return nil
+	}
+	if len(idx.config.CommitHash) != 40 && len(idx.config.CommitHash) != 64 {
+		return fmt.Errorf("commit_hash must be a full 40 or 64 character hexadecimal revision")
+	}
+	if _, err := hex.DecodeString(idx.config.CommitHash); err != nil {
+		return fmt.Errorf("commit_hash must be hexadecimal: %w", err)
+	}
+	if !idx.config.UseTransactions || idx.config.Incremental || len(input.Files) == 0 {
+		return fmt.Errorf("revision publication requires a nonempty full indexed manifest and transactional indexing; incremental is unsupported")
+	}
+	if input.Metadata.FailureCount > 0 {
+		return fmt.Errorf("revision publication cannot replace the indexed manifest when parsing reported failed files")
+	}
+	idx.config.CommitHash = strings.ToLower(idx.config.CommitHash)
+	return nil
 }
 
 // filterChangedFiles filters files based on checksum for incremental indexing
@@ -685,6 +742,9 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 	}
 
 	if len(modelFiles) > 0 {
+		if err := fileRepo.CheckOwnershipTx(ctx, tx, idx.config.RepoID, modelFiles); err != nil {
+			return result, err
+		}
 		// Delete-then-insert：先删同 (repo_id, path) 的旧文件行（级联清理
 		// symbols/ast_nodes/edges，vectors 手动清理），再插入新数据。
 		// fileID 由 path+checksum 派生，内容变化即产生新 fileID；若不先删旧行，
@@ -697,7 +757,11 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		var deleted int64
 		delErr := observeStage(ctx, "old_data", "paths", len(paths), func() error {
 			var cleanupErr error
-			deleted, cleanupErr = fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
+			if idx.config.CommitHash != "" {
+				deleted, cleanupErr = fileRepo.DeleteByRepoTx(ctx, tx, idx.config.RepoID)
+			} else {
+				deleted, cleanupErr = fileRepo.DeleteByRepoAndPathsTx(ctx, tx, idx.config.RepoID, paths)
+			}
 			return cleanupErr
 		})
 		if delErr != nil {
@@ -827,6 +891,11 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		result.EdgesCreated = len(modelEdges)
 	}
 
+	publication, err := models.NewRepositoryRepository(idx.db).PublishIndexTx(ctx, tx, idx.repository())
+	if err != nil {
+		return result, fmt.Errorf("failed to publish structure: %w", err)
+	}
+
 	// Commit transaction
 	commitStage := StartStage(ctx, "commit", "transactions", 1)
 	err = tx.Commit()
@@ -835,6 +904,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		return result, fmt.Errorf("failed to commit transaction: %w", err)
 	}
 	commitStage.Finish(nil, 1, 1)
+	result.Publication = publication
 
 	return result, nil
 }

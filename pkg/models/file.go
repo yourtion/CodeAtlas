@@ -255,6 +255,11 @@ func (r *FileRepository) DeleteByRepoAndPathsTx(ctx context.Context, tx *sql.Tx,
 	if err != nil {
 		return 0, fmt.Errorf("failed to delete vectors of stale files: %w", err)
 	}
+	_, err = tx.ExecContext(ctx, `DELETE FROM summaries WHERE entity_type='symbol' AND entity_id IN
+		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.path=ANY($2))`, repoID, pq.Array(paths))
+	if err != nil {
+		return 0, fmt.Errorf("failed to delete summaries of stale files: %w", err)
+	}
 
 	res, err := tx.ExecContext(ctx, `
 		DELETE FROM files
@@ -264,6 +269,43 @@ func (r *FileRepository) DeleteByRepoAndPathsTx(ctx context.Context, tx *sql.Tx,
 		return 0, fmt.Errorf("failed to delete stale files: %w", err)
 	}
 
+	return res.RowsAffected()
+}
+
+// CheckOwnershipTx rejects legacy globally derived file IDs already used by a
+// different repository. Identical relative paths with distinct IDs are allowed.
+func (r *FileRepository) CheckOwnershipTx(ctx context.Context, tx *sql.Tx, repoID string, files []*File) error {
+	ids := make([]string, 0, len(files))
+	for _, f := range files {
+		ids = append(ids, f.FileID)
+	}
+	var conflict bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM files WHERE file_id=ANY($1) AND repo_id<>$2)`, pq.Array(ids), repoID).Scan(&conflict); err != nil {
+		return err
+	}
+	if conflict {
+		return fmt.Errorf("file identity belongs to another repository; cross-repository reuse of legacy global IDs is unsupported")
+	}
+	return nil
+}
+
+// DeleteByRepoTx replaces the entire indexed code manifest. The global external
+// placeholder is excluded even when legacy storage attaches it to this repo.
+func (r *FileRepository) DeleteByRepoTx(ctx context.Context, tx *sql.Tx, repoID string) (int64, error) {
+	_, err := tx.ExecContext(ctx, `DELETE FROM vectors WHERE entity_type='symbol' AND entity_id IN
+		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.path<>'<external>')`, repoID)
+	if err != nil {
+		return 0, fmt.Errorf("failed to delete vectors of previous manifest: %w", err)
+	}
+	_, err = tx.ExecContext(ctx, `DELETE FROM summaries WHERE entity_type='symbol' AND entity_id IN
+		(SELECT s.symbol_id FROM symbols s JOIN files f ON f.file_id=s.file_id WHERE f.repo_id=$1 AND f.path<>'<external>')`, repoID)
+	if err != nil {
+		return 0, fmt.Errorf("failed to delete summaries of previous manifest: %w", err)
+	}
+	res, err := tx.ExecContext(ctx, `DELETE FROM files WHERE repo_id=$1 AND path<>'<external>'`, repoID)
+	if err != nil {
+		return 0, err
+	}
 	return res.RowsAffected()
 }
 

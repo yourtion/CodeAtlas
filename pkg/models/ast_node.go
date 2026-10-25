@@ -373,9 +373,14 @@ func (r *ASTNodeRepository) batchCreate(ctx context.Context, executor astNodeExe
 			type=EXCLUDED.type, parent_id=EXCLUDED.parent_id,
 			start_line=EXCLUDED.start_line, end_line=EXCLUDED.end_line,
 			start_byte=EXCLUDED.start_byte, end_byte=EXCLUDED.end_byte,
-			text=EXCLUDED.text, attributes=EXCLUDED.attributes`
-		if _, err := executor.ExecContext(ctx, query, args...); err != nil {
+			text=EXCLUDED.text, attributes=EXCLUDED.attributes
+			WHERE ast_nodes.file_id=EXCLUDED.file_id`
+		written, err := executor.ExecContext(ctx, query, args...)
+		if err != nil {
 			return fmt.Errorf("failed to insert AST batch starting at node %s: %w", nodes[start].NodeID, err)
+		}
+		if n, err := written.RowsAffected(); err != nil || n != int64(end-start) {
+			return fmt.Errorf("AST identity belongs to a different file in batch starting at %s (written=%d): %v", nodes[start].NodeID, n, err)
 		}
 		start = end
 		if progress != nil {

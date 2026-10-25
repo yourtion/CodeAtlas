@@ -1,0 +1,82 @@
+pkg/models/README.md:501:CREATE TABLE vectors (
+pkg/models/README.md:627:                CREATE TABLE IF NOT EXISTS repositories (
+pkg/models/README.md:647:                CREATE TABLE IF NOT EXISTS vectors (
+pkg/models/migrations/20260101000001_init.sql:20:CREATE TABLE IF NOT EXISTS repositories (
+pkg/models/migrations/20260101000001_init.sql:36:CREATE TABLE IF NOT EXISTS files (
+pkg/models/migrations/20260101000001_init.sql:54:CREATE TABLE IF NOT EXISTS symbols (
+pkg/models/migrations/20260101000001_init.sql:77:CREATE TABLE IF NOT EXISTS ast_nodes (
+pkg/models/migrations/20260101000001_init.sql:99:CREATE TABLE IF NOT EXISTS edges (
+pkg/models/migrations/20260101000001_init.sql:125:CREATE TABLE IF NOT EXISTS vectors (
+pkg/models/migrations/20260101000001_init.sql:141:CREATE TABLE IF NOT EXISTS docstrings (
+pkg/models/migrations/20260101000001_init.sql:151:CREATE TABLE IF NOT EXISTS summaries (
+docker/initdb/init.sql:4:-- 不要在此添加 CREATE TABLE，避免与迁移真源产生不一致。
+scripts/seed_data.sql:5:-- 迁移可能尚未运行（表不存在）。CREATE TABLE IF NOT EXISTS 保证脚本幂等——
+scripts/seed_data.sql:7:CREATE TABLE IF NOT EXISTS repositories (
+scripts/seed_data.sql:18:CREATE TABLE IF NOT EXISTS files (
+scripts/seed_data.sql:29:CREATE TABLE IF NOT EXISTS symbols (
+docs/development/phase-1-implementation-plan.md:228:每次存储/schema/身份变更检索全部 `CREATE TABLE` 来源，检查迁移、测试、CI 和初始化脚本；只新增迁移，不修改已发布迁移。执行 `make test` 与真实 `make test-integration`，记录跳过项；90% 覆盖率是目标，不自动标记为达到。
+AGENTS.md:265:  的 schema 定义（`grep -rn "CREATE TABLE"` 含测试代码、CI 配置、init.sql），
+docs/research/2026-10-25-wp1-ast-reliability.md:46:没有新增 schema 或修改已发布迁移。已检索全部 `CREATE TABLE` 来源并保存清单。回退到前一实现无需数据库迁移，但会恢复旧的冷库写入成本；本次未改变来源版本或发布代际契约。
+docs/development.md:436:CREATE TABLE new_table (
+docs/development/iteration-guide.md:231:新迁移的验收必须覆盖空库初始化、旧版升级、重复启动、失败恢复和同库多仓库。按照仓库要求检索全部 `CREATE TABLE` 来源，包括测试、CI、初始化脚本，保证其与迁移真源一致；现有已应用迁移不直接改写。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:1:AGENTS.md:265:  的 schema 定义（`grep -rn "CREATE TABLE"` 含测试代码、CI 配置、init.sql），
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:2:docker/initdb/init.sql:4:-- 不要在此添加 CREATE TABLE，避免与迁移真源产生不一致。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:3:docs/development/phase-1-implementation-plan.md:222:每次存储/schema/身份变更检索全部 `CREATE TABLE` 来源，检查迁移、测试、CI 和初始化脚本；只新增迁移，不修改已发布迁移。执行 `make test` 与真实 `make test-integration`，记录跳过项；90% 覆盖率是目标，不自动标记为达到。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:4:pkg/models/README.md:501:CREATE TABLE vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:5:pkg/models/README.md:627:                CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:6:pkg/models/README.md:647:                CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:7:scripts/seed_data.sql:5:-- 迁移可能尚未运行（表不存在）。CREATE TABLE IF NOT EXISTS 保证脚本幂等——
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:8:scripts/seed_data.sql:7:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:9:scripts/seed_data.sql:18:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:10:scripts/seed_data.sql:29:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:11:pkg/models/migrations/20260101000001_init.sql:20:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:12:pkg/models/migrations/20260101000001_init.sql:36:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:13:pkg/models/migrations/20260101000001_init.sql:54:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:14:pkg/models/migrations/20260101000001_init.sql:77:CREATE TABLE IF NOT EXISTS ast_nodes (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:15:pkg/models/migrations/20260101000001_init.sql:99:CREATE TABLE IF NOT EXISTS edges (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:16:pkg/models/migrations/20260101000001_init.sql:125:CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:17:pkg/models/migrations/20260101000001_init.sql:141:CREATE TABLE IF NOT EXISTS docstrings (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:18:pkg/models/migrations/20260101000001_init.sql:151:CREATE TABLE IF NOT EXISTS summaries (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:19:docs/development/iteration-guide.md:231:新迁移的验收必须覆盖空库初始化、旧版升级、重复启动、失败恢复和同库多仓库。按照仓库要求检索全部 `CREATE TABLE` 来源，包括测试、CI、初始化脚本，保证其与迁移真源一致；现有已应用迁移不直接改写。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:20:docs/research/2026-10-25-wp1-ast-reliability.md:46:没有新增 schema 或修改已发布迁移。已检索全部 `CREATE TABLE` 来源并保存清单。回退到前一实现无需数据库迁移，但会恢复旧的冷库写入成本；本次未改变来源版本或发布代际契约。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:21:docs/development.md:436:CREATE TABLE new_table (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:22:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:1:AGENTS.md:265:  的 schema 定义（`grep -rn "CREATE TABLE"` 含测试代码、CI 配置、init.sql），
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:23:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:2:pkg/models/README.md:501:CREATE TABLE vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:24:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:3:pkg/models/README.md:627:                CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:25:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:4:pkg/models/README.md:647:                CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:26:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:5:pkg/models/migrations/20260101000001_init.sql:20:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:27:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:6:pkg/models/migrations/20260101000001_init.sql:36:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:28:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:7:pkg/models/migrations/20260101000001_init.sql:54:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:29:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:8:pkg/models/migrations/20260101000001_init.sql:77:CREATE TABLE IF NOT EXISTS ast_nodes (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:30:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:9:pkg/models/migrations/20260101000001_init.sql:99:CREATE TABLE IF NOT EXISTS edges (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:31:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:10:pkg/models/migrations/20260101000001_init.sql:125:CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:32:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:11:pkg/models/migrations/20260101000001_init.sql:141:CREATE TABLE IF NOT EXISTS docstrings (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:33:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:12:pkg/models/migrations/20260101000001_init.sql:151:CREATE TABLE IF NOT EXISTS summaries (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:34:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:13:scripts/seed_data.sql:5:-- 迁移可能尚未运行（表不存在）。CREATE TABLE IF NOT EXISTS 保证脚本幂等——
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:35:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:14:scripts/seed_data.sql:7:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:36:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:15:scripts/seed_data.sql:18:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:37:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:16:scripts/seed_data.sql:29:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:38:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:17:docs/development/phase-1-implementation-plan.md:214:每次存储/schema/身份变更检索全部 `CREATE TABLE` 来源，检查迁移、测试、CI 和初始化脚本；只新增迁移，不修改已发布迁移。执行 `make test` 与真实 `make test-integration`，记录跳过项；90% 覆盖率是目标，不自动标记为达到。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:39:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:18:docker/initdb/init.sql:4:-- 不要在此添加 CREATE TABLE，避免与迁移真源产生不一致。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:40:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:19:docs/development/iteration-guide.md:231:新迁移的验收必须覆盖空库初始化、旧版升级、重复启动、失败恢复和同库多仓库。按照仓库要求检索全部 `CREATE TABLE` 来源，包括测试、CI、初始化脚本，保证其与迁移真源一致；现有已应用迁移不直接改写。
+tests/benchmarks/mattermost/results/2026-10-25-full-suite/schema-sources.txt:41:tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:20:docs/development.md:436:CREATE TABLE new_table (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:1:AGENTS.md:265:  的 schema 定义（`grep -rn "CREATE TABLE"` 含测试代码、CI 配置、init.sql），
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:2:pkg/models/README.md:501:CREATE TABLE vectors (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:3:pkg/models/README.md:627:                CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:4:pkg/models/README.md:647:                CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:5:pkg/models/migrations/20260101000001_init.sql:20:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:6:pkg/models/migrations/20260101000001_init.sql:36:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:7:pkg/models/migrations/20260101000001_init.sql:54:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:8:pkg/models/migrations/20260101000001_init.sql:77:CREATE TABLE IF NOT EXISTS ast_nodes (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:9:pkg/models/migrations/20260101000001_init.sql:99:CREATE TABLE IF NOT EXISTS edges (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:10:pkg/models/migrations/20260101000001_init.sql:125:CREATE TABLE IF NOT EXISTS vectors (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:11:pkg/models/migrations/20260101000001_init.sql:141:CREATE TABLE IF NOT EXISTS docstrings (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:12:pkg/models/migrations/20260101000001_init.sql:151:CREATE TABLE IF NOT EXISTS summaries (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:13:scripts/seed_data.sql:5:-- 迁移可能尚未运行（表不存在）。CREATE TABLE IF NOT EXISTS 保证脚本幂等——
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:14:scripts/seed_data.sql:7:CREATE TABLE IF NOT EXISTS repositories (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:15:scripts/seed_data.sql:18:CREATE TABLE IF NOT EXISTS files (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:16:scripts/seed_data.sql:29:CREATE TABLE IF NOT EXISTS symbols (
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:17:docs/development/phase-1-implementation-plan.md:214:每次存储/schema/身份变更检索全部 `CREATE TABLE` 来源，检查迁移、测试、CI 和初始化脚本；只新增迁移，不修改已发布迁移。执行 `make test` 与真实 `make test-integration`，记录跳过项；90% 覆盖率是目标，不自动标记为达到。
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:18:docker/initdb/init.sql:4:-- 不要在此添加 CREATE TABLE，避免与迁移真源产生不一致。
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:19:docs/development/iteration-guide.md:231:新迁移的验收必须覆盖空库初始化、旧版升级、重复启动、失败恢复和同库多仓库。按照仓库要求检索全部 `CREATE TABLE` 来源，包括测试、CI、初始化脚本，保证其与迁移真源一致；现有已应用迁移不直接改写。
+tests/benchmarks/mattermost/results/2026-10-25-wp1/schema-sources.log:20:docs/development.md:436:CREATE TABLE new_table (

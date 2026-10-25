@@ -1,0 +1,21 @@
+ok  	github.com/yourtionguo/CodeAtlas/cmd/api	0.644s	coverage: 0.0% of statements
+ok  	github.com/yourtionguo/CodeAtlas/cmd/cli	0.535s	coverage: 25.4% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/api	0.501s	coverage: 47.2% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/api/handlers	0.946s	coverage: 38.3% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/api/middleware	(cached)	coverage: 97.5% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/config	(cached)	coverage: 87.2% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	7.685s	coverage: 81.7% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/output	(cached)	coverage: 90.5% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/parser	(cached)	coverage: 86.3% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/qa	0.467s	coverage: 96.4% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/quality	4.870s	coverage: 90.6% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/quality/fixtures	0.458s	coverage: 35.8% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/retrieval	0.622s	coverage: 73.1% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/schema	(cached)	coverage: 86.3% of statements
+ok  	github.com/yourtionguo/CodeAtlas/internal/utils	(cached)	coverage: 90.2% of statements
+ok  	github.com/yourtionguo/CodeAtlas/pkg/client	(cached)	coverage: 67.8% of statements
+ok  	github.com/yourtionguo/CodeAtlas/pkg/models	11.000s	coverage: 36.8% of statements
+ok  	github.com/yourtionguo/CodeAtlas/tests/api	(cached)	coverage: [no statements]
+	github.com/yourtionguo/CodeAtlas/tests/benchmarks/astwrite		coverage: 0.0% of statements
+ok  	github.com/yourtionguo/CodeAtlas/tests/cli	(cached)	coverage: 66.7% of statements
+ok  	github.com/yourtionguo/CodeAtlas/tests/integration	19.471s	coverage: 68.3% of statements

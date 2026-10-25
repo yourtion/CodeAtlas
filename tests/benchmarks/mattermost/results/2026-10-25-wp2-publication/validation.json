@@ -1,0 +1,28 @@
+{
+  "base_head": "e3b83c6e3a0695a6691d2075c7fd19c643cc4540",
+  "go": "1.25.7",
+  "postgres": "17.11",
+  "pgvector": "0.8.6",
+  "db_port": 55442,
+  "embedding_model": "qwen3-embedding:0.6b",
+  "embedding_dimensions": 1024,
+  "coverage_percent": 70.0,
+  "source_sha256": {
+    "cmd/cli/index_command.go": "b4e11afbb7a047b9fe76aedc9b2b20af6840d35c064f0e90ed280befaf59ae9e",
+    "internal/api/handlers/index_handler.go": "d66503606638c39526ae3c23106bad96d42dc9631ccf558a2afc4f3497b54770",
+    "internal/api/handlers/index_publication_test.go": "8886c4ec3d2a6bacc0af2efa068c0d67183830f6a738f09566c692f619ccda54",
+    "internal/indexer/indexer.go": "436bc7c5d90ea67833352f2406d324348a20f432d0021fdfc0081c3caeca9773",
+    "internal/indexer/writer.go": "5f83ad2534cc19bd2f5153b1fbd678010db1f7b1321c0ce9ea9e81df8c5326bd",
+    "internal/indexer/publication_test.go": "780be9ab1383d759c52a114a237a8078c42d8edd95aabf319507a2d6836d7dd7",
+    "pkg/models/ast_node.go": "d954134982635cb236162d49b7fd83f2bea363f38d5db60bfb2ceab208ce2956",
+    "pkg/models/edge.go": "87fc9b04d160031a25676b05eec562f6a241e780815fdcef350929635fdcb41d",
+    "pkg/models/file.go": "688152f6722f2ebd47ef93db96f0f666148d23d6a7486cf9ddfaa4aad6394318",
+    "pkg/models/index_publication.go": "3161989517e6b19bdb45f5db0ea19d955a0a3c93c99065b1671c39917f347cad",
+    "pkg/models/index_session.go": "5261f20fb0c8a16b75b76ddcbe88b1d5931564ad749665f60b2560ee36780575"
+  },
+  "full_test_exit": 0,
+  "quick_test_exit": 0,
+  "coverage_test_exit": 0,
+  "publication_test_exit": 0,
+  "scope": "WP2 first publication slice; revision reported, ReadScope/SourceRef not implemented"
+}

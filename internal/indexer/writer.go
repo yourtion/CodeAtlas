@@ -65,12 +65,13 @@ func NewWriter(db *models.DB, config *WriterConfig) *Writer {
 
 // WriteResult contains the results of a write operation
 type WriteResult struct {
-	FilesProcessed int           `json:"files_processed"`
-	SymbolsCreated int           `json:"symbols_created"`
-	NodesCreated   int           `json:"nodes_created"`
-	EdgesCreated   int           `json:"edges_created"`
-	Duration       time.Duration `json:"duration"`
-	Errors         []WriteError  `json:"errors,omitempty"`
+	Publication    *models.IndexPublication `json:"index_publication,omitempty"`
+	FilesProcessed int                      `json:"files_processed"`
+	SymbolsCreated int                      `json:"symbols_created"`
+	NodesCreated   int                      `json:"nodes_created"`
+	EdgesCreated   int                      `json:"edges_created"`
+	Duration       time.Duration            `json:"duration"`
+	Errors         []WriteError             `json:"errors,omitempty"`
 }
 
 // WriteError represents an error that occurred during writing
@@ -306,7 +307,7 @@ func (w *Writer) WriteEdges(ctx context.Context, edges []schema.DependencyEdge) 
 		}
 
 		batch := modelEdges[i:end]
-		
+
 		err := w.withRetry(ctx, "edges_batch", fmt.Sprintf("batch_%d", i/w.batchSize), func() error {
 			return w.edgeRepo.BatchCreate(ctx, batch)
 		})
@@ -326,7 +327,6 @@ func (w *Writer) WriteEdges(ctx context.Context, edges []schema.DependencyEdge) 
 	result.Duration = time.Since(startTime)
 	return result, nil
 }
-
 
 // BeginTx starts a new database transaction
 func (w *Writer) BeginTx(ctx context.Context) (*sql.Tx, error) {
