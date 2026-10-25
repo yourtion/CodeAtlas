@@ -143,3 +143,16 @@ docker rm -f -v codeatlas-mm-bench
 当前 QA 返回体没有 repo_id；诊断脚本根据冻结 parser 输出的 symbol_id 映射仓库后再比较 repo+path。这个外部评分辅助不能算成产品已经返回来源仓库。文件命中按唯一 repo+path 汇总，证据审计则按题内必要项计数，跨题可能重复。
 
 首次基线生成题目、查源码与诊断使用了相同材料，存在探索集偏差。后续需增加独立真实任务、错误关联反例和兼容版本运行验证，再做带真实嵌入服务及固定模型/预算的对照；不要把 diagnostic_query 的结果回填给原问题。
+
+## WP1 完整索引回归（2026-10-25）
+
+[本轮诊断与结果](../../../docs/research/2026-10-25-wp1-ast-reliability.md)保留了原实现 900 秒超时、真实父外键计划、最小写入对照、两次独立新库及同内容重索引。`wp1_full.py` 接收现有冻结素材目录、API/CLI 二进制、专用 Docker 容器和端口，创建两个新的 `codeatlas_wp1_` 数据库；第一库经 CLI 完整写入后执行一次正常 HTTP 重索引，第二库交换两仓顺序。每次均保存全部 AST 并核对 2,630 条真实向量，任何断言失败返回非零退出码。数据库密码从环境读取。
+
+```bash
+python3 tests/benchmarks/mattermost/wp1_full.py \
+  --frozen-dir "$MM_FROZEN" --output-dir "$MM_RESULTS" \
+  --cli "$MM_CLI" --api "$MM_API" --container "$MM_CONTAINER" \
+  --db-prefix codeatlas_wp1_repeat --db-port 55441 --api-port 18092
+```
+
+先独立构建待测版本的二进制；环境中的 `DB_PASSWORD` 必须对应专用容器。输出目录和数据库前缀每次换新，脚本不会清空旧测试库。`tests/benchmarks/astwrite` 提供只回滚的父闭合节点前缀探针，`repeat.py` 可用相同探针对原始/修复二进制交换顺序。局部计划设置只用于诊断，不是产品开关或验收修复。

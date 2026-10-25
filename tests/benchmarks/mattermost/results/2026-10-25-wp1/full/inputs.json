@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "mattermost",
+    "sha256": "74bcb5b9ffd86ea3700c1d486ae431dc88390cdf65169a2f0dd71b3018686aa2",
+    "files_processed": 10,
+    "symbols_created": 2259,
+    "nodes_created": 352364,
+    "edges_created": 8880,
+    "vectors_created": 2249
+  },
+  {
+    "repo": "mattermost-mobile",
+    "sha256": "06e3bfb0d945793009be4b75791c957e6b98c9bf940c51c452bc67ff42a9933e",
+    "files_processed": 12,
+    "symbols_created": 390,
+    "nodes_created": 65843,
+    "edges_created": 1693,
+    "vectors_created": 381
+  }
+]

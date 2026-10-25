@@ -1,0 +1,29 @@
+=== RUN   TestASTBatchColdTable
+2026/10/25 12:32:45 OK   20260101000001_init.sql (38.44ms)
+2026/10/25 12:32:45 OK   20260101000002_vector_hnsw.sql (9.34ms)
+2026/10/25 12:32:45 OK   20260101000003_keyword_search.sql (24.88ms)
+2026/10/25 12:32:45 OK   20260101000004_drop_age.sql (7.02ms)
+2026/10/25 12:32:45 OK   20260101000005_performance_indexes.sql (22.89ms)
+2026/10/25 12:32:45 goose: successfully migrated database to version: 20260101000005
+    ast_node_batch_test.go:59: committed 50000 nodes in 1.214741584s
+--- PASS: TestASTBatchColdTable (1.55s)
+=== RUN   TestASTBatchUpsertAndConstraints
+=== RUN   TestASTBatchUpsertAndConstraints/direct
+2026/10/25 12:32:46 OK   20260101000001_init.sql (36.79ms)
+2026/10/25 12:32:46 OK   20260101000002_vector_hnsw.sql (7.4ms)
+2026/10/25 12:32:46 OK   20260101000003_keyword_search.sql (21.35ms)
+2026/10/25 12:32:46 OK   20260101000004_drop_age.sql (8.41ms)
+2026/10/25 12:32:46 OK   20260101000005_performance_indexes.sql (17.91ms)
+2026/10/25 12:32:46 goose: successfully migrated database to version: 20260101000005
+=== RUN   TestASTBatchUpsertAndConstraints/transaction
+2026/10/25 12:32:47 OK   20260101000001_init.sql (33.5ms)
+2026/10/25 12:32:47 OK   20260101000002_vector_hnsw.sql (9.52ms)
+2026/10/25 12:32:47 OK   20260101000003_keyword_search.sql (22.99ms)
+2026/10/25 12:32:47 OK   20260101000004_drop_age.sql (6.46ms)
+2026/10/25 12:32:47 OK   20260101000005_performance_indexes.sql (16.79ms)
+2026/10/25 12:32:47 goose: successfully migrated database to version: 20260101000005
+--- PASS: TestASTBatchUpsertAndConstraints (0.55s)
+    --- PASS: TestASTBatchUpsertAndConstraints/direct (0.28s)
+    --- PASS: TestASTBatchUpsertAndConstraints/transaction (0.27s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/pkg/models	2.431s

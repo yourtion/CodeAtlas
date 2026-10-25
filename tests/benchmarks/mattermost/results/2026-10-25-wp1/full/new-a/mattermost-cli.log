@@ -1,0 +1,19 @@
+INFO: 2026/10/25 12:32:09 Starting index operation for repository: mattermost
+INFO: 2026/10/25 12:32:09 Loading parse output from: /private/tmp/codeatlas-wp1-20261025/full/new-a/parsed/mattermost.json
+INFO: 2026/10/25 12:32:10 Loaded 10 files from parse output
+INFO: 2026/10/25 12:32:10 Checking API server health...
+INFO: 2026/10/25 12:32:10 API server is healthy
+INFO: 2026/10/25 12:32:10 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: f025a8eb-5900-4fba-a8c8-de60763e9811
+Status: success
+Duration: 1m22.786666166s
+
+Files processed: 10
+Symbols created: 2259
+AST nodes created: 352364
+Run ID: 6c609254-d818-4eb5-b0a7-a06e40cc35d1
+Edges created: 8880
+Vectors created: 2249
+INFO: 2026/10/25 12:33:33 Indexing completed successfully!

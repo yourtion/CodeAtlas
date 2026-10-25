@@ -1,0 +1,74 @@
+[
+  {
+    "order": 1,
+    "variant": "fixed",
+    "database": "codeatlas_wp1_settled_1",
+    "initial_state": "new database",
+    "new_connection": true,
+    "exit_code": 0,
+    "binary_sha256": "220056cb6a0eaa1e726c7b0334b5c2bceb2f5af59bbc660efe0a4e496cf07834",
+    "input_sha256": "74bcb5b9ffd86ea3700c1d486ae431dc88390cdf65169a2f0dd71b3018686aa2",
+    "result": {
+      "committed": 0,
+      "diagnostic_force_index_plan": false,
+      "elapsed_ms": 338,
+      "file": "server/public/model/client4.go",
+      "nodes": 16000,
+      "status": "success"
+    }
+  },
+  {
+    "order": 2,
+    "variant": "original",
+    "database": "codeatlas_wp1_settled_2",
+    "initial_state": "new database",
+    "new_connection": true,
+    "exit_code": 0,
+    "binary_sha256": "a6b6d52bcd8b992aa6474419c464a88ab4ad97969155b9e6e8a8c6c64a46b3ee",
+    "input_sha256": "74bcb5b9ffd86ea3700c1d486ae431dc88390cdf65169a2f0dd71b3018686aa2",
+    "result": {
+      "committed": 0,
+      "diagnostic_force_index_plan": false,
+      "elapsed_ms": 8744,
+      "file": "server/public/model/client4.go",
+      "nodes": 16000,
+      "status": "success"
+    }
+  },
+  {
+    "order": 3,
+    "variant": "original",
+    "database": "codeatlas_wp1_settled_3",
+    "initial_state": "new database",
+    "new_connection": true,
+    "exit_code": 0,
+    "binary_sha256": "a6b6d52bcd8b992aa6474419c464a88ab4ad97969155b9e6e8a8c6c64a46b3ee",
+    "input_sha256": "74bcb5b9ffd86ea3700c1d486ae431dc88390cdf65169a2f0dd71b3018686aa2",
+    "result": {
+      "committed": 0,
+      "diagnostic_force_index_plan": false,
+      "elapsed_ms": 8848,
+      "file": "server/public/model/client4.go",
+      "nodes": 16000,
+      "status": "success"
+    }
+  },
+  {
+    "order": 4,
+    "variant": "fixed",
+    "database": "codeatlas_wp1_settled_4",
+    "initial_state": "new database",
+    "new_connection": true,
+    "exit_code": 0,
+    "binary_sha256": "220056cb6a0eaa1e726c7b0334b5c2bceb2f5af59bbc660efe0a4e496cf07834",
+    "input_sha256": "74bcb5b9ffd86ea3700c1d486ae431dc88390cdf65169a2f0dd71b3018686aa2",
+    "result": {
+      "committed": 0,
+      "diagnostic_force_index_plan": false,
+      "elapsed_ms": 357,
+      "file": "server/public/model/client4.go",
+      "nodes": 16000,
+      "status": "success"
+    }
+  }
+]

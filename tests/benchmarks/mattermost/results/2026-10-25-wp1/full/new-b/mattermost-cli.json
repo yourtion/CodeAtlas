@@ -1,0 +1,18 @@
+{
+  "database": "codeatlas_wp1_full_new_b",
+  "repo": "mattermost",
+  "exit_code": 0,
+  "elapsed_seconds": 79.477,
+  "receipt": {
+    "INFO": "2026/10/25 12:37:06 Indexing completed successfully!",
+    "Repository ID": "f025a8eb-5900-4fba-a8c8-de60763e9811",
+    "Status": "success",
+    "Duration": "1m18.167929125s",
+    "Files processed": "10",
+    "Symbols created": "2259",
+    "AST nodes created": "352364",
+    "Run ID": "3b8487b6-09f0-40af-aba8-60b8fcbd34fc",
+    "Edges created": "8880",
+    "Vectors created": "2249"
+  }
+}

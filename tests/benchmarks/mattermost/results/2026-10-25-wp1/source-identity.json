@@ -1,0 +1,26 @@
+{
+  "head_before_fix_commit": "71cc9c195214a41e083291c68ca3ab59bcf5b344",
+  "final_source_sha256": {
+    "internal/indexer/indexer.go": "20ad8478f63177ea3b7ad99518c06818c0cd3056e6fc849b9607d27ebc6fa7db",
+    "internal/indexer/observation.go": "0f795813f2a7bde1d5327301ca834ca48f4549cf969e39e41acfde4a779721ff",
+    "internal/indexer/embedder.go": "1e57ada5a120e1bdf2bdb9485e7fa7eac57196f907dc9b52b070335563250c2e",
+    "internal/api/handlers/index_handler.go": "c9b5a7a36915beddd822bee861a9c628c38399dd8313e57367e75b9ef10d44e3",
+    "pkg/models/ast_node.go": "93f2bfb49ed626203a1932ab0bdf48392c59fb1ce4714d8a5a626ffd46228468",
+    "pkg/client/api_client.go": "9d6d7660f2784d793a7b8c0324f967ee679611795ae9419ac12a9e9403ba54e8",
+    "cmd/cli/index_command.go": "c8a1a7d33dd2e4a69f0a658ee9e5119818aae905696ea048708438d380a1606b"
+  },
+  "harness_sha256": {
+    "astwrite-probe.go.txt": "fd2f7c9ee4c86b8015f1177f8f2f2a5216a2eb0e94afa76fdb4aec040bb728c6",
+    "run.py": "fea154c6d848853f6f86450bd6352e80dc601340fc3dc4367b1a40e6775c1ee5",
+    "verify_vectors.py": "49752ee1d84a9af9dc89be536cfed295605212e2ea2955ee47f9d139244982b1",
+    "database-evidence.sql": "ded0d43b56f3a3691eabcda095d08c59614a175983efae45c3e8b130e710e99a",
+    "questions.json": "2ebf9cdd3a8cbe58023ad6cd2436ca70d50ea608a6d465a128843bc2735b5321",
+    "repeat.py": "b61e06c070f9a719fbfe9d0e56d2fd52ed03d59c7398a25b52a5ec88def2e6a4",
+    "probe_ollama.py": "d6b1328971870677437e38c29941a893dff332bc81f8d4168771a24e889a5bd1",
+    "manifest.json": "3a79f749ee9f02eb7de6304481cb41b8a90542b9fce47b4d29596e5073bace3b",
+    "wp1_full.py": "2db566bcbe7590262a8db250632e78ad17b86509c9be026c3c893412b722ef17"
+  },
+  "baseline_ast_source_sha256": "af76bb6c92b06e5ef247460da7fdf8b693f5761c09dafd82f9b7e152e16aec98",
+  "fix_commit": "42da695",
+  "current_harness_after_export_fix_sha256": "1967467dd85ed00e1a695d5c4602c7a074ce47656a51705aa1a77a0f6ce6c1bc"
+}

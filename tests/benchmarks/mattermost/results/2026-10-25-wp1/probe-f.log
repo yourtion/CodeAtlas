@@ -1,0 +1,7 @@
+2026/10/25 12:30:29 OK   20260101000001_init.sql (30.05ms)
+2026/10/25 12:30:29 OK   20260101000002_vector_hnsw.sql (2.68ms)
+2026/10/25 12:30:29 OK   20260101000003_keyword_search.sql (16.62ms)
+2026/10/25 12:30:29 OK   20260101000004_drop_age.sql (3.18ms)
+2026/10/25 12:30:29 OK   20260101000005_performance_indexes.sql (11.27ms)
+2026/10/25 12:30:29 goose: successfully migrated database to version: 20260101000005
+{"committed":0,"diagnostic_force_index_plan":false,"elapsed_ms":737,"file":"server/public/model/client4.go","nodes":32000,"status":"success"}

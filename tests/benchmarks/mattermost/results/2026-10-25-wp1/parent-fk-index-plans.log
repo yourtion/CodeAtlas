@@ -1,0 +1,33 @@
+Default settings, probe-g (1000-row first statement); bound parameters suppressed.
+
+2026-10-25 04:34:28.538 UTC [4152] LOG:  duration: 0.001 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.27..8.30 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=4
+	  ->  Index Scan using ast_nodes_pkey on ast_nodes x  (cost=0.27..8.29 rows=1 width=10) (actual rows=1 loops=1)
+	        Index Cond: (node_id = $1)
+	        Buffers: shared hit=3
+
+2026-10-25 04:34:28.538 UTC [4152] LOG:  duration: 0.002 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.27..8.30 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=4
+	  ->  Index Scan using ast_nodes_pkey on ast_nodes x  (cost=0.27..8.29 rows=1 width=10) (actual rows=1 loops=1)
+	        Index Cond: (node_id = $1)
+	        Buffers: shared hit=3
+
+2026-10-25 04:34:28.538 UTC [4152] LOG:  duration: 0.001 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.27..8.30 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=4
+	  ->  Index Scan using ast_nodes_pkey on ast_nodes x  (cost=0.27..8.29 rows=1 width=10) (actual rows=1 loops=1)
+	        Index Cond: (node_id = $1)
+	        Buffers: shared hit=3
+
+2026-10-25 04:34:28.538 UTC [4152] LOG:  duration: 0.001 ms  plan:
+	Query Text: SELECT 1 FROM ONLY "public"."ast_nodes" x WHERE "node_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+	LockRows  (cost=0.27..8.30 rows=1 width=10) (actual rows=1 loops=1)
+	  Buffers: shared hit=4
+	  ->  Index Scan using ast_nodes_pkey on ast_nodes x  (cost=0.27..8.29 rows=1 width=10) (actual rows=1 loops=1)
+	        Index Cond: (node_id = $1)
+	        Buffers: shared hit=3

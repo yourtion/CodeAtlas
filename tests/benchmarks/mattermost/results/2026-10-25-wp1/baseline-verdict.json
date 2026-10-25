@@ -1,0 +1,10 @@
+{
+  "outcome": "client_timeout",
+  "final_http_status": null,
+  "informational_http_status": 100,
+  "last_observed_stage": "ast_write",
+  "elapsed_seconds": 900.063,
+  "structures_committed": false,
+  "embedding_started": false,
+  "source": "baseline-result.json, baseline-after-timeout.json, fk-statistics-final.json"
+}

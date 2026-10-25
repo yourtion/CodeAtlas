@@ -1,0 +1,37 @@
+INFO: 2026/10/25 12:20:41 Loading configuration...
+INFO: 2026/10/25 12:20:41 Configuration loaded api_port=18091 api_host=127.0.0.1 db_host=127.0.0.1 db_port=55441 db_name=codeatlas_wp1_baseline
+INFO: 2026/10/25 12:20:41 Connecting to database...
+INFO: 2026/10/25 12:20:41 Database connection established db_host=127.0.0.1 db_name=codeatlas_wp1_baseline
+INFO: 2026/10/25 12:20:41 Initializing database schema...
+2026/10/25 12:20:42 OK   20260101000001_init.sql (28.7ms)
+2026/10/25 12:20:42 OK   20260101000002_vector_hnsw.sql (2.06ms)
+2026/10/25 12:20:42 OK   20260101000003_keyword_search.sql (16.65ms)
+2026/10/25 12:20:42 OK   20260101000004_drop_age.sql (2.12ms)
+2026/10/25 12:20:42 OK   20260101000005_performance_indexes.sql (11.07ms)
+2026/10/25 12:20:42 goose: successfully migrated database to version: 20260101000005
+INFO: 2026/10/25 12:20:42 Database schema initialized successfully
+INFO: 2026/10/25 12:20:42 Database health check passed
+INFO: 2026/10/25 12:20:42 Database statistics repositories=0 files=0 symbols=0 edges=0
+INFO: 2026/10/25 12:20:42 Server configuration auth_enabled=false cors_origins=[*] auth_tokens_count=0 embedder_backend=openai embedder_model=qwen3-embedding:0.6b
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] GET    /health                   --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).healthCheck-fm (6 handlers)
+[GIN-debug] POST   /api/v1/index             --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*IndexHandler).Index-fm (6 handlers)
+[GIN-debug] GET    /api/v1/repositories      --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RepositoryHandler).GetAll-fm (6 handlers)
+[GIN-debug] GET    /api/v1/repositories/:id  --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RepositoryHandler).GetByID-fm (6 handlers)
+[GIN-debug] POST   /api/v1/repositories      --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).createRepository-fm (6 handlers)
+[GIN-debug] POST   /api/v1/search            --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*SearchHandler).Search-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/callers --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetCallers-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/callees --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetCallees-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/dependencies --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetDependencies-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/transitive-callers --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetTransitiveCallers-fm (6 handlers)
+[GIN-debug] GET    /api/v1/symbols/:id/transitive-callees --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetTransitiveCallees-fm (6 handlers)
+[GIN-debug] GET    /api/v1/files/:id/symbols --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*RelationshipHandler).GetFileSymbols-fm (6 handlers)
+[GIN-debug] POST   /api/v1/files             --> github.com/yourtionguo/CodeAtlas/internal/api.(*Server).createFile-fm (6 handlers)
+[GIN-debug] POST   /api/v1/qa                --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*QAHandler).Ask-fm (6 handlers)
+[GIN-debug] GET    /api/v1/qa/chunks         --> github.com/yourtionguo/CodeAtlas/internal/api/handlers.(*QAHandler).GetChunks-fm (6 handlers)
+INFO: 2026/10/25 12:20:42 Starting CodeAtlas API server address=127.0.0.1:18091 port=18091 host=127.0.0.1
+INFO: 2026/10/25 12:20:57 HTTP request method=GET path=/health status=200 latency=72.917µs client_ip=127.0.0.1
+WARN: 2026/10/25 12:36:01 HTTP request client error method=POST path=/api/v1/index status=400 latency=15m0.011979458s client_ip=127.0.0.1

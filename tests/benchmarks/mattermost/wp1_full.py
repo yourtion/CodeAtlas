@@ -118,7 +118,8 @@ def verify_database(args, directory, database, suffix=""):
     result = subprocess.run(command, input=(HERE / "database-evidence.sql").read_text(), capture_output=True, text=True, check=True)
     evidence = json.loads(result.stdout)
     assert (evidence["files"], evidence["symbols"], evidence["ast_nodes"], evidence["edges"], evidence["vector_stats"]["rows"]) == (23, 2649, 418207, 10573, 2630), evidence.keys()
-    write_json(directory / ("database-evidence" + suffix + ".json"), evidence)
+    archive_suffix = suffix or "-initial"
+    write_json(directory / ("database-evidence" + archive_suffix + ".json"), evidence)
     write_json(directory / "database-evidence.json", evidence)
     with (directory / ("verify-vectors" + suffix + ".log")).open("w") as log:
         subprocess.run(["python3", str(HERE / "verify_vectors.py"), "--work-dir", str(directory)], stdout=log, stderr=subprocess.STDOUT, check=True)

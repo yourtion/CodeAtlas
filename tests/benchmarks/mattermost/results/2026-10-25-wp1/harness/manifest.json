@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "purpose": "Exploratory task-context baseline; complete selected files, not a full-repository benchmark",
+  "codeatlas_commit": "eb4e7cc139f148cb61c1bf56d9abeb0723e833b9",
+  "compatibility": "Static evidence snapshots; runtime compatibility of the two upstream revisions has not been verified",
+  "repositories": [
+    {
+      "name": "mattermost",
+      "url": "https://github.com/mattermost/mattermost",
+      "commit": "5e4e72fb34096b064351be7f1dc7e4d66e24fd42",
+      "repo_id": "f025a8eb-5900-4fba-a8c8-de60763e9811",
+      "files": [
+        "webapp/platform/client/src/client4.ts",
+        "server/channels/api4/post.go",
+        "server/channels/api4/api.go",
+        "server/public/model/post.go",
+        "api/v4/source/posts.yaml",
+        "server/channels/api4/channel.go",
+        "server/channels/api4/user.go",
+        "server/channels/api4/reaction.go",
+        "server/channels/api4/scheduled_post.go",
+        "server/channels/app/post.go",
+        "server/public/model/client4.go",
+        "api/v4/source/channels.yaml",
+        "api/v4/source/users.yaml",
+        "README.md",
+        "LICENSE.txt"
+      ]
+    },
+    {
+      "name": "mattermost-mobile",
+      "url": "https://github.com/mattermost/mattermost-mobile",
+      "commit": "9ccfa0ebe9fc443f78dbc9c1c4120b02b51286a4",
+      "repo_id": "613e243f-f26c-4fe7-a56f-645143832c62",
+      "files": [
+        "app/client/rest/posts.ts",
+        "app/client/rest/base.ts",
+        "app/client/rest/tracking.ts",
+        "app/actions/remote/post.ts",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Posts.swift",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network.swift",
+        "app/client/rest/channels.ts",
+        "app/client/rest/users.ts",
+        "app/client/rest/files.ts",
+        "app/actions/remote/channel.ts",
+        "app/actions/remote/user.ts",
+        "ios/Gekidou/Sources/Gekidou/Networking/Network+Users.swift",
+        "README.md",
+        "LICENSE.txt"
+      ]
+    }
+  ]
+}

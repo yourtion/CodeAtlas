@@ -1,0 +1,89 @@
+{
+  "start_head": "b02825da8e5215a05900cee472cd8f3b6e2c0c86",
+  "observation_commit": "71cc9c1",
+  "system": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "go": "go version go1.25.7 darwin/arm64",
+  "database": {
+    "container": "codeatlas-wp1-20261025",
+    "image": "codeatlas-db:latest",
+    "image_id": "02195a5d846c",
+    "postgres_version": "17.11",
+    "pgvector_version": "0.8.6",
+    "port": 55441,
+    "instrumentation": {
+      "pg_stat_statements.track": "all",
+      "track_io_timing": true
+    },
+    "resources": {
+      "Memory": 0,
+      "NanoCpus": 0,
+      "CpuQuota": 0,
+      "CpuPeriod": 0,
+      "CpusetCpus": "",
+      "MemorySwap": 0
+    }
+  },
+  "docker": {
+    "ServerVersion": "29.8.2",
+    "NCPU": 4,
+    "MemTotal": 4107141120,
+    "OperatingSystem": "Docker Desktop",
+    "Architecture": "aarch64"
+  },
+  "embedding": {
+    "endpoint": "http://127.0.0.1:11434/v1/embeddings",
+    "model": {
+      "name": "qwen3-embedding:0.6b",
+      "model": "qwen3-embedding:0.6b",
+      "modified_at": "2026-07-07T22:39:47.065456618+08:00",
+      "size": 639150858,
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "details": {
+        "parent_model": "/Users/ollama/.ollama/models/blobs/sha256-06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "595.78M",
+        "quantization_level": "Q8_0",
+        "context_length": 32768,
+        "embedding_length": 1024
+      },
+      "capabilities": [
+        "embedding"
+      ]
+    },
+    "ollama_version": {
+      "version": "0.34.0"
+    },
+    "dimensions": 1024,
+    "batch_size": 50,
+    "timeout": "120s",
+    "max_retries": 0
+  },
+  "full_regression": {
+    "request_timeout_seconds": 900,
+    "ast_omitted": false,
+    "fake_vectors": false,
+    "databases": [
+      "codeatlas_wp1_baseline",
+      "codeatlas_wp1_full_new_a",
+      "codeatlas_wp1_full_new_b"
+    ],
+    "initial_state": "independent new databases in one dedicated existing instance; not independent new instances",
+    "order": [
+      "mattermost -> mobile",
+      "same-content HTTP reindex of both",
+      "mobile -> mattermost"
+    ]
+  },
+  "measurement_limits": [
+    "Initial exploratory probes/full replay overlapped Go tests or other runs; timings are observations, not fixed-resource SLOs.",
+    "controlled-final repeats ran after full regression and tests completed; four independent new databases, exchanged order, new connection each invocation.",
+    "Full success regression binary predates only final failure-response compatibility fields and late-cancellation diagnostics; those failure-only changes were verified with targeted tests afterward.",
+    "No memory peak or production SLO claimed. Historical CA-02 rollback/TRUNCATE timing differences were not fully attributed.",
+    "Initial SQL export for new-a was overwritten by same-content reindex; its independent initial vector checks/responses remain. Current harness preserves an additional -initial export; as-run harness snapshot is kept unchanged."
+  ],
+  "cleanup": "All dedicated APIs and the labeled disposable database container are removed after evidence export; frozen source/parse inputs remain in their original temporary directory."
+}

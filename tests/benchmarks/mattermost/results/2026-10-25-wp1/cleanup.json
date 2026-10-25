@@ -1,0 +1,14 @@
+{
+  "time_utc": "2026-10-25T04:44:14.358817+00:00",
+  "apis_terminated": [
+    {
+      "executable": "api-baseline",
+      "pid": 74124
+    }
+  ],
+  "container": "codeatlas-wp1-20261025",
+  "container_removed": true,
+  "anonymous_volumes_removed": true,
+  "retained_frozen_inputs": "/private/tmp/codeatlas-mattermost-20261024-ollama",
+  "other_containers_modified": false
+}

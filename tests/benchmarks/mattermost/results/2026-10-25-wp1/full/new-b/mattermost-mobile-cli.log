@@ -1,0 +1,19 @@
+INFO: 2026/10/25 12:35:33 Starting index operation for repository: mattermost-mobile
+INFO: 2026/10/25 12:35:33 Loading parse output from: /private/tmp/codeatlas-wp1-20261025/full/new-b/parsed/mattermost-mobile.json
+INFO: 2026/10/25 12:35:33 Loaded 12 files from parse output
+INFO: 2026/10/25 12:35:33 Checking API server health...
+INFO: 2026/10/25 12:35:33 API server is healthy
+INFO: 2026/10/25 12:35:33 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: 613e243f-f26c-4fe7-a56f-645143832c62
+Status: success
+Duration: 13.274971417s
+
+Files processed: 12
+Symbols created: 390
+AST nodes created: 65843
+Run ID: dab6cb02-084e-405a-b23b-a6fe1e900b3b
+Edges created: 1693
+Vectors created: 381
+INFO: 2026/10/25 12:35:46 Indexing completed successfully!

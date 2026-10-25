@@ -1,0 +1,6 @@
+{
+  "transport_exit_code": 28,
+  "curl_http_code": "100",
+  "elapsed_seconds": 900.063,
+  "transport_error": "curl: (28) Operation timed out after 900001 milliseconds with 0 bytes received\n"
+}

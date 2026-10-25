@@ -1,0 +1,2878 @@
+=== RUN   TestConfigurationLoading
+=== RUN   TestConfigurationLoading/default_configuration
+=== RUN   TestConfigurationLoading/custom_API_port
+=== RUN   TestConfigurationLoading/with_authentication
+--- PASS: TestConfigurationLoading (0.00s)
+    --- PASS: TestConfigurationLoading/default_configuration (0.00s)
+    --- PASS: TestConfigurationLoading/custom_API_port (0.00s)
+    --- PASS: TestConfigurationLoading/with_authentication (0.00s)
+=== RUN   TestDatabaseConnection
+    main_test.go:120: Skipping database connection test in short mode
+--- SKIP: TestDatabaseConnection (0.00s)
+=== RUN   TestDatabaseSchemaInitialization
+    main_test.go:152: Skipping database schema initialization test in short mode
+--- SKIP: TestDatabaseSchemaInitialization (0.00s)
+=== RUN   TestDatabaseHealthCheck
+    main_test.go:213: Skipping database health check test in short mode
+--- SKIP: TestDatabaseHealthCheck (0.00s)
+=== RUN   TestDatabaseStatistics
+    main_test.go:246: Skipping database statistics test in short mode
+--- SKIP: TestDatabaseStatistics (0.00s)
+=== RUN   TestVerboseFlag
+=== RUN   TestVerboseFlag/no_verbose_flag
+=== RUN   TestVerboseFlag/short_verbose_flag
+=== RUN   TestVerboseFlag/long_verbose_flag
+=== RUN   TestVerboseFlag/verbose_flag_with_other_args
+--- PASS: TestVerboseFlag (0.00s)
+    --- PASS: TestVerboseFlag/no_verbose_flag (0.00s)
+    --- PASS: TestVerboseFlag/short_verbose_flag (0.00s)
+    --- PASS: TestVerboseFlag/long_verbose_flag (0.00s)
+    --- PASS: TestVerboseFlag/verbose_flag_with_other_args (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/cmd/api	(cached)
+=== RUN   TestExecuteAsk_DefaultPromptToStdout
+--- PASS: TestExecuteAsk_DefaultPromptToStdout (0.00s)
+=== RUN   TestExecuteAsk_OutputFile
+--- PASS: TestExecuteAsk_OutputFile (0.00s)
+=== RUN   TestExecuteAsk_JSONOutput
+--- PASS: TestExecuteAsk_JSONOutput (0.00s)
+=== RUN   TestExecuteAsk_RepoRepeatable
+--- PASS: TestExecuteAsk_RepoRepeatable (0.00s)
+=== RUN   TestExecuteAsk_RepoAlias
+--- PASS: TestExecuteAsk_RepoAlias (0.00s)
+=== RUN   TestCreateEvalCommand_Flags
+--- PASS: TestCreateEvalCommand_Flags (0.00s)
+=== RUN   TestCreateEvalCommand_HasAction
+--- PASS: TestCreateEvalCommand_HasAction (0.00s)
+=== RUN   TestRenderImpactTree_GroupsByDepth
+--- PASS: TestRenderImpactTree_GroupsByDepth (0.00s)
+=== RUN   TestRenderImpactTree_CallersDirection
+--- PASS: TestRenderImpactTree_CallersDirection (0.00s)
+=== RUN   TestRenderImpactTree_EmptyResponse
+--- PASS: TestRenderImpactTree_EmptyResponse (0.00s)
+=== RUN   TestRenderImpactTree_SkipsMissingDepthLayers
+--- PASS: TestRenderImpactTree_SkipsMissingDepthLayers (0.00s)
+=== RUN   TestPrintSummary
+--- PASS: TestPrintSummary (0.00s)
+=== RUN   TestErrorCollectionInPipeline
+    parse_command_error_test.go:175: Parse command completed with graceful error handling
+--- PASS: TestErrorCollectionInPipeline (0.01s)
+=== RUN   TestVerboseLogging
+    parse_command_error_test.go:233: Verbose logging test passed
+--- PASS: TestVerboseLogging (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/cmd/cli	(cached)
+=== RUN   TestSetupRouter
+--- PASS: TestSetupRouter (0.00s)
+=== RUN   TestHealthCheck
+--- PASS: TestHealthCheck (0.00s)
+=== RUN   TestHealthCheck_WithAuth
+INFO: 2026/10/25 12:40:52 HTTP request method=GET path=/health status=200 latency=110.458µs client_ip=192.0.2.1
+--- PASS: TestHealthCheck_WithAuth (0.00s)
+=== RUN   TestCORSHeaders
+INFO: 2026/10/25 12:40:52 HTTP request method=GET path=/health status=200 latency=7.375µs client_ip=192.0.2.1
+--- PASS: TestCORSHeaders (0.00s)
+=== RUN   TestAuthProtectedEndpoint
+WARN: 2026/10/25 12:40:52 HTTP request client error method=GET path=/api/v1/repositories status=401 latency=5.625µs client_ip=192.0.2.1
+--- PASS: TestAuthProtectedEndpoint (0.01s)
+=== RUN   TestNewServer_DefaultConfig
+--- PASS: TestNewServer_DefaultConfig (0.00s)
+=== RUN   TestNewServer_CustomConfig
+--- PASS: TestNewServer_CustomConfig (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/api	0.604s
+=== RUN   TestIndexFailureReceipts
+    index_failure_integration_test.go:17: requires PostgreSQL
+--- SKIP: TestIndexFailureReceipts (0.00s)
+=== RUN   TestIndexHandler_Index_InvalidRequest
+=== RUN   TestIndexHandler_Index_InvalidRequest/empty_request_body
+2026/10/25 12:40:52 INFO index_stage run_id=45c0bca4-ced8-465e-b207-8541d3d25b5a repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 12:40:52 INFO index_stage run_id=45c0bca4-ced8-465e-b207-8541d3d25b5a repo_id="" stage=decode status=failed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+=== RUN   TestIndexHandler_Index_InvalidRequest/missing_repo_name
+2026/10/25 12:40:52 INFO index_stage run_id=2a1bb2aa-67ab-4e41-be89-940f9ee15609 repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 12:40:52 INFO index_stage run_id=2a1bb2aa-67ab-4e41-be89-940f9ee15609 repo_id="" stage=decode status=failed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+=== RUN   TestIndexHandler_Index_InvalidRequest/missing_parse_output
+2026/10/25 12:40:52 INFO index_stage run_id=5696a1bd-11d8-4bec-9786-3062b0bfa453 repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 12:40:52 INFO index_stage run_id=5696a1bd-11d8-4bec-9786-3062b0bfa453 repo_id="" stage=decode status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+=== RUN   TestIndexHandler_Index_InvalidRequest/empty_files_in_parse_output
+2026/10/25 12:40:52 INFO index_stage run_id=01b63791-7cfb-49f8-bfba-7121172edd01 repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 12:40:52 INFO index_stage run_id=01b63791-7cfb-49f8-bfba-7121172edd01 repo_id="" stage=decode status=completed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+=== RUN   TestIndexHandler_Index_InvalidRequest/invalid_json
+2026/10/25 12:40:52 INFO index_stage run_id=25618577-5c2a-486c-bc32-84fb86e869cc repo_id="" stage=decode status=started elapsed_ms=0 processed=0 committed=0 total=1 unit=requests
+2026/10/25 12:40:52 INFO index_stage run_id=25618577-5c2a-486c-bc32-84fb86e869cc repo_id="" stage=decode status=failed elapsed_ms=0 processed=1 committed=0 total=1 unit=requests
+--- PASS: TestIndexHandler_Index_InvalidRequest (0.00s)
+    --- PASS: TestIndexHandler_Index_InvalidRequest/empty_request_body (0.00s)
+    --- PASS: TestIndexHandler_Index_InvalidRequest/missing_repo_name (0.00s)
+    --- PASS: TestIndexHandler_Index_InvalidRequest/missing_parse_output (0.00s)
+    --- PASS: TestIndexHandler_Index_InvalidRequest/empty_files_in_parse_output (0.00s)
+    --- PASS: TestIndexHandler_Index_InvalidRequest/invalid_json (0.00s)
+=== RUN   TestIndexRequest_Validation
+=== RUN   TestIndexRequest_Validation/valid_request_with_all_fields
+=== RUN   TestIndexRequest_Validation/valid_request_with_minimal_fields
+--- PASS: TestIndexRequest_Validation (0.00s)
+    --- PASS: TestIndexRequest_Validation/valid_request_with_all_fields (0.00s)
+    --- PASS: TestIndexRequest_Validation/valid_request_with_minimal_fields (0.00s)
+=== RUN   TestIndexOptions_Defaults
+--- PASS: TestIndexOptions_Defaults (0.00s)
+=== RUN   TestConvertIndexErrors
+--- PASS: TestConvertIndexErrors (0.00s)
+=== RUN   TestNewIndexHandler
+--- PASS: TestNewIndexHandler (0.00s)
+=== RUN   TestIndexRequest_DefaultValues
+--- PASS: TestIndexRequest_DefaultValues (0.00s)
+=== RUN   TestIndexResponse_Structure
+--- PASS: TestIndexResponse_Structure (0.00s)
+=== RUN   TestIndexError_Structure
+--- PASS: TestIndexError_Structure (0.00s)
+=== RUN   TestEmbedderConfig_Structure
+--- PASS: TestEmbedderConfig_Structure (0.00s)
+=== RUN   TestQAHandler_Ask_EmptyQuery_400
+--- PASS: TestQAHandler_Ask_EmptyQuery_400 (0.00s)
+=== RUN   TestQAHandler_Ask_OK_200
+--- PASS: TestQAHandler_Ask_OK_200 (0.00s)
+=== RUN   TestQAHandler_Ask_TristateExpand
+=== RUN   TestQAHandler_Ask_TristateExpand/omitted_defaults_to_true
+=== RUN   TestQAHandler_Ask_TristateExpand/explicit_false_propagates
+=== RUN   TestQAHandler_Ask_TristateExpand/explicit_true_propagates
+--- PASS: TestQAHandler_Ask_TristateExpand (0.00s)
+    --- PASS: TestQAHandler_Ask_TristateExpand/omitted_defaults_to_true (0.00s)
+    --- PASS: TestQAHandler_Ask_TristateExpand/explicit_false_propagates (0.00s)
+    --- PASS: TestQAHandler_Ask_TristateExpand/explicit_true_propagates (0.00s)
+=== RUN   TestQAHandler_GetChunks_EmptyIDs_400
+--- PASS: TestQAHandler_GetChunks_EmptyIDs_400 (0.00s)
+=== RUN   TestQAHandler_GetChunks_TooManyIDs_400
+--- PASS: TestQAHandler_GetChunks_TooManyIDs_400 (0.00s)
+=== RUN   TestQAHandler_Ask_ServiceError_500
+--- PASS: TestQAHandler_Ask_ServiceError_500 (0.00s)
+=== RUN   TestQAHandler_Ask_FieldPassThrough
+--- PASS: TestQAHandler_Ask_FieldPassThrough (0.00s)
+=== RUN   TestRelationshipHandler_GetCallers_InvalidRequest
+=== RUN   TestRelationshipHandler_GetCallers_InvalidRequest/empty_symbol_ID
+--- PASS: TestRelationshipHandler_GetCallers_InvalidRequest (0.00s)
+    --- PASS: TestRelationshipHandler_GetCallers_InvalidRequest/empty_symbol_ID (0.00s)
+=== RUN   TestRelationshipHandler_GetCallees_InvalidRequest
+=== RUN   TestRelationshipHandler_GetCallees_InvalidRequest/empty_symbol_ID
+--- PASS: TestRelationshipHandler_GetCallees_InvalidRequest (0.00s)
+    --- PASS: TestRelationshipHandler_GetCallees_InvalidRequest/empty_symbol_ID (0.00s)
+=== RUN   TestRelationshipHandler_GetDependencies_InvalidRequest
+=== RUN   TestRelationshipHandler_GetDependencies_InvalidRequest/empty_symbol_ID
+--- PASS: TestRelationshipHandler_GetDependencies_InvalidRequest (0.00s)
+    --- PASS: TestRelationshipHandler_GetDependencies_InvalidRequest/empty_symbol_ID (0.00s)
+=== RUN   TestRelationshipHandler_GetFileSymbols_InvalidRequest
+=== RUN   TestRelationshipHandler_GetFileSymbols_InvalidRequest/empty_file_ID
+--- PASS: TestRelationshipHandler_GetFileSymbols_InvalidRequest (0.00s)
+    --- PASS: TestRelationshipHandler_GetFileSymbols_InvalidRequest/empty_file_ID (0.00s)
+=== RUN   TestRelationshipResponse_Structure
+--- PASS: TestRelationshipResponse_Structure (0.00s)
+=== RUN   TestDependencyResponse_Structure
+--- PASS: TestDependencyResponse_Structure (0.00s)
+=== RUN   TestSymbolsResponse_Structure
+--- PASS: TestSymbolsResponse_Structure (0.00s)
+=== RUN   TestRelationshipHandler_GetTransitiveCallees_InvalidRequest
+--- PASS: TestRelationshipHandler_GetTransitiveCallees_InvalidRequest (0.00s)
+=== RUN   TestRelationshipHandler_GetTransitiveCallers_InvalidRequest
+--- PASS: TestRelationshipHandler_GetTransitiveCallers_InvalidRequest (0.00s)
+=== RUN   TestParseDepthParam
+=== RUN   TestParseDepthParam/missing_uses_default
+=== RUN   TestParseDepthParam/valid_depth
+=== RUN   TestParseDepthParam/zero_falls_back_to_default
+=== RUN   TestParseDepthParam/negative_falls_back_to_default
+=== RUN   TestParseDepthParam/invalid_falls_back_to_default
+=== RUN   TestParseDepthParam/at_cap_is_allowed
+=== RUN   TestParseDepthParam/over_cap_is_clamped_(DoS_guard)
+=== RUN   TestParseDepthParam/huge_value_is_clamped
+--- PASS: TestParseDepthParam (0.00s)
+    --- PASS: TestParseDepthParam/missing_uses_default (0.00s)
+    --- PASS: TestParseDepthParam/valid_depth (0.00s)
+    --- PASS: TestParseDepthParam/zero_falls_back_to_default (0.00s)
+    --- PASS: TestParseDepthParam/negative_falls_back_to_default (0.00s)
+    --- PASS: TestParseDepthParam/invalid_falls_back_to_default (0.00s)
+    --- PASS: TestParseDepthParam/at_cap_is_allowed (0.00s)
+    --- PASS: TestParseDepthParam/over_cap_is_clamped_(DoS_guard) (0.00s)
+    --- PASS: TestParseDepthParam/huge_value_is_clamped (0.00s)
+=== RUN   TestRepositoryHandler_GetByID_InvalidID
+=== RUN   TestRepositoryHandler_GetByID_InvalidID/empty_repository_ID
+--- PASS: TestRepositoryHandler_GetByID_InvalidID (0.00s)
+    --- PASS: TestRepositoryHandler_GetByID_InvalidID/empty_repository_ID (0.00s)
+=== RUN   TestRepositoryResponse_Structure
+--- PASS: TestRepositoryResponse_Structure (0.00s)
+=== RUN   TestListRepositoriesResponse_Structure
+--- PASS: TestListRepositoriesResponse_Structure (0.00s)
+=== RUN   TestNewRepositoryHandler
+--- PASS: TestNewRepositoryHandler (0.00s)
+=== RUN   TestRepositoryResponse_JSONSerialization
+--- PASS: TestRepositoryResponse_JSONSerialization (0.00s)
+=== RUN   TestListRepositoriesResponse_EmptyList
+--- PASS: TestListRepositoriesResponse_EmptyList (0.00s)
+=== RUN   TestRepositoryResponse_OptionalFields
+--- PASS: TestRepositoryResponse_OptionalFields (0.00s)
+=== RUN   TestSearchHandler_Search_InvalidRequest
+=== RUN   TestSearchHandler_Search_InvalidRequest/empty_request_body
+=== RUN   TestSearchHandler_Search_InvalidRequest/missing_query
+=== RUN   TestSearchHandler_Search_InvalidRequest/invalid_json
+--- PASS: TestSearchHandler_Search_InvalidRequest (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidRequest/empty_request_body (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidRequest/missing_query (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidRequest/invalid_json (0.00s)
+=== RUN   TestSearchRequest_Validation
+=== RUN   TestSearchRequest_Validation/valid_request_with_all_fields
+=== RUN   TestSearchRequest_Validation/valid_request_with_minimal_fields
+=== RUN   TestSearchRequest_Validation/invalid_request_-_missing_query
+=== RUN   TestSearchRequest_Validation/valid_request_with_filters
+--- PASS: TestSearchRequest_Validation (0.00s)
+    --- PASS: TestSearchRequest_Validation/valid_request_with_all_fields (0.00s)
+    --- PASS: TestSearchRequest_Validation/valid_request_with_minimal_fields (0.00s)
+    --- PASS: TestSearchRequest_Validation/invalid_request_-_missing_query (0.00s)
+    --- PASS: TestSearchRequest_Validation/valid_request_with_filters (0.00s)
+=== RUN   TestSearchRequest_DefaultLimit
+--- PASS: TestSearchRequest_DefaultLimit (0.00s)
+=== RUN   TestSearchResponse_Structure
+--- PASS: TestSearchResponse_Structure (0.00s)
+=== RUN   TestSearchHandler_Search_InvalidMode
+=== RUN   TestSearchHandler_Search_InvalidMode/typo_mode
+=== RUN   TestSearchHandler_Search_InvalidMode/empty-ish_mode
+=== RUN   TestSearchHandler_Search_InvalidMode/case_sensitive
+--- PASS: TestSearchHandler_Search_InvalidMode (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidMode/typo_mode (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidMode/empty-ish_mode (0.00s)
+    --- PASS: TestSearchHandler_Search_InvalidMode/case_sensitive (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/api/handlers	0.565s
+=== RUN   TestAuth_Disabled
+--- PASS: TestAuth_Disabled (0.00s)
+=== RUN   TestAuth_HealthCheckBypass
+--- PASS: TestAuth_HealthCheckBypass (0.00s)
+=== RUN   TestAuth_MissingHeader
+--- PASS: TestAuth_MissingHeader (0.00s)
+=== RUN   TestAuth_InvalidFormat
+--- PASS: TestAuth_InvalidFormat (0.00s)
+=== RUN   TestAuth_InvalidToken
+--- PASS: TestAuth_InvalidToken (0.00s)
+=== RUN   TestAuth_ValidToken
+--- PASS: TestAuth_ValidToken (0.00s)
+=== RUN   TestNewAuthConfig
+--- PASS: TestNewAuthConfig (0.00s)
+=== RUN   TestCORS_AllowAll
+--- PASS: TestCORS_AllowAll (0.00s)
+=== RUN   TestCORS_SpecificOrigin
+--- PASS: TestCORS_SpecificOrigin (0.00s)
+=== RUN   TestCORS_DisallowedOrigin
+--- PASS: TestCORS_DisallowedOrigin (0.00s)
+=== RUN   TestCORS_PreflightRequest
+--- PASS: TestCORS_PreflightRequest (0.00s)
+=== RUN   TestNewCORSConfig
+--- PASS: TestNewCORSConfig (0.00s)
+=== RUN   TestNewCORSConfig_Wildcard
+--- PASS: TestNewCORSConfig_Wildcard (0.00s)
+=== RUN   TestLogging_Success
+--- PASS: TestLogging_Success (0.00s)
+=== RUN   TestLogging_WithQuery
+--- PASS: TestLogging_WithQuery (0.00s)
+=== RUN   TestLogging_ClientError
+--- PASS: TestLogging_ClientError (0.00s)
+=== RUN   TestLogging_ServerError
+--- PASS: TestLogging_ServerError (0.00s)
+=== RUN   TestLogging_WithError
+--- PASS: TestLogging_WithError (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/api/middleware	(cached)
+=== RUN   TestLoadConfig
+=== RUN   TestLoadConfig/defaults
+=== RUN   TestLoadConfig/custom_values
+--- PASS: TestLoadConfig (0.00s)
+    --- PASS: TestLoadConfig/defaults (0.00s)
+    --- PASS: TestLoadConfig/custom_values (0.00s)
+=== RUN   TestDatabaseConfigValidation
+=== RUN   TestDatabaseConfigValidation/valid_config
+=== RUN   TestDatabaseConfigValidation/empty_host
+=== RUN   TestDatabaseConfigValidation/invalid_port
+=== RUN   TestDatabaseConfigValidation/empty_user
+=== RUN   TestDatabaseConfigValidation/idle_exceeds_max
+--- PASS: TestDatabaseConfigValidation (0.00s)
+    --- PASS: TestDatabaseConfigValidation/valid_config (0.00s)
+    --- PASS: TestDatabaseConfigValidation/empty_host (0.00s)
+    --- PASS: TestDatabaseConfigValidation/invalid_port (0.00s)
+    --- PASS: TestDatabaseConfigValidation/empty_user (0.00s)
+    --- PASS: TestDatabaseConfigValidation/idle_exceeds_max (0.00s)
+=== RUN   TestAPIConfigValidation
+=== RUN   TestAPIConfigValidation/valid_config
+=== RUN   TestAPIConfigValidation/valid_with_auth
+=== RUN   TestAPIConfigValidation/invalid_port
+=== RUN   TestAPIConfigValidation/auth_without_tokens
+--- PASS: TestAPIConfigValidation (0.00s)
+    --- PASS: TestAPIConfigValidation/valid_config (0.00s)
+    --- PASS: TestAPIConfigValidation/valid_with_auth (0.00s)
+    --- PASS: TestAPIConfigValidation/invalid_port (0.00s)
+    --- PASS: TestAPIConfigValidation/auth_without_tokens (0.00s)
+=== RUN   TestIndexerConfigValidation
+=== RUN   TestIndexerConfigValidation/valid_config
+=== RUN   TestIndexerConfigValidation/invalid_batch_size
+=== RUN   TestIndexerConfigValidation/invalid_worker_count
+--- PASS: TestIndexerConfigValidation (0.00s)
+    --- PASS: TestIndexerConfigValidation/valid_config (0.00s)
+    --- PASS: TestIndexerConfigValidation/invalid_batch_size (0.00s)
+    --- PASS: TestIndexerConfigValidation/invalid_worker_count (0.00s)
+=== RUN   TestEmbedderConfigValidation
+=== RUN   TestEmbedderConfigValidation/valid_config
+=== RUN   TestEmbedderConfigValidation/skip_vectors
+=== RUN   TestEmbedderConfigValidation/invalid_backend
+=== RUN   TestEmbedderConfigValidation/empty_endpoint
+--- PASS: TestEmbedderConfigValidation (0.00s)
+    --- PASS: TestEmbedderConfigValidation/valid_config (0.00s)
+    --- PASS: TestEmbedderConfigValidation/skip_vectors (0.00s)
+    --- PASS: TestEmbedderConfigValidation/invalid_backend (0.00s)
+    --- PASS: TestEmbedderConfigValidation/empty_endpoint (0.00s)
+=== RUN   TestConnectionString
+--- PASS: TestConnectionString (0.00s)
+=== RUN   TestAPIAddress
+--- PASS: TestAPIAddress (0.00s)
+=== RUN   TestGetEnvHelpers
+=== RUN   TestGetEnvHelpers/getEnv
+=== RUN   TestGetEnvHelpers/getEnvInt
+=== RUN   TestGetEnvHelpers/getEnvBool
+=== RUN   TestGetEnvHelpers/getEnvDuration
+=== RUN   TestGetEnvHelpers/getEnvStringSlice
+--- PASS: TestGetEnvHelpers (0.00s)
+    --- PASS: TestGetEnvHelpers/getEnv (0.00s)
+    --- PASS: TestGetEnvHelpers/getEnvInt (0.00s)
+    --- PASS: TestGetEnvHelpers/getEnvBool (0.00s)
+    --- PASS: TestGetEnvHelpers/getEnvDuration (0.00s)
+    --- PASS: TestGetEnvHelpers/getEnvStringSlice (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/config	(cached)
+=== RUN   TestBatchOptimizer_AdaptiveSizing
+--- PASS: TestBatchOptimizer_AdaptiveSizing (0.00s)
+=== RUN   TestBatchOptimizer_BoundaryConditions
+--- PASS: TestBatchOptimizer_BoundaryConditions (0.00s)
+=== RUN   TestBatchOptimizer_AverageLatency
+--- PASS: TestBatchOptimizer_AverageLatency (0.00s)
+=== RUN   TestPreparedStatementCache
+--- PASS: TestPreparedStatementCache (0.00s)
+=== RUN   TestPreparedStatementCache_Stats
+--- PASS: TestPreparedStatementCache_Stats (0.00s)
+=== RUN   TestCodeBlockChunker_GroupsAdjacentSymbols
+--- PASS: TestCodeBlockChunker_GroupsAdjacentSymbols (0.00s)
+=== RUN   TestCodeBlockChunker_SplitsDistantSymbols
+--- PASS: TestCodeBlockChunker_SplitsDistantSymbols (0.00s)
+=== RUN   TestCodeBlockChunker_SeparatesFiles
+--- PASS: TestCodeBlockChunker_SeparatesFiles (0.00s)
+=== RUN   TestCodeBlockChunker_PrimarySymbolPriority
+--- PASS: TestCodeBlockChunker_PrimarySymbolPriority (0.00s)
+=== RUN   TestCodeBlockChunker_SkipsEmptyContent
+--- PASS: TestCodeBlockChunker_SkipsEmptyContent (0.00s)
+=== RUN   TestCodeBlockChunker_EmptyInput
+--- PASS: TestCodeBlockChunker_EmptyInput (0.00s)
+=== RUN   TestSymbolChunker_Baseline
+--- PASS: TestSymbolChunker_Baseline (0.00s)
+=== RUN   TestOpenAIEmbedder_GenerateEmbedding
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_GenerateEmbedding (0.00s)
+=== RUN   TestOpenAIEmbedder_BatchEmbed
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_BatchEmbed (0.00s)
+=== RUN   TestOpenAIEmbedder_EmbedSymbols
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_EmbedSymbols (0.00s)
+=== RUN   TestOpenAIEmbedder_RetryLogic
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_RetryLogic (0.00s)
+=== RUN   TestOpenAIEmbedder_RateLimiting
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_RateLimiting (0.00s)
+=== RUN   TestOpenAIEmbedder_EmptyContent
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_EmptyContent (0.00s)
+=== RUN   TestOpenAIEmbedder_DimensionValidation
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestOpenAIEmbedder_DimensionValidation (0.00s)
+=== RUN   TestBuildSymbolContent
+=== RUN   TestBuildSymbolContent/symbol_with_all_fields
+=== RUN   TestBuildSymbolContent/symbol_with_only_signature
+=== RUN   TestBuildSymbolContent/symbol_with_signature_and_docstring
+=== RUN   TestBuildSymbolContent/symbol_with_no_content
+--- PASS: TestBuildSymbolContent (0.00s)
+    --- PASS: TestBuildSymbolContent/symbol_with_all_fields (0.00s)
+    --- PASS: TestBuildSymbolContent/symbol_with_only_signature (0.00s)
+    --- PASS: TestBuildSymbolContent/symbol_with_signature_and_docstring (0.00s)
+    --- PASS: TestBuildSymbolContent/symbol_with_no_content (0.00s)
+=== RUN   TestIndexerError
+--- PASS: TestIndexerError (0.00s)
+=== RUN   TestIndexerErrorFormats
+=== RUN   TestIndexerErrorFormats/with_entity_and_file
+=== RUN   TestIndexerErrorFormats/with_entity_only
+=== RUN   TestIndexerErrorFormats/with_file_only
+=== RUN   TestIndexerErrorFormats/minimal
+--- PASS: TestIndexerErrorFormats (0.00s)
+    --- PASS: TestIndexerErrorFormats/with_entity_and_file (0.00s)
+    --- PASS: TestIndexerErrorFormats/with_entity_only (0.00s)
+    --- PASS: TestIndexerErrorFormats/with_file_only (0.00s)
+    --- PASS: TestIndexerErrorFormats/minimal (0.00s)
+=== RUN   TestErrorConstructors
+=== RUN   TestErrorConstructors/validation_error
+=== RUN   TestErrorConstructors/database_error_retryable
+=== RUN   TestErrorConstructors/database_error_non-retryable
+=== RUN   TestErrorConstructors/graph_error
+=== RUN   TestErrorConstructors/embedding_error_retryable
+=== RUN   TestErrorConstructors/transaction_error
+=== RUN   TestErrorConstructors/not_found_error
+=== RUN   TestErrorConstructors/conflict_error
+=== RUN   TestErrorConstructors/timeout_error
+=== RUN   TestErrorConstructors/connection_error
+--- PASS: TestErrorConstructors (0.00s)
+    --- PASS: TestErrorConstructors/validation_error (0.00s)
+    --- PASS: TestErrorConstructors/database_error_retryable (0.00s)
+    --- PASS: TestErrorConstructors/database_error_non-retryable (0.00s)
+    --- PASS: TestErrorConstructors/graph_error (0.00s)
+    --- PASS: TestErrorConstructors/embedding_error_retryable (0.00s)
+    --- PASS: TestErrorConstructors/transaction_error (0.00s)
+    --- PASS: TestErrorConstructors/not_found_error (0.00s)
+    --- PASS: TestErrorConstructors/conflict_error (0.00s)
+    --- PASS: TestErrorConstructors/timeout_error (0.00s)
+    --- PASS: TestErrorConstructors/connection_error (0.00s)
+=== RUN   TestErrorCollector
+--- PASS: TestErrorCollector (0.00s)
+=== RUN   TestErrorCollectorFiltering
+--- PASS: TestErrorCollectorFiltering (0.00s)
+=== RUN   TestErrorCollectorGrouping
+--- PASS: TestErrorCollectorGrouping (0.00s)
+=== RUN   TestErrorCollectorSummary
+--- PASS: TestErrorCollectorSummary (0.00s)
+=== RUN   TestErrorCollectorClear
+--- PASS: TestErrorCollectorClear (0.00s)
+=== RUN   TestErrorCollectorSingleError
+--- PASS: TestErrorCollectorSingleError (0.00s)
+=== RUN   TestErrorCollectorAddNil
+--- PASS: TestErrorCollectorAddNil (0.00s)
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/C_header_and_implementation
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/C++_header_and_implementation
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/Objective-C_header_and_implementation
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/No_matching_implementation
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/Non-header-impl_language
+=== RUN   TestHeaderImplAssociator_FindHeaderImplPairs/Multiple_pairs
+--- PASS: TestHeaderImplAssociator_FindHeaderImplPairs (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/C_header_and_implementation (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/C++_header_and_implementation (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/Objective-C_header_and_implementation (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/No_matching_implementation (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/Non-header-impl_language (0.00s)
+    --- PASS: TestHeaderImplAssociator_FindHeaderImplPairs/Multiple_pairs (0.00s)
+=== RUN   TestHeaderImplAssociator_IsHeaderFile
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.h
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.hpp
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.hh
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.hxx
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.c
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.cpp
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.m
+=== RUN   TestHeaderImplAssociator_IsHeaderFile/test.go
+--- PASS: TestHeaderImplAssociator_IsHeaderFile (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.h (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.hpp (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.hh (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.hxx (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.c (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.cpp (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.m (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderFile/test.go (0.00s)
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/c
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/C
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/cpp
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/c++
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/objc
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/objective-c
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/go
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/python
+=== RUN   TestHeaderImplAssociator_IsHeaderImplLanguage/javascript
+--- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/c (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/C (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/cpp (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/c++ (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/objc (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/objective-c (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/go (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/python (0.00s)
+    --- PASS: TestHeaderImplAssociator_IsHeaderImplLanguage/javascript (0.00s)
+=== RUN   TestHeaderImplAssociator_MatchSymbols
+=== RUN   TestHeaderImplAssociator_MatchSymbols/matching_function
+=== RUN   TestHeaderImplAssociator_MatchSymbols/non-matching_function
+=== RUN   TestHeaderImplAssociator_MatchSymbols/multiple_matching_functions
+--- PASS: TestHeaderImplAssociator_MatchSymbols (0.00s)
+    --- PASS: TestHeaderImplAssociator_MatchSymbols/matching_function (0.00s)
+    --- PASS: TestHeaderImplAssociator_MatchSymbols/non-matching_function (0.00s)
+    --- PASS: TestHeaderImplAssociator_MatchSymbols/multiple_matching_functions (0.00s)
+=== RUN   TestHeaderImplAssociator_SignaturesMatch
+=== RUN   TestHeaderImplAssociator_SignaturesMatch/exact_match
+=== RUN   TestHeaderImplAssociator_SignaturesMatch/different_names
+=== RUN   TestHeaderImplAssociator_SignaturesMatch/whitespace_differences
+--- PASS: TestHeaderImplAssociator_SignaturesMatch (0.00s)
+    --- PASS: TestHeaderImplAssociator_SignaturesMatch/exact_match (0.00s)
+    --- PASS: TestHeaderImplAssociator_SignaturesMatch/different_names (0.00s)
+    --- PASS: TestHeaderImplAssociator_SignaturesMatch/whitespace_differences (0.00s)
+=== RUN   TestHeaderImplAssociator_Integration
+    header_impl_associator_test.go:307: skipping integration test in short mode
+--- SKIP: TestHeaderImplAssociator_Integration (0.00s)
+=== RUN   TestNewIndexer
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestNewIndexer (0.00s)
+=== RUN   TestNewIndexerWithSkipVectors
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestNewIndexerWithSkipVectors (0.00s)
+=== RUN   TestIndexValidInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexValidInput (0.00s)
+=== RUN   TestIndexInvalidInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexInvalidInput (0.00s)
+=== RUN   TestIndexIncremental
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexIncremental (0.00s)
+=== RUN   TestIndexWithProgress
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexWithProgress (0.00s)
+=== RUN   TestIndexParallelProcessing
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexParallelProcessing (0.00s)
+=== RUN   TestIndexErrorCollection
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexErrorCollection (0.00s)
+=== RUN   TestIndexWithTransactions
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexWithTransactions (0.00s)
+=== RUN   TestIndexWithoutTransactions
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexWithoutTransactions (0.00s)
+=== RUN   TestIndexWithEmbeddings
+    indexer_test.go:456: Skipping embedding test (no OPENAI_API_KEY)
+--- SKIP: TestIndexWithEmbeddings (0.00s)
+=== RUN   TestIndexContextCancellation
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexContextCancellation (0.00s)
+=== RUN   TestIndexLargeDataset
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexLargeDataset (0.00s)
+=== RUN   TestIndexBatchProcessing
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexBatchProcessing (0.00s)
+=== RUN   TestIndexEmptyInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexEmptyInput (0.00s)
+=== RUN   TestIndexDuplicateFiles
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexDuplicateFiles (0.00s)
+=== RUN   TestIndexProgressStages
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexProgressStages (0.00s)
+=== RUN   TestIndexWithNilConfig
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexWithNilConfig (0.00s)
+=== RUN   TestIndexResultSummary
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestIndexResultSummary (0.00s)
+=== RUN   TestLoggerAdapter
+=== RUN   TestLoggerAdapter/Info
+INFO: 2026/10/25 12:40:53 test message
+=== RUN   TestLoggerAdapter/Warn
+WARN: 2026/10/25 12:40:53 warning message
+=== RUN   TestLoggerAdapter/Error
+ERROR: 2026/10/25 12:40:53 error message
+=== RUN   TestLoggerAdapter/Debug
+--- PASS: TestLoggerAdapter (0.00s)
+    --- PASS: TestLoggerAdapter/Info (0.00s)
+    --- PASS: TestLoggerAdapter/Warn (0.00s)
+    --- PASS: TestLoggerAdapter/Error (0.00s)
+    --- PASS: TestLoggerAdapter/Debug (0.00s)
+=== RUN   TestLoggerAdapterWithFields
+=== RUN   TestLoggerAdapterWithFields/InfoWithFields
+INFO: 2026/10/25 12:40:53 test message key1=value1 key2=42
+=== RUN   TestLoggerAdapterWithFields/WarnWithFields
+WARN: 2026/10/25 12:40:53 warning message status=degraded
+=== RUN   TestLoggerAdapterWithFields/ErrorWithFields
+ERROR: 2026/10/25 12:40:53 error occurred entity_id=123 error="test error"
+=== RUN   TestLoggerAdapterWithFields/DebugWithFields
+--- PASS: TestLoggerAdapterWithFields (0.00s)
+    --- PASS: TestLoggerAdapterWithFields/InfoWithFields (0.00s)
+    --- PASS: TestLoggerAdapterWithFields/WarnWithFields (0.00s)
+    --- PASS: TestLoggerAdapterWithFields/ErrorWithFields (0.00s)
+    --- PASS: TestLoggerAdapterWithFields/DebugWithFields (0.00s)
+=== RUN   TestLoggerAdapterFieldConversion
+INFO: 2026/10/25 12:40:53 test string=value int=42 bool=true
+--- PASS: TestLoggerAdapterFieldConversion (0.00s)
+=== RUN   TestNoOpLogger
+=== RUN   TestNoOpLogger/all_methods
+--- PASS: TestNoOpLogger (0.00s)
+    --- PASS: TestNoOpLogger/all_methods (0.00s)
+=== RUN   TestIndexObservationRollback
+    observation_integration_test.go:31: requires PostgreSQL
+--- SKIP: TestIndexObservationRollback (0.00s)
+=== RUN   TestCleanupFailureReleasesTransaction
+    observation_integration_test.go:109: requires PostgreSQL
+--- SKIP: TestCleanupFailureReleasesTransaction (0.00s)
+=== RUN   TestObservationSharedBySyncAndProgress
+--- PASS: TestObservationSharedBySyncAndProgress (0.00s)
+=== RUN   TestObservationDoesNotCommitFailedStructure
+--- PASS: TestObservationDoesNotCommitFailedStructure (0.00s)
+=== RUN   TestObservationProgressIsBounded
+--- PASS: TestObservationProgressIsBounded (0.00s)
+=== RUN   TestProgressPreservesEmbeddingFailure
+--- PASS: TestProgressPreservesEmbeddingFailure (0.00s)
+=== RUN   TestCanceledAfterCommitKeepsDurableCounts
+--- PASS: TestCanceledAfterCommitKeepsDurableCounts (0.00s)
+=== RUN   TestIndexWithProgress_DoesNotRunPipelineTwice
+--- PASS: TestIndexWithProgress_DoesNotRunPipelineTwice (0.00s)
+=== RUN   TestIndex_RunsPipelineOnce
+--- PASS: TestIndex_RunsPipelineOnce (0.00s)
+=== RUN   TestSetExecutor_NilRestoresDefault
+--- PASS: TestSetExecutor_NilRestoresDefault (0.00s)
+=== RUN   TestIndexWithProgress_ReturnsFailureResultOnWriteDataError
+--- PASS: TestIndexWithProgress_ReturnsFailureResultOnWriteDataError (0.00s)
+=== RUN   TestIndex_WriteDataFailureDoesNotReportPartialCounts
+--- PASS: TestIndex_WriteDataFailureDoesNotReportPartialCounts (0.00s)
+=== RUN   TestStreamProcessor_StreamFiles
+--- PASS: TestStreamProcessor_StreamFiles (0.04s)
+=== RUN   TestStreamProcessor_StreamASTNodes
+--- PASS: TestStreamProcessor_StreamASTNodes (0.00s)
+=== RUN   TestStreamProcessor_MemoryBackpressure
+--- PASS: TestStreamProcessor_MemoryBackpressure (0.10s)
+=== RUN   TestStreamProcessor_ContextCancellation
+--- PASS: TestStreamProcessor_ContextCancellation (0.01s)
+=== RUN   TestMemoryStats
+--- PASS: TestMemoryStats (0.00s)
+=== RUN   TestSchemaValidator_Validate
+=== RUN   TestSchemaValidator_Validate/nil_input
+=== RUN   TestSchemaValidator_Validate/valid_parse_output
+=== RUN   TestSchemaValidator_Validate/missing_required_metadata_fields
+--- PASS: TestSchemaValidator_Validate (0.00s)
+    --- PASS: TestSchemaValidator_Validate/nil_input (0.00s)
+    --- PASS: TestSchemaValidator_Validate/valid_parse_output (0.00s)
+    --- PASS: TestSchemaValidator_Validate/missing_required_metadata_fields (0.00s)
+=== RUN   TestSchemaValidator_ValidateFile
+=== RUN   TestSchemaValidator_ValidateFile/nil_file
+=== RUN   TestSchemaValidator_ValidateFile/valid_file
+=== RUN   TestSchemaValidator_ValidateFile/missing_required_fields
+=== RUN   TestSchemaValidator_ValidateFile/duplicate_file_IDs
+=== RUN   TestSchemaValidator_ValidateFile/symbol_with_mismatched_file_id
+--- PASS: TestSchemaValidator_ValidateFile (0.00s)
+    --- PASS: TestSchemaValidator_ValidateFile/nil_file (0.00s)
+    --- PASS: TestSchemaValidator_ValidateFile/valid_file (0.00s)
+    --- PASS: TestSchemaValidator_ValidateFile/missing_required_fields (0.00s)
+    --- PASS: TestSchemaValidator_ValidateFile/duplicate_file_IDs (0.00s)
+    --- PASS: TestSchemaValidator_ValidateFile/symbol_with_mismatched_file_id (0.00s)
+=== RUN   TestSchemaValidator_ValidateSymbol
+=== RUN   TestSchemaValidator_ValidateSymbol/nil_symbol
+=== RUN   TestSchemaValidator_ValidateSymbol/valid_symbol
+=== RUN   TestSchemaValidator_ValidateSymbol/missing_required_fields
+=== RUN   TestSchemaValidator_ValidateSymbol/invalid_symbol_kind
+--- PASS: TestSchemaValidator_ValidateSymbol (0.00s)
+    --- PASS: TestSchemaValidator_ValidateSymbol/nil_symbol (0.00s)
+    --- PASS: TestSchemaValidator_ValidateSymbol/valid_symbol (0.00s)
+    --- PASS: TestSchemaValidator_ValidateSymbol/missing_required_fields (0.00s)
+    --- PASS: TestSchemaValidator_ValidateSymbol/invalid_symbol_kind (0.00s)
+=== RUN   TestSchemaValidator_ValidateASTNode
+=== RUN   TestSchemaValidator_ValidateASTNode/nil_node
+=== RUN   TestSchemaValidator_ValidateASTNode/valid_node
+=== RUN   TestSchemaValidator_ValidateASTNode/missing_required_fields
+=== RUN   TestSchemaValidator_ValidateASTNode/invalid_parent_reference
+--- PASS: TestSchemaValidator_ValidateASTNode (0.00s)
+    --- PASS: TestSchemaValidator_ValidateASTNode/nil_node (0.00s)
+    --- PASS: TestSchemaValidator_ValidateASTNode/valid_node (0.00s)
+    --- PASS: TestSchemaValidator_ValidateASTNode/missing_required_fields (0.00s)
+    --- PASS: TestSchemaValidator_ValidateASTNode/invalid_parent_reference (0.00s)
+=== RUN   TestSchemaValidator_ValidateEdge
+=== RUN   TestSchemaValidator_ValidateEdge/nil_edge
+=== RUN   TestSchemaValidator_ValidateEdge/valid_call_edge
+=== RUN   TestSchemaValidator_ValidateEdge/valid_import_edge_with_target_module
+=== RUN   TestSchemaValidator_ValidateEdge/missing_required_fields
+=== RUN   TestSchemaValidator_ValidateEdge/invalid_edge_type
+=== RUN   TestSchemaValidator_ValidateEdge/referential_integrity_violation_-_source
+=== RUN   TestSchemaValidator_ValidateEdge/referential_integrity_violation_-_target
+=== RUN   TestSchemaValidator_ValidateEdge/import_edge_without_target_id_or_target_module
+=== RUN   TestSchemaValidator_ValidateEdge/call_edge_without_target_id_(dangling_edge_is_valid)
+--- PASS: TestSchemaValidator_ValidateEdge (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/nil_edge (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/valid_call_edge (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/valid_import_edge_with_target_module (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/missing_required_fields (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/invalid_edge_type (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/referential_integrity_violation_-_source (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/referential_integrity_violation_-_target (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/import_edge_without_target_id_or_target_module (0.00s)
+    --- PASS: TestSchemaValidator_ValidateEdge/call_edge_without_target_id_(dangling_edge_is_valid) (0.00s)
+=== RUN   TestValidationError_Error
+=== RUN   TestValidationError_Error/basic_error
+=== RUN   TestValidationError_Error/error_with_entity_context
+=== RUN   TestValidationError_Error/error_with_partial_context
+--- PASS: TestValidationError_Error (0.00s)
+    --- PASS: TestValidationError_Error/basic_error (0.00s)
+    --- PASS: TestValidationError_Error/error_with_entity_context (0.00s)
+    --- PASS: TestValidationError_Error/error_with_partial_context (0.00s)
+=== RUN   TestValidationResult_Methods
+--- PASS: TestValidationResult_Methods (0.00s)
+=== RUN   TestNewWriter
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestNewWriter (0.00s)
+=== RUN   TestWriteRepository
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteRepository (0.00s)
+=== RUN   TestWriteFiles
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteFiles (0.00s)
+=== RUN   TestWriteSymbols
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteSymbols (0.00s)
+=== RUN   TestWriteASTNodes
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteASTNodes (0.00s)
+=== RUN   TestWriteEdges
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteEdges (0.00s)
+=== RUN   TestTopologicalSortNodes
+--- PASS: TestTopologicalSortNodes (0.00s)
+=== RUN   TestIsRetryableError
+--- PASS: TestIsRetryableError (0.00s)
+=== RUN   TestWriteFilesEmptyInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteFilesEmptyInput (0.00s)
+=== RUN   TestWriteSymbolsEmptyInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteSymbolsEmptyInput (0.00s)
+=== RUN   TestWriteASTNodesEmptyInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteASTNodesEmptyInput (0.00s)
+=== RUN   TestWriteEdgesEmptyInput
+    indexer_test.go:19: Skipping integration test in short mode
+--- SKIP: TestWriteEdgesEmptyInput (0.00s)
+=== RUN   ExampleSchemaValidator
+--- PASS: ExampleSchemaValidator (0.00s)
+=== RUN   ExampleSchemaValidator_invalidInput
+--- PASS: ExampleSchemaValidator_invalidInput (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/indexer	0.602s
+=== RUN   TestNewJSONWriter
+--- PASS: TestNewJSONWriter (0.00s)
+=== RUN   TestNewStreamingJSONWriter
+--- PASS: TestNewStreamingJSONWriter (0.00s)
+=== RUN   TestWriteOutput_Complete
+--- PASS: TestWriteOutput_Complete (0.00s)
+=== RUN   TestWriteOutput_Streaming
+--- PASS: TestWriteOutput_Streaming (0.00s)
+=== RUN   TestWriteOutput_WithIndentation
+--- PASS: TestWriteOutput_WithIndentation (0.00s)
+=== RUN   TestWriteOutput_WithoutIndentation
+--- PASS: TestWriteOutput_WithoutIndentation (0.00s)
+=== RUN   TestWriteOutput_EmptyFiles
+--- PASS: TestWriteOutput_EmptyFiles (0.00s)
+=== RUN   TestWriteOutput_WithErrors
+--- PASS: TestWriteOutput_WithErrors (0.00s)
+=== RUN   TestCreateOutput
+--- PASS: TestCreateOutput (0.00s)
+=== RUN   TestCreateOutput_EmptyFileID
+--- PASS: TestCreateOutput_EmptyFileID (0.00s)
+=== RUN   TestWriteToFile
+--- PASS: TestWriteToFile (0.00s)
+=== RUN   TestWriteToFile_Streaming
+--- PASS: TestWriteToFile_Streaming (0.00s)
+=== RUN   TestWriteToFile_InvalidPath
+--- PASS: TestWriteToFile_InvalidPath (0.00s)
+=== RUN   TestWriteToStdout
+--- PASS: TestWriteToStdout (0.00s)
+=== RUN   TestWriteToStdout_Streaming
+--- PASS: TestWriteToStdout_Streaming (0.00s)
+=== RUN   TestLargeOutput_Streaming
+--- PASS: TestLargeOutput_Streaming (0.03s)
+=== RUN   TestWriteFilesStreaming_MultipleFiles
+--- PASS: TestWriteFilesStreaming_MultipleFiles (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_MultipleRelationships
+--- PASS: TestWriteRelationshipsStreaming_MultipleRelationships (0.00s)
+=== RUN   TestWriteMetadata
+--- PASS: TestWriteMetadata (0.00s)
+=== RUN   TestStreamingOutput_WithoutIndent
+--- PASS: TestStreamingOutput_WithoutIndent (0.00s)
+=== RUN   TestWriteOutput_ComplexStructure
+--- PASS: TestWriteOutput_ComplexStructure (0.00s)
+=== RUN   TestWriteStreaming_ErrorHandling
+--- PASS: TestWriteStreaming_ErrorHandling (0.00s)
+=== RUN   TestWriteComplete_EncodingError
+--- PASS: TestWriteComplete_EncodingError (0.00s)
+=== RUN   TestWriteFilesStreaming_EmptyArray
+--- PASS: TestWriteFilesStreaming_EmptyArray (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_EmptyArray
+--- PASS: TestWriteRelationshipsStreaming_EmptyArray (0.00s)
+=== RUN   TestWriteMetadata_WithoutIndent
+--- PASS: TestWriteMetadata_WithoutIndent (0.00s)
+=== RUN   TestWriteToFile_CreateError
+--- PASS: TestWriteToFile_CreateError (0.00s)
+=== RUN   TestOutputVersion
+--- PASS: TestOutputVersion (0.00s)
+=== RUN   TestCreateOutput_NilInputs
+--- PASS: TestCreateOutput_NilInputs (0.00s)
+=== RUN   TestWriteOutput_AllEdgeTypes
+--- PASS: TestWriteOutput_AllEdgeTypes (0.00s)
+=== RUN   TestWriteOutput_AllSymbolKinds
+--- PASS: TestWriteOutput_AllSymbolKinds (0.00s)
+=== RUN   TestWriteOutput_AllErrorTypes
+--- PASS: TestWriteOutput_AllErrorTypes (0.00s)
+=== RUN   TestWriteStreaming_WriteErrors
+--- PASS: TestWriteStreaming_WriteErrors (0.00s)
+=== RUN   TestWriteFilesStreaming_MarshalError
+--- PASS: TestWriteFilesStreaming_MarshalError (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_MarshalError
+--- PASS: TestWriteRelationshipsStreaming_MarshalError (0.00s)
+=== RUN   TestWriteMetadata_MarshalError
+--- PASS: TestWriteMetadata_MarshalError (0.00s)
+=== RUN   TestWriteStreaming_ClosingBraceError
+--- PASS: TestWriteStreaming_ClosingBraceError (0.00s)
+=== RUN   TestWriteFilesStreaming_WriteError
+--- PASS: TestWriteFilesStreaming_WriteError (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_WriteError
+--- PASS: TestWriteRelationshipsStreaming_WriteError (0.00s)
+=== RUN   TestWriteMetadata_WriteError
+--- PASS: TestWriteMetadata_WriteError (0.00s)
+=== RUN   TestWriteStreaming_AllPaths
+--- PASS: TestWriteStreaming_AllPaths (0.00s)
+=== RUN   TestWriteFilesStreaming_AllPaths
+--- PASS: TestWriteFilesStreaming_AllPaths (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_AllPaths
+--- PASS: TestWriteRelationshipsStreaming_AllPaths (0.00s)
+=== RUN   TestWriteMetadata_AllPaths
+--- PASS: TestWriteMetadata_AllPaths (0.00s)
+=== RUN   TestWriteToFile_AllPaths
+--- PASS: TestWriteToFile_AllPaths (0.00s)
+=== RUN   TestWriteToStdout_AllPaths
+=== RUN   TestWriteToStdout_AllPaths/non-streaming_with_indent
+=== RUN   TestWriteToStdout_AllPaths/non-streaming_without_indent
+=== RUN   TestWriteToStdout_AllPaths/streaming_with_indent
+=== RUN   TestWriteToStdout_AllPaths/streaming_without_indent
+--- PASS: TestWriteToStdout_AllPaths (0.00s)
+    --- PASS: TestWriteToStdout_AllPaths/non-streaming_with_indent (0.00s)
+    --- PASS: TestWriteToStdout_AllPaths/non-streaming_without_indent (0.00s)
+    --- PASS: TestWriteToStdout_AllPaths/streaming_with_indent (0.00s)
+    --- PASS: TestWriteToStdout_AllPaths/streaming_without_indent (0.00s)
+=== RUN   TestWriteStreaming_ErrorInRelationships
+--- PASS: TestWriteStreaming_ErrorInRelationships (0.00s)
+=== RUN   TestWriteStreaming_ErrorInMetadata
+--- PASS: TestWriteStreaming_ErrorInMetadata (0.00s)
+=== RUN   TestWriteFilesStreaming_ErrorInMiddle
+--- PASS: TestWriteFilesStreaming_ErrorInMiddle (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_ErrorInMiddle
+--- PASS: TestWriteRelationshipsStreaming_ErrorInMiddle (0.00s)
+=== RUN   TestWriteFilesStreaming_CommaHandling
+--- PASS: TestWriteFilesStreaming_CommaHandling (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_CommaHandling
+--- PASS: TestWriteRelationshipsStreaming_CommaHandling (0.00s)
+=== RUN   TestWriteStreaming_CompleteFlow
+--- PASS: TestWriteStreaming_CompleteFlow (0.00s)
+=== RUN   TestWriteFilesStreaming_LastElementNoComma
+    json_writer_test.go:1521: Note: Last file comma handling verified
+--- PASS: TestWriteFilesStreaming_LastElementNoComma (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_LastElementNoComma
+--- PASS: TestWriteRelationshipsStreaming_LastElementNoComma (0.00s)
+=== RUN   TestWriteStreaming_WithoutIndent_AllComponents
+--- PASS: TestWriteStreaming_WithoutIndent_AllComponents (0.00s)
+=== RUN   TestWriteFilesStreaming_ErrorOnArrayStart
+--- PASS: TestWriteFilesStreaming_ErrorOnArrayStart (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_ErrorOnArrayStart
+--- PASS: TestWriteRelationshipsStreaming_ErrorOnArrayStart (0.00s)
+=== RUN   TestWriteFilesStreaming_ErrorOnArrayEnd
+--- PASS: TestWriteFilesStreaming_ErrorOnArrayEnd (0.00s)
+=== RUN   TestWriteRelationshipsStreaming_ErrorOnArrayEnd
+--- PASS: TestWriteRelationshipsStreaming_ErrorOnArrayEnd (0.00s)
+=== RUN   TestWriteMetadata_ErrorOnKey
+--- PASS: TestWriteMetadata_ErrorOnKey (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/output	(cached)
+=== RUN   TestCParser_Parse_FunctionsHeader
+--- PASS: TestCParser_Parse_FunctionsHeader (0.01s)
+=== RUN   TestCParser_Parse_FunctionsImplementation
+--- PASS: TestCParser_Parse_FunctionsImplementation (0.01s)
+=== RUN   TestCParser_Parse_Structs
+--- PASS: TestCParser_Parse_Structs (0.01s)
+=== RUN   TestCParser_Parse_Macros
+--- PASS: TestCParser_Parse_Macros (0.01s)
+=== RUN   TestCParser_HeaderImplementationPairing
+--- PASS: TestCParser_HeaderImplementationPairing (0.02s)
+=== RUN   TestCParser_ErrorHandling
+--- PASS: TestCParser_ErrorHandling (0.01s)
+=== RUN   TestCParser_DoxygenComments
+--- PASS: TestCParser_DoxygenComments (0.01s)
+=== RUN   TestCppParser_Parse
+=== RUN   TestCppParser_Parse/class_header
+=== RUN   TestCppParser_Parse/class_implementation
+=== RUN   TestCppParser_Parse/template_header
+=== RUN   TestCppParser_Parse/namespace_file
+=== RUN   TestCppParser_Parse/operators_file
+--- PASS: TestCppParser_Parse (0.44s)
+    --- PASS: TestCppParser_Parse/class_header (0.09s)
+    --- PASS: TestCppParser_Parse/class_implementation (0.12s)
+    --- PASS: TestCppParser_Parse/template_header (0.08s)
+    --- PASS: TestCppParser_Parse/namespace_file (0.09s)
+    --- PASS: TestCppParser_Parse/operators_file (0.07s)
+=== RUN   TestCppParser_Inheritance
+--- PASS: TestCppParser_Inheritance (0.07s)
+=== RUN   TestCppParser_VirtualMethods
+--- PASS: TestCppParser_VirtualMethods (0.07s)
+=== RUN   TestCppParser_Templates
+--- PASS: TestCppParser_Templates (0.07s)
+=== RUN   TestCppParser_Namespaces
+--- PASS: TestCppParser_Namespaces (0.07s)
+=== RUN   TestCppParser_Operators
+--- PASS: TestCppParser_Operators (0.07s)
+=== RUN   TestCppParser_HeaderImplementationPairing
+--- PASS: TestCppParser_HeaderImplementationPairing (0.13s)
+=== RUN   TestCppParser_ErrorHandling
+=== RUN   TestCppParser_ErrorHandling/non-existent_file
+--- PASS: TestCppParser_ErrorHandling (0.00s)
+    --- PASS: TestCppParser_ErrorHandling/non-existent_file (0.00s)
+=== RUN   TestCppParser_DoxygenComments
+--- PASS: TestCppParser_DoxygenComments (0.05s)
+=== RUN   TestCppParser_CallsToC
+--- PASS: TestCppParser_CallsToC (0.07s)
+=== RUN   TestCppParser_ExternC
+--- PASS: TestCppParser_ExternC (0.07s)
+=== RUN   TestDetailedParseError
+=== RUN   TestDetailedParseError/error_with_line_and_column
+=== RUN   TestDetailedParseError/error_without_line_and_column
+--- PASS: TestDetailedParseError (0.00s)
+    --- PASS: TestDetailedParseError/error_with_line_and_column (0.00s)
+    --- PASS: TestDetailedParseError/error_without_line_and_column (0.00s)
+=== RUN   TestParseErrorHandling
+=== RUN   TestParseErrorHandling/non-existent_file
+--- PASS: TestParseErrorHandling (0.00s)
+    --- PASS: TestParseErrorHandling/non-existent_file (0.00s)
+=== RUN   TestParserPoolErrorCollection
+    error_test.go:115: Parsed 0 files with 2 errors
+--- PASS: TestParserPoolErrorCollection (0.00s)
+=== RUN   TestGoParser_InferModulePath
+=== RUN   TestGoParser_InferModulePath/github.com_path
+=== RUN   TestGoParser_InferModulePath/gitlab.com_path
+=== RUN   TestGoParser_InferModulePath/no_recognizable_pattern
+--- PASS: TestGoParser_InferModulePath (0.17s)
+    --- PASS: TestGoParser_InferModulePath/github.com_path (0.10s)
+    --- PASS: TestGoParser_InferModulePath/gitlab.com_path (0.06s)
+    --- PASS: TestGoParser_InferModulePath/no_recognizable_pattern (0.02s)
+=== RUN   TestGoParser_IsExternalImport
+=== RUN   TestGoParser_IsExternalImport/standard_library_-_no_dots
+=== RUN   TestGoParser_IsExternalImport/standard_library_-_with_path
+=== RUN   TestGoParser_IsExternalImport/internal_import_-_same_module
+=== RUN   TestGoParser_IsExternalImport/external_import_-_different_module
+=== RUN   TestGoParser_IsExternalImport/external_import_-_third_party
+--- PASS: TestGoParser_IsExternalImport (0.20s)
+    --- PASS: TestGoParser_IsExternalImport/standard_library_-_no_dots (0.00s)
+    --- PASS: TestGoParser_IsExternalImport/standard_library_-_with_path (0.00s)
+    --- PASS: TestGoParser_IsExternalImport/internal_import_-_same_module (0.06s)
+    --- PASS: TestGoParser_IsExternalImport/external_import_-_different_module (0.08s)
+    --- PASS: TestGoParser_IsExternalImport/external_import_-_third_party (0.07s)
+=== RUN   TestGoParser_FindModulePathFromGoMod
+--- PASS: TestGoParser_FindModulePathFromGoMod (0.00s)
+=== RUN   TestGoParser_RealProjectImports
+    go_parser_improvements_test.go:213: Note: No internal module imports found (this is okay)
+--- PASS: TestGoParser_RealProjectImports (0.01s)
+=== RUN   TestGoParser_Parse
+=== RUN   TestGoParser_Parse/simple_function
+=== RUN   TestGoParser_Parse/function_with_parameters_and_return_type
+=== RUN   TestGoParser_Parse/struct_definition
+=== RUN   TestGoParser_Parse/interface_definition
+=== RUN   TestGoParser_Parse/method_with_receiver
+=== RUN   TestGoParser_Parse/syntax_error
+--- PASS: TestGoParser_Parse (0.01s)
+    --- PASS: TestGoParser_Parse/simple_function (0.00s)
+    --- PASS: TestGoParser_Parse/function_with_parameters_and_return_type (0.00s)
+    --- PASS: TestGoParser_Parse/struct_definition (0.00s)
+    --- PASS: TestGoParser_Parse/interface_definition (0.00s)
+    --- PASS: TestGoParser_Parse/method_with_receiver (0.00s)
+    --- PASS: TestGoParser_Parse/syntax_error (0.00s)
+=== RUN   TestGoParser_ExtractFunctions
+--- PASS: TestGoParser_ExtractFunctions (0.00s)
+=== RUN   TestGoParser_ExtractStructs
+--- PASS: TestGoParser_ExtractStructs (0.00s)
+=== RUN   TestGoParser_ExtractInterfaces
+--- PASS: TestGoParser_ExtractInterfaces (0.00s)
+=== RUN   TestGoParser_ExtractMethods
+--- PASS: TestGoParser_ExtractMethods (0.00s)
+=== RUN   TestGoParser_ExtractImports
+--- PASS: TestGoParser_ExtractImports (0.00s)
+=== RUN   TestGoParser_ErrorHandling
+=== RUN   TestGoParser_ErrorHandling/missing_closing_brace
+=== RUN   TestGoParser_ErrorHandling/invalid_syntax
+=== RUN   TestGoParser_ErrorHandling/incomplete_struct
+--- PASS: TestGoParser_ErrorHandling (0.01s)
+    --- PASS: TestGoParser_ErrorHandling/missing_closing_brace (0.00s)
+    --- PASS: TestGoParser_ErrorHandling/invalid_syntax (0.00s)
+    --- PASS: TestGoParser_ErrorHandling/incomplete_struct (0.00s)
+=== RUN   TestGoParser_ExtractCallRelationships
+--- PASS: TestGoParser_ExtractCallRelationships (0.00s)
+=== RUN   TestGoParser_ComplexExample
+--- PASS: TestGoParser_ComplexExample (0.00s)
+=== RUN   TestNewIgnoreFilter_DefaultPatterns
+--- PASS: TestNewIgnoreFilter_DefaultPatterns (0.00s)
+=== RUN   TestNewIgnoreFilter_GitignoreFile
+--- PASS: TestNewIgnoreFilter_GitignoreFile (0.00s)
+=== RUN   TestNewIgnoreFilter_CustomPatterns
+--- PASS: TestNewIgnoreFilter_CustomPatterns (0.00s)
+=== RUN   TestNewIgnoreFilter_NegationPatterns
+--- PASS: TestNewIgnoreFilter_NegationPatterns (0.00s)
+=== RUN   TestNewIgnoreFilter_DirectorySpecificRules
+--- PASS: TestNewIgnoreFilter_DirectorySpecificRules (0.00s)
+=== RUN   TestNewIgnoreFilter_NestedGitignore
+--- PASS: TestNewIgnoreFilter_NestedGitignore (0.00s)
+=== RUN   TestNewIgnoreFilter_Precedence
+--- PASS: TestNewIgnoreFilter_Precedence (0.00s)
+=== RUN   TestNewIgnoreFilter_EmptyPatterns
+--- PASS: TestNewIgnoreFilter_EmptyPatterns (0.00s)
+=== RUN   TestNewIgnoreFilter_InvalidGitignoreFile
+--- PASS: TestNewIgnoreFilter_InvalidGitignoreFile (0.00s)
+=== RUN   TestShouldIgnore_WildcardPatterns
+--- PASS: TestShouldIgnore_WildcardPatterns (0.00s)
+=== RUN   TestJavaParser_Parse
+=== RUN   TestJavaParser_Parse/simple_class
+=== RUN   TestJavaParser_Parse/interface
+=== RUN   TestJavaParser_Parse/enum
+=== RUN   TestJavaParser_Parse/annotations
+--- PASS: TestJavaParser_Parse (0.03s)
+    --- PASS: TestJavaParser_Parse/simple_class (0.01s)
+    --- PASS: TestJavaParser_Parse/interface (0.01s)
+    --- PASS: TestJavaParser_Parse/enum (0.01s)
+    --- PASS: TestJavaParser_Parse/annotations (0.01s)
+=== RUN   TestJavaParser_ExtractPackage
+--- PASS: TestJavaParser_ExtractPackage (0.01s)
+=== RUN   TestJavaParser_ExtractImports
+--- PASS: TestJavaParser_ExtractImports (0.01s)
+=== RUN   TestJavaParser_ExtractClasses
+--- PASS: TestJavaParser_ExtractClasses (0.01s)
+=== RUN   TestJavaParser_ExtractInterfaces
+--- PASS: TestJavaParser_ExtractInterfaces (0.01s)
+=== RUN   TestJavaParser_ExtractEnums
+--- PASS: TestJavaParser_ExtractEnums (0.01s)
+=== RUN   TestJavaParser_ExtractAnnotations
+--- PASS: TestJavaParser_ExtractAnnotations (0.01s)
+=== RUN   TestJavaParser_ExtractCallRelationships
+--- PASS: TestJavaParser_ExtractCallRelationships (0.01s)
+=== RUN   TestJavaParser_ExtractJavadoc
+--- PASS: TestJavaParser_ExtractJavadoc (0.01s)
+=== RUN   TestJavaParser_ErrorHandling
+=== RUN   TestJavaParser_ErrorHandling/non-existent_file
+=== RUN   TestJavaParser_ErrorHandling/empty_file
+--- PASS: TestJavaParser_ErrorHandling (0.00s)
+    --- PASS: TestJavaParser_ErrorHandling/non-existent_file (0.00s)
+    --- PASS: TestJavaParser_ErrorHandling/empty_file (0.00s)
+=== RUN   TestJavaParser_Generics
+--- PASS: TestJavaParser_Generics (0.01s)
+=== RUN   TestJavaParser_InferPackageFromPath
+=== RUN   TestJavaParser_InferPackageFromPath/standard_Maven_structure
+=== RUN   TestJavaParser_InferPackageFromPath/test_source
+=== RUN   TestJavaParser_InferPackageFromPath/simple_src_structure
+=== RUN   TestJavaParser_InferPackageFromPath/no_package_(default_package)
+=== RUN   TestJavaParser_InferPackageFromPath/deep_package_structure
+--- PASS: TestJavaParser_InferPackageFromPath (0.00s)
+    --- PASS: TestJavaParser_InferPackageFromPath/standard_Maven_structure (0.00s)
+    --- PASS: TestJavaParser_InferPackageFromPath/test_source (0.00s)
+    --- PASS: TestJavaParser_InferPackageFromPath/simple_src_structure (0.00s)
+    --- PASS: TestJavaParser_InferPackageFromPath/no_package_(default_package) (0.00s)
+    --- PASS: TestJavaParser_InferPackageFromPath/deep_package_structure (0.00s)
+=== RUN   TestJavaParser_IsExternalImportWithContext
+=== RUN   TestJavaParser_IsExternalImportWithContext/java_standard_library
+=== RUN   TestJavaParser_IsExternalImportWithContext/javax_library
+=== RUN   TestJavaParser_IsExternalImportWithContext/same_base_package
+=== RUN   TestJavaParser_IsExternalImportWithContext/same_package
+=== RUN   TestJavaParser_IsExternalImportWithContext/different_base_package
+=== RUN   TestJavaParser_IsExternalImportWithContext/third_party_library
+--- PASS: TestJavaParser_IsExternalImportWithContext (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/java_standard_library (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/javax_library (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/same_base_package (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/same_package (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/different_base_package (0.00s)
+    --- PASS: TestJavaParser_IsExternalImportWithContext/third_party_library (0.00s)
+=== RUN   TestJavaParser_FullyQualifiedNames
+--- PASS: TestJavaParser_FullyQualifiedNames (0.01s)
+=== RUN   TestJavaParser_ExtractBasePackage
+=== RUN   TestJavaParser_ExtractBasePackage/two_segments
+=== RUN   TestJavaParser_ExtractBasePackage/three_segments
+=== RUN   TestJavaParser_ExtractBasePackage/deep_package
+=== RUN   TestJavaParser_ExtractBasePackage/single_segment
+--- PASS: TestJavaParser_ExtractBasePackage (0.00s)
+    --- PASS: TestJavaParser_ExtractBasePackage/two_segments (0.00s)
+    --- PASS: TestJavaParser_ExtractBasePackage/three_segments (0.00s)
+    --- PASS: TestJavaParser_ExtractBasePackage/deep_package (0.00s)
+    --- PASS: TestJavaParser_ExtractBasePackage/single_segment (0.00s)
+=== RUN   TestJavaParser_ProjectInternalDependencies
+--- PASS: TestJavaParser_ProjectInternalDependencies (0.01s)
+=== RUN   TestJSParser_TypeScriptCallsJS
+    js_cross_language_test.go:62: Found JavaScript module import: ./default-export.js
+    js_cross_language_test.go:62: Found JavaScript module import: ./legacy-module.js
+    js_cross_language_test.go:62: Found JavaScript module import: ./utils.js
+    js_cross_language_test.go:89: Found JavaScript global API call: setTimeout
+    js_cross_language_test.go:89: Found JavaScript global API call: setInterval
+    js_cross_language_test.go:89: Found JavaScript global API call: clearInterval
+    js_cross_language_test.go:89: Found JavaScript global API call: fetch
+    js_cross_language_test.go:89: Found JavaScript global API call: require
+    js_cross_language_test.go:89: Found JavaScript global API call: require
+    js_cross_language_test.go:89: Found JavaScript global API call: require
+    js_cross_language_test.go:99: Total symbols: 15, Total dependencies: 81
+--- PASS: TestJSParser_TypeScriptCallsJS (0.02s)
+=== RUN   TestJSParser_TypeScriptJavaScriptBuiltins
+    js_cross_language_test.go:186: Found 0 JavaScript built-in method calls
+--- PASS: TestJSParser_TypeScriptJavaScriptBuiltins (0.02s)
+=== RUN   TestJSParser_TypeScriptFunctions
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptGlobals
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptArrays
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptStrings
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptObjects
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptJSON
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptMath
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptDate
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptRegExp
+    js_cross_language_test.go:237: Found TypeScript function: callJavaScriptDynamic
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptLocalStorage
+    js_cross_language_test.go:237: Found TypeScript function: useJavaScriptRequire
+    js_cross_language_test.go:262: Found 7 imports, 74 calls
+--- PASS: TestJSParser_TypeScriptFunctions (0.02s)
+=== RUN   TestJSParser_TypeScriptConsoleAPI
+    js_cross_language_test.go:311: Found 0 console API calls
+--- PASS: TestJSParser_TypeScriptConsoleAPI (0.02s)
+=== RUN   TestJSParser_TypeScriptPromiseAPI
+    js_cross_language_test.go:361: Found 0 Promise API calls
+--- PASS: TestJSParser_TypeScriptPromiseAPI (0.02s)
+=== RUN   TestJSParser_TypeScriptObjectAPI
+    js_cross_language_test.go:412: Found 0 Object API calls
+--- PASS: TestJSParser_TypeScriptObjectAPI (0.02s)
+=== RUN   TestJSParser_RealLanguageFlow_FromScanner
+    js_parser_language_test.go:51: DetermineLanguage("/var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestJSParser_RealLanguageFlow_FromScanner3159488015/001/user.ts") = "TypeScript"
+--- PASS: TestJSParser_RealLanguageFlow_FromScanner (0.02s)
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/Go
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/JavaScript
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/Python
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/TypeScript
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/javascript
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/typescript
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/JSON
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/Markdown
+=== RUN   TestTreeSitterParser_GetLanguage_CaseInsensitive/unknown
+--- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/Go (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/JavaScript (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/Python (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/TypeScript (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/javascript (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/typescript (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/JSON (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/Markdown (0.00s)
+    --- PASS: TestTreeSitterParser_GetLanguage_CaseInsensitive/unknown (0.00s)
+=== RUN   TestJSParser_Parse
+=== RUN   TestJSParser_Parse/simple_function
+=== RUN   TestJSParser_Parse/arrow_function
+=== RUN   TestJSParser_Parse/class_definition
+=== RUN   TestJSParser_Parse/async_function
+=== RUN   TestJSParser_Parse/syntax_error
+--- PASS: TestJSParser_Parse (0.02s)
+    --- PASS: TestJSParser_Parse/simple_function (0.01s)
+    --- PASS: TestJSParser_Parse/arrow_function (0.00s)
+    --- PASS: TestJSParser_Parse/class_definition (0.00s)
+    --- PASS: TestJSParser_Parse/async_function (0.00s)
+    --- PASS: TestJSParser_Parse/syntax_error (0.00s)
+=== RUN   TestJSParser_ExtractFunctions
+--- PASS: TestJSParser_ExtractFunctions (0.00s)
+=== RUN   TestJSParser_ExtractArrowFunctions
+--- PASS: TestJSParser_ExtractArrowFunctions (0.00s)
+=== RUN   TestJSParser_ExtractClasses
+--- PASS: TestJSParser_ExtractClasses (0.00s)
+=== RUN   TestJSParser_ExtractES6Imports
+--- PASS: TestJSParser_ExtractES6Imports (0.00s)
+=== RUN   TestJSParser_ExtractCommonJSRequire
+--- PASS: TestJSParser_ExtractCommonJSRequire (0.01s)
+=== RUN   TestJSParser_TypeScriptAnnotations
+--- PASS: TestJSParser_TypeScriptAnnotations (0.02s)
+=== RUN   TestJSParser_AsyncFunctions
+--- PASS: TestJSParser_AsyncFunctions (0.01s)
+=== RUN   TestJSParser_ClassInheritance
+--- PASS: TestJSParser_ClassInheritance (0.00s)
+=== RUN   TestJSParser_ErrorHandling
+=== RUN   TestJSParser_ErrorHandling/missing_closing_brace
+=== RUN   TestJSParser_ErrorHandling/invalid_syntax
+=== RUN   TestJSParser_ErrorHandling/incomplete_class
+--- PASS: TestJSParser_ErrorHandling (0.01s)
+    --- PASS: TestJSParser_ErrorHandling/missing_closing_brace (0.00s)
+    --- PASS: TestJSParser_ErrorHandling/invalid_syntax (0.00s)
+    --- PASS: TestJSParser_ErrorHandling/incomplete_class (0.01s)
+=== RUN   TestJSParser_ExtractCallRelationships
+--- PASS: TestJSParser_ExtractCallRelationships (0.00s)
+=== RUN   TestJSParser_ExtractNewExpressionCalls
+--- PASS: TestJSParser_ExtractNewExpressionCalls (0.02s)
+=== RUN   TestJSParser_ExtractNewExpressionMemberCall
+--- PASS: TestJSParser_ExtractNewExpressionMemberCall (0.02s)
+=== RUN   TestJSParser_ComplexExample
+--- PASS: TestJSParser_ComplexExample (0.01s)
+=== RUN   TestJSParser_RequirePredicateFiltersNonRequireCalls
+--- PASS: TestJSParser_RequirePredicateFiltersNonRequireCalls (0.00s)
+=== RUN   TestJSParser_TSXFileUsesTSXGrammar
+--- PASS: TestJSParser_TSXFileUsesTSXGrammar (0.02s)
+=== RUN   TestJSParser_ModernJSFileVariants
+=== RUN   TestJSParser_ModernJSFileVariants/.mts
+=== RUN   TestJSParser_ModernJSFileVariants/.cts
+=== RUN   TestJSParser_ModernJSFileVariants/.mjs
+=== RUN   TestJSParser_ModernJSFileVariants/.cjs
+--- PASS: TestJSParser_ModernJSFileVariants (0.04s)
+    --- PASS: TestJSParser_ModernJSFileVariants/.mts (0.02s)
+    --- PASS: TestJSParser_ModernJSFileVariants/.cts (0.02s)
+    --- PASS: TestJSParser_ModernJSFileVariants/.mjs (0.01s)
+    --- PASS: TestJSParser_ModernJSFileVariants/.cjs (0.00s)
+=== RUN   TestKotlinParser_CallsToJava
+    kotlin_cross_language_test.go:46: Found class: com.example.interop.KotlinJavaInterop
+    kotlin_cross_language_test.go:50: Found object: com.example.interop.JavaStaticCalls
+    kotlin_cross_language_test.go:78: Found Java import: java.util.ArrayList
+    kotlin_cross_language_test.go:78: Found Java import: java.util.HashMap
+    kotlin_cross_language_test.go:78: Found Java import: java.util.Date
+    kotlin_cross_language_test.go:78: Found Java import: java.text.SimpleDateFormat
+    kotlin_cross_language_test.go:78: Found Java import: java.io.File
+    kotlin_cross_language_test.go:78: Found Java import: java.io.FileReader
+    kotlin_cross_language_test.go:78: Found Java import: java.io.BufferedReader
+    kotlin_cross_language_test.go:121: Found Java API call: ArrayList
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: HashMap
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: Date
+    kotlin_cross_language_test.go:121: Found Java API call: SimpleDateFormat
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: File
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:121: Found Java API call: ArrayList
+    kotlin_cross_language_test.go:121: Found Java API call: HashMap
+    kotlin_cross_language_test.go:121: Found Java API call: println
+    kotlin_cross_language_test.go:131: Total symbols: 6, Total dependencies: 57
+--- PASS: TestKotlinParser_CallsToJava (0.05s)
+=== RUN   TestKotlinParser_JavaInterop
+    kotlin_cross_language_test.go:164: Found class: com.example.interop.JavaInterfaceImpl
+    kotlin_cross_language_test.go:175: Found extends Runnable: JavaInterfaceImpl
+    kotlin_cross_language_test.go:197: Found class: com.example.interop.JavaExceptionHandling
+    kotlin_cross_language_test.go:222: Found 7 imports, 49 calls, 0 implements
+--- PASS: TestKotlinParser_JavaInterop (0.05s)
+=== RUN   TestKotlinParser_JavaCollections
+    kotlin_cross_language_test.go:262: Found Java collection import: java.util.ArrayList
+    kotlin_cross_language_test.go:262: Found Java collection import: java.util.HashMap
+--- PASS: TestKotlinParser_JavaCollections (0.05s)
+=== RUN   TestKotlinParser_JavaStaticMethods
+    kotlin_cross_language_test.go:339: Found Java static method call: format
+    kotlin_cross_language_test.go:339: Found Java static method call: currentTimeMillis
+    kotlin_cross_language_test.go:339: Found Java static method call: getProperty
+    kotlin_cross_language_test.go:339: Found Java static method call: max
+    kotlin_cross_language_test.go:339: Found Java static method call: sqrt
+    kotlin_cross_language_test.go:339: Found Java static method call: parseInt
+    kotlin_cross_language_test.go:339: Found Java static method call: toHexString
+    kotlin_cross_language_test.go:339: Found Java static method call: format
+--- PASS: TestKotlinParser_JavaStaticMethods (0.05s)
+=== RUN   TestKotlinParser_InferPackageFromPath
+=== RUN   TestKotlinParser_InferPackageFromPath/standard_Kotlin_structure
+=== RUN   TestKotlinParser_InferPackageFromPath/test_source
+=== RUN   TestKotlinParser_InferPackageFromPath/Kotlin_in_Java_folder
+=== RUN   TestKotlinParser_InferPackageFromPath/simple_src_structure
+=== RUN   TestKotlinParser_InferPackageFromPath/no_package_(default_package)
+=== RUN   TestKotlinParser_InferPackageFromPath/deep_package_structure
+--- PASS: TestKotlinParser_InferPackageFromPath (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/standard_Kotlin_structure (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/test_source (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/Kotlin_in_Java_folder (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/simple_src_structure (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/no_package_(default_package) (0.00s)
+    --- PASS: TestKotlinParser_InferPackageFromPath/deep_package_structure (0.00s)
+=== RUN   TestKotlinParser_IsExternalImportWithContext
+=== RUN   TestKotlinParser_IsExternalImportWithContext/kotlin_standard_library
+=== RUN   TestKotlinParser_IsExternalImportWithContext/kotlinx_library
+=== RUN   TestKotlinParser_IsExternalImportWithContext/java_standard_library
+=== RUN   TestKotlinParser_IsExternalImportWithContext/javax_library
+=== RUN   TestKotlinParser_IsExternalImportWithContext/same_base_package
+=== RUN   TestKotlinParser_IsExternalImportWithContext/same_package
+=== RUN   TestKotlinParser_IsExternalImportWithContext/different_base_package
+=== RUN   TestKotlinParser_IsExternalImportWithContext/third_party_library
+--- PASS: TestKotlinParser_IsExternalImportWithContext (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/kotlin_standard_library (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/kotlinx_library (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/java_standard_library (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/javax_library (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/same_base_package (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/same_package (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/different_base_package (0.00s)
+    --- PASS: TestKotlinParser_IsExternalImportWithContext/third_party_library (0.00s)
+=== RUN   TestKotlinParser_ExtractBasePackage
+=== RUN   TestKotlinParser_ExtractBasePackage/two_segments
+=== RUN   TestKotlinParser_ExtractBasePackage/three_segments
+=== RUN   TestKotlinParser_ExtractBasePackage/deep_package
+=== RUN   TestKotlinParser_ExtractBasePackage/single_segment
+--- PASS: TestKotlinParser_ExtractBasePackage (0.00s)
+    --- PASS: TestKotlinParser_ExtractBasePackage/two_segments (0.00s)
+    --- PASS: TestKotlinParser_ExtractBasePackage/three_segments (0.00s)
+    --- PASS: TestKotlinParser_ExtractBasePackage/deep_package (0.00s)
+    --- PASS: TestKotlinParser_ExtractBasePackage/single_segment (0.00s)
+=== RUN   TestKotlinParser_KotlinJavaInterop
+--- PASS: TestKotlinParser_KotlinJavaInterop (0.05s)
+=== RUN   TestKotlinParser_FullyQualifiedNames
+    kotlin_parser_improvements_test.go:266: Test fixture not found: tests/fixtures/kotlin/simple_class.kt - create this fixture file to enable the test
+--- SKIP: TestKotlinParser_FullyQualifiedNames (0.00s)
+=== RUN   TestKotlinParser_Parse
+=== RUN   TestKotlinParser_Parse/simple_function
+=== RUN   TestKotlinParser_Parse/simple_class
+=== RUN   TestKotlinParser_Parse/data_class
+=== RUN   TestKotlinParser_Parse/sealed_class
+=== RUN   TestKotlinParser_Parse/interface
+=== RUN   TestKotlinParser_Parse/syntax_error
+--- PASS: TestKotlinParser_Parse (0.28s)
+    --- PASS: TestKotlinParser_Parse/simple_function (0.05s)
+    --- PASS: TestKotlinParser_Parse/simple_class (0.05s)
+    --- PASS: TestKotlinParser_Parse/data_class (0.05s)
+    --- PASS: TestKotlinParser_Parse/sealed_class (0.05s)
+    --- PASS: TestKotlinParser_Parse/interface (0.05s)
+    --- PASS: TestKotlinParser_Parse/syntax_error (0.05s)
+=== RUN   TestKotlinParser_ExtractClasses
+--- PASS: TestKotlinParser_ExtractClasses (0.05s)
+=== RUN   TestKotlinParser_ExtractFunctions
+    kotlin_parser_test.go:281: Found 5 symbols:
+    kotlin_parser_test.go:283:   Symbol 0: Name=com.example, Kind=package
+    kotlin_parser_test.go:283:   Symbol 1: Name=greet, Kind=function
+    kotlin_parser_test.go:283:   Symbol 2: Name=add, Kind=function
+    kotlin_parser_test.go:283:   Symbol 3: Name=fetchData, Kind=suspend_function
+    kotlin_parser_test.go:283:   Symbol 4: Name=addExclamation, Kind=extension_function
+--- PASS: TestKotlinParser_ExtractFunctions (0.05s)
+=== RUN   TestKotlinParser_ExtractProperties
+--- PASS: TestKotlinParser_ExtractProperties (0.05s)
+=== RUN   TestKotlinParser_ExtractInterfaces
+--- PASS: TestKotlinParser_ExtractInterfaces (0.05s)
+=== RUN   TestKotlinParser_ExtractImports
+    kotlin_parser_test.go:519: Found 4 imports:
+    kotlin_parser_test.go:521:   Import 0: Target=kotlin.collections.List, TargetModule=kotlin.collections.List, IsExternal=false
+    kotlin_parser_test.go:521:   Import 1: Target=kotlinx.coroutines.launch, TargetModule=kotlinx.coroutines.launch, IsExternal=false
+    kotlin_parser_test.go:521:   Import 2: Target=com.google.gson.Gson, TargetModule=com.google.gson.Gson, IsExternal=true
+    kotlin_parser_test.go:521:   Import 3: Target=java.util.Date, TargetModule=java.util.Date, IsExternal=false
+    kotlin_parser_test.go:540: Internal imports: 3, External imports: 1
+--- PASS: TestKotlinParser_ExtractImports (0.05s)
+=== RUN   TestKotlinParser_ExtractCallRelationships
+--- PASS: TestKotlinParser_ExtractCallRelationships (0.05s)
+=== RUN   TestKotlinParser_ExtractInheritance
+    kotlin_parser_test.go:685: Found 4 total dependencies:
+    kotlin_parser_test.go:687:   Dep 0: Type=extends, Source=Dog, Target=Animal
+    kotlin_parser_test.go:687:   Dep 1: Type=extends, Source=Button, Target=Clickable
+    kotlin_parser_test.go:687:   Dep 2: Type=call, Source=makeSound, Target=println
+    kotlin_parser_test.go:687:   Dep 3: Type=call, Source=click, Target=println
+--- PASS: TestKotlinParser_ExtractInheritance (0.05s)
+=== RUN   TestKotlinParser_ExtractKDoc
+    kotlin_parser_test.go:762: Found 3 symbols:
+    kotlin_parser_test.go:764:   Symbol 0: Name=com.example, Kind=package, Docstring=""
+    kotlin_parser_test.go:764:   Symbol 1: Name=com.example.User, Kind=data_class, Docstring="Represents a user in the system"
+    kotlin_parser_test.go:764:   Symbol 2: Name=greet, Kind=function, Docstring="This is a KDoc comment\nIt spans multiple lines\n@param name The person's name\n@return A greeting message"
+--- PASS: TestKotlinParser_ExtractKDoc (0.05s)
+=== RUN   TestKotlinParser_ErrorHandling
+=== RUN   TestKotlinParser_ErrorHandling/missing_closing_brace
+=== RUN   TestKotlinParser_ErrorHandling/invalid_syntax
+=== RUN   TestKotlinParser_ErrorHandling/incomplete_class
+--- PASS: TestKotlinParser_ErrorHandling (0.14s)
+    --- PASS: TestKotlinParser_ErrorHandling/missing_closing_brace (0.05s)
+    --- PASS: TestKotlinParser_ErrorHandling/invalid_syntax (0.05s)
+    --- PASS: TestKotlinParser_ErrorHandling/incomplete_class (0.05s)
+=== RUN   TestKotlinParser_ComplexExample
+--- PASS: TestKotlinParser_ComplexExample (0.05s)
+=== RUN   TestParse_MobileLanguages
+=== RUN   TestParse_MobileLanguages/valid_Kotlin_code
+=== RUN   TestParse_MobileLanguages/valid_Java_code
+=== RUN   TestParse_MobileLanguages/valid_Swift_code
+=== RUN   TestParse_MobileLanguages/valid_C_code
+=== RUN   TestParse_MobileLanguages/valid_C++_code
+--- PASS: TestParse_MobileLanguages (0.00s)
+    --- PASS: TestParse_MobileLanguages/valid_Kotlin_code (0.00s)
+    --- PASS: TestParse_MobileLanguages/valid_Java_code (0.00s)
+    --- PASS: TestParse_MobileLanguages/valid_Swift_code (0.00s)
+    --- PASS: TestParse_MobileLanguages/valid_C_code (0.00s)
+    --- PASS: TestParse_MobileLanguages/valid_C++_code (0.00s)
+=== RUN   TestParse_MobileLanguageAliases
+=== RUN   TestParse_MobileLanguageAliases/Kotlin_with_.kt_extension
+=== RUN   TestParse_MobileLanguageAliases/C++_with_c++_identifier
+=== RUN   TestParse_MobileLanguageAliases/C++_with_cc_identifier
+=== RUN   TestParse_MobileLanguageAliases/C++_with_cxx_identifier
+--- PASS: TestParse_MobileLanguageAliases (0.00s)
+    --- PASS: TestParse_MobileLanguageAliases/Kotlin_with_.kt_extension (0.00s)
+    --- PASS: TestParse_MobileLanguageAliases/C++_with_c++_identifier (0.00s)
+    --- PASS: TestParse_MobileLanguageAliases/C++_with_cc_identifier (0.00s)
+    --- PASS: TestParse_MobileLanguageAliases/C++_with_cxx_identifier (0.00s)
+=== RUN   TestQuery_MobileLanguages
+=== RUN   TestQuery_MobileLanguages/Kotlin_function_query
+    mobile_languages_test.go:240: Found 1 matches for query
+=== RUN   TestQuery_MobileLanguages/Java_class_query
+    mobile_languages_test.go:240: Found 1 matches for query
+=== RUN   TestQuery_MobileLanguages/Swift_function_query
+    mobile_languages_test.go:240: Found 1 matches for query
+=== RUN   TestQuery_MobileLanguages/C_function_query
+    mobile_languages_test.go:240: Found 1 matches for query
+=== RUN   TestQuery_MobileLanguages/C++_class_query
+    mobile_languages_test.go:240: Found 1 matches for query
+--- PASS: TestQuery_MobileLanguages (0.01s)
+    --- PASS: TestQuery_MobileLanguages/Kotlin_function_query (0.00s)
+    --- PASS: TestQuery_MobileLanguages/Java_class_query (0.00s)
+    --- PASS: TestQuery_MobileLanguages/Swift_function_query (0.00s)
+    --- PASS: TestQuery_MobileLanguages/C_function_query (0.00s)
+    --- PASS: TestQuery_MobileLanguages/C++_class_query (0.00s)
+=== RUN   TestMemoryUsageKotlinParser
+    mobile_parsers_memory_test.go:11: Skipping memory test in short mode
+--- SKIP: TestMemoryUsageKotlinParser (0.00s)
+=== RUN   TestMemoryUsageJavaParser
+    mobile_parsers_memory_test.go:52: Skipping memory test in short mode
+--- SKIP: TestMemoryUsageJavaParser (0.00s)
+=== RUN   TestMemoryUsageSwiftParser
+    mobile_parsers_memory_test.go:93: Skipping memory test in short mode
+--- SKIP: TestMemoryUsageSwiftParser (0.00s)
+=== RUN   TestMemoryUsageCppParser
+    mobile_parsers_memory_test.go:134: Skipping memory test in short mode
+--- SKIP: TestMemoryUsageCppParser (0.00s)
+=== RUN   TestMemoryUsageParserPool
+    mobile_parsers_memory_test.go:175: Skipping memory test in short mode
+--- SKIP: TestMemoryUsageParserPool (0.00s)
+=== RUN   TestObjCParser_ParseHeader
+--- PASS: TestObjCParser_ParseHeader (0.03s)
+=== RUN   TestObjCParser_ParseImplementation
+--- PASS: TestObjCParser_ParseImplementation (0.03s)
+=== RUN   TestObjCParser_ParseProtocol
+--- PASS: TestObjCParser_ParseProtocol (0.03s)
+=== RUN   TestObjCParser_ParseCategory
+--- PASS: TestObjCParser_ParseCategory (0.03s)
+=== RUN   TestObjCParser_MessageSends
+--- PASS: TestObjCParser_MessageSends (0.03s)
+=== RUN   TestObjCParser_ErrorHandling
+=== RUN   TestObjCParser_ErrorHandling/NonexistentFile
+=== RUN   TestObjCParser_ErrorHandling/EmptyFile
+--- PASS: TestObjCParser_ErrorHandling (0.00s)
+    --- PASS: TestObjCParser_ErrorHandling/NonexistentFile (0.00s)
+    --- PASS: TestObjCParser_ErrorHandling/EmptyFile (0.00s)
+=== RUN   TestObjCParser_HeaderDocumentation
+--- PASS: TestObjCParser_HeaderDocumentation (0.03s)
+=== RUN   TestObjCParser_IsExternalImport
+=== RUN   TestObjCParser_IsExternalImport/Foundation_framework
+=== RUN   TestObjCParser_IsExternalImport/UIKit_framework
+=== RUN   TestObjCParser_IsExternalImport/CoreData_framework
+=== RUN   TestObjCParser_IsExternalImport/Local_header
+=== RUN   TestObjCParser_IsExternalImport/Local_header_with_path
+--- PASS: TestObjCParser_IsExternalImport (0.00s)
+    --- PASS: TestObjCParser_IsExternalImport/Foundation_framework (0.00s)
+    --- PASS: TestObjCParser_IsExternalImport/UIKit_framework (0.00s)
+    --- PASS: TestObjCParser_IsExternalImport/CoreData_framework (0.00s)
+    --- PASS: TestObjCParser_IsExternalImport/Local_header (0.00s)
+    --- PASS: TestObjCParser_IsExternalImport/Local_header_with_path (0.00s)
+=== RUN   TestObjCParser_FindPairedFile
+=== RUN   TestObjCParser_FindPairedFile/Header_to_implementation
+=== RUN   TestObjCParser_FindPairedFile/Implementation_to_header
+=== RUN   TestObjCParser_FindPairedFile/With_path
+--- PASS: TestObjCParser_FindPairedFile (0.00s)
+    --- PASS: TestObjCParser_FindPairedFile/Header_to_implementation (0.00s)
+    --- PASS: TestObjCParser_FindPairedFile/Implementation_to_header (0.00s)
+    --- PASS: TestObjCParser_FindPairedFile/With_path (0.00s)
+=== RUN   TestObjCParser_CallsToCpp
+    objc_parser_test.go:441: Parse returned error (expected for Objective-C++): ../../tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    objc_parser_test.go:450: Found C++ class: CppHelper
+    objc_parser_test.go:466: Found #include <string>
+    objc_parser_test.go:470: Found #include <vector>
+    objc_parser_test.go:481: Successfully extracted 4 symbols and 2 dependencies from Objective-C++ file
+--- PASS: TestObjCParser_CallsToCpp (0.06s)
+=== RUN   TestObjCParser_CallsToC
+    objc_parser_test.go:540: Found C function call: c_add
+    objc_parser_test.go:540: Found C function call: c_log
+    objc_parser_test.go:540: Found C function call: printf
+    objc_parser_test.go:540: Found C function call: strlen
+    objc_parser_test.go:540: Found C function call: printf
+--- PASS: TestObjCParser_CallsToC (0.03s)
+=== RUN   TestObjCParser_CrossLanguageCallAnalysis
+    objc_parser_test.go:600: Found 3 import dependencies and 6 call dependencies
+--- PASS: TestObjCParser_CrossLanguageCallAnalysis (0.03s)
+=== RUN   TestObjCppParser_SimpleFile
+    objcpp_parser_test.go:36: Parse returned error (may be expected for complex Objective-C++): ../../tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    objcpp_parser_test.go:49: Found 4 symbols
+    objcpp_parser_test.go:51: Symbol: CppHelper (class)
+    objcpp_parser_test.go:51: Symbol: add (static_function)
+    objcpp_parser_test.go:51: Symbol: getMessage (static_function)
+    objcpp_parser_test.go:51: Symbol: cpp_multiply (function)
+    objcpp_parser_test.go:59: Found 2 dependencies
+--- PASS: TestObjCppParser_SimpleFile (0.06s)
+=== RUN   TestObjCppParser_CppCalls
+    objcpp_parser_test.go:87: Parse returned error (may be expected): ../../tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    objcpp_parser_test.go:96: Found C++ class: CppHelper
+    objcpp_parser_test.go:126: Found 0 C++ function calls
+    objcpp_parser_test.go:135: Found #include <string>
+    objcpp_parser_test.go:139: Found #include <vector>
+--- PASS: TestObjCppParser_CppCalls (0.06s)
+=== RUN   TestObjCppParser_MergeResults
+    objcpp_parser_test.go:190: Merged result has 1 symbols and 8 dependencies
+--- PASS: TestObjCppParser_MergeResults (0.09s)
+=== RUN   TestObjCppParser_CallAnalysis
+    objcpp_parser_test.go:218: Parse returned error (may be expected): ../../tests/fixtures/objc/simple_cpp_calls.mm: syntax error in C++ file: parse tree contains errors
+    objcpp_parser_test.go:232: Import: string
+    objcpp_parser_test.go:232: Import: vector
+    objcpp_parser_test.go:236: Found 2 import dependencies and 0 call dependencies
+--- PASS: TestObjCppParser_CallAnalysis (0.06s)
+=== RUN   TestJavaParser_RealProjectStructure
+=== RUN   TestJavaParser_RealProjectStructure/User_model
+=== RUN   TestJavaParser_RealProjectStructure/UserRepository
+=== RUN   TestJavaParser_RealProjectStructure/UserService
+--- PASS: TestJavaParser_RealProjectStructure (0.02s)
+    --- PASS: TestJavaParser_RealProjectStructure/User_model (0.01s)
+    --- PASS: TestJavaParser_RealProjectStructure/UserRepository (0.01s)
+    --- PASS: TestJavaParser_RealProjectStructure/UserService (0.01s)
+=== RUN   TestJavaParser_InternalDependencies
+--- PASS: TestJavaParser_InternalDependencies (0.01s)
+=== RUN   TestKotlinParser_RealProjectStructure
+=== RUN   TestKotlinParser_RealProjectStructure/User_model
+=== RUN   TestKotlinParser_RealProjectStructure/UserRepository
+=== RUN   TestKotlinParser_RealProjectStructure/UserService
+--- PASS: TestKotlinParser_RealProjectStructure (0.14s)
+    --- PASS: TestKotlinParser_RealProjectStructure/User_model (0.05s)
+    --- PASS: TestKotlinParser_RealProjectStructure/UserRepository (0.05s)
+    --- PASS: TestKotlinParser_RealProjectStructure/UserService (0.05s)
+=== RUN   TestKotlinParser_InternalDependencies
+--- PASS: TestKotlinParser_InternalDependencies (0.05s)
+=== RUN   TestCrossLanguageStructure
+--- PASS: TestCrossLanguageStructure (0.05s)
+=== RUN   TestNewParserPool
+=== RUN   TestNewParserPool/default_workers_(0)
+=== RUN   TestNewParserPool/specific_workers
+=== RUN   TestNewParserPool/capped_at_16
+=== RUN   TestNewParserPool/negative_workers_defaults_to_CPU_count
+--- PASS: TestNewParserPool (0.00s)
+    --- PASS: TestNewParserPool/default_workers_(0) (0.00s)
+    --- PASS: TestNewParserPool/specific_workers (0.00s)
+    --- PASS: TestNewParserPool/capped_at_16 (0.00s)
+    --- PASS: TestNewParserPool/negative_workers_defaults_to_CPU_count (0.00s)
+=== RUN   TestParserPoolProcess
+=== RUN   TestParserPoolProcess/single_worker
+=== RUN   TestParserPoolProcess/multiple_workers
+=== RUN   TestParserPoolProcess/empty_file_list
+--- PASS: TestParserPoolProcess (0.02s)
+    --- PASS: TestParserPoolProcess/single_worker (0.01s)
+    --- PASS: TestParserPoolProcess/multiple_workers (0.01s)
+    --- PASS: TestParserPoolProcess/empty_file_list (0.00s)
+=== RUN   TestParserPoolErrorHandling
+--- PASS: TestParserPoolErrorHandling (0.00s)
+=== RUN   TestParserPoolProgressTracking
+--- PASS: TestParserPoolProgressTracking (0.01s)
+=== RUN   TestParserPoolConcurrency
+=== RUN   TestParserPoolConcurrency/workers=1
+=== RUN   TestParserPoolConcurrency/workers=2
+=== RUN   TestParserPoolConcurrency/workers=4
+=== RUN   TestParserPoolConcurrency/workers=8
+--- PASS: TestParserPoolConcurrency (0.07s)
+    --- PASS: TestParserPoolConcurrency/workers=1 (0.03s)
+    --- PASS: TestParserPoolConcurrency/workers=2 (0.02s)
+    --- PASS: TestParserPoolConcurrency/workers=4 (0.01s)
+    --- PASS: TestParserPoolConcurrency/workers=8 (0.01s)
+=== RUN   TestParserPoolMixedLanguages
+--- PASS: TestParserPoolMixedLanguages (0.01s)
+=== RUN   TestParserPoolVerboseMode
+--- PASS: TestParserPoolVerboseMode (0.00s)
+=== RUN   TestDefaultProgressLogger
+[1/10] Parsing: test.go
+Error parsing test.go: test error
+--- PASS: TestDefaultProgressLogger (0.00s)
+=== RUN   TestParserPoolWorkerCreationError
+--- PASS: TestParserPoolWorkerCreationError (0.00s)
+=== RUN   TestParserPoolProcessWithNilResult
+--- PASS: TestParserPoolProcessWithNilResult (0.00s)
+=== RUN   TestParserPoolMobileLanguages
+--- PASS: TestParserPoolMobileLanguages (0.15s)
+=== RUN   TestPythonParser_Parse
+=== RUN   TestPythonParser_Parse/simple_function
+=== RUN   TestPythonParser_Parse/function_with_type_hints
+=== RUN   TestPythonParser_Parse/async_function
+=== RUN   TestPythonParser_Parse/simple_class
+=== RUN   TestPythonParser_Parse/class_with_inheritance
+=== RUN   TestPythonParser_Parse/imports
+=== RUN   TestPythonParser_Parse/decorated_function
+=== RUN   TestPythonParser_Parse/class_with_decorators
+--- PASS: TestPythonParser_Parse (0.03s)
+    --- PASS: TestPythonParser_Parse/simple_function (0.00s)
+    --- PASS: TestPythonParser_Parse/function_with_type_hints (0.00s)
+    --- PASS: TestPythonParser_Parse/async_function (0.00s)
+    --- PASS: TestPythonParser_Parse/simple_class (0.00s)
+    --- PASS: TestPythonParser_Parse/class_with_inheritance (0.00s)
+    --- PASS: TestPythonParser_Parse/imports (0.00s)
+    --- PASS: TestPythonParser_Parse/decorated_function (0.00s)
+    --- PASS: TestPythonParser_Parse/class_with_decorators (0.00s)
+=== RUN   TestPythonParser_ExtractFunctions
+--- PASS: TestPythonParser_ExtractFunctions (0.00s)
+=== RUN   TestPythonParser_ExtractClasses
+--- PASS: TestPythonParser_ExtractClasses (0.00s)
+=== RUN   TestPythonParser_ExtractImports
+--- PASS: TestPythonParser_ExtractImports (0.00s)
+=== RUN   TestPythonParser_ExtractDocstrings
+--- PASS: TestPythonParser_ExtractDocstrings (0.00s)
+=== RUN   TestPythonParser_ExtractCallRelationships
+--- PASS: TestPythonParser_ExtractCallRelationships (0.00s)
+=== RUN   TestPythonParser_ErrorHandling
+=== RUN   TestPythonParser_ErrorHandling/syntax_error_-_incomplete_function
+=== RUN   TestPythonParser_ErrorHandling/syntax_error_-_missing_colon
+=== RUN   TestPythonParser_ErrorHandling/valid_code
+--- PASS: TestPythonParser_ErrorHandling (0.01s)
+    --- PASS: TestPythonParser_ErrorHandling/syntax_error_-_incomplete_function (0.00s)
+    --- PASS: TestPythonParser_ErrorHandling/syntax_error_-_missing_colon (0.00s)
+    --- PASS: TestPythonParser_ErrorHandling/valid_code (0.00s)
+=== RUN   TestIsSupportedLanguage
+=== RUN   TestIsSupportedLanguage/Go
+=== RUN   TestIsSupportedLanguage/JavaScript
+=== RUN   TestIsSupportedLanguage/TypeScript
+=== RUN   TestIsSupportedLanguage/Python
+=== RUN   TestIsSupportedLanguage/Kotlin
+=== RUN   TestIsSupportedLanguage/Java
+=== RUN   TestIsSupportedLanguage/Swift
+=== RUN   TestIsSupportedLanguage/Objective-C
+=== RUN   TestIsSupportedLanguage/Objective-C++
+=== RUN   TestIsSupportedLanguage/C
+=== RUN   TestIsSupportedLanguage/C++
+=== RUN   TestIsSupportedLanguage/Markdown
+=== RUN   TestIsSupportedLanguage/JSON
+=== RUN   TestIsSupportedLanguage/YAML
+=== RUN   TestIsSupportedLanguage/CSS
+=== RUN   TestIsSupportedLanguage/HTML
+=== RUN   TestIsSupportedLanguage/SCSS
+=== RUN   TestIsSupportedLanguage/Text
+=== RUN   TestIsSupportedLanguage/XML
+=== RUN   TestIsSupportedLanguage/Rust
+=== RUN   TestIsSupportedLanguage/Ruby
+=== RUN   TestIsSupportedLanguage/Unknown
+=== RUN   TestIsSupportedLanguage/#00
+--- PASS: TestIsSupportedLanguage (0.00s)
+    --- PASS: TestIsSupportedLanguage/Go (0.00s)
+    --- PASS: TestIsSupportedLanguage/JavaScript (0.00s)
+    --- PASS: TestIsSupportedLanguage/TypeScript (0.00s)
+    --- PASS: TestIsSupportedLanguage/Python (0.00s)
+    --- PASS: TestIsSupportedLanguage/Kotlin (0.00s)
+    --- PASS: TestIsSupportedLanguage/Java (0.00s)
+    --- PASS: TestIsSupportedLanguage/Swift (0.00s)
+    --- PASS: TestIsSupportedLanguage/Objective-C (0.00s)
+    --- PASS: TestIsSupportedLanguage/Objective-C++ (0.00s)
+    --- PASS: TestIsSupportedLanguage/C (0.00s)
+    --- PASS: TestIsSupportedLanguage/C++ (0.00s)
+    --- PASS: TestIsSupportedLanguage/Markdown (0.00s)
+    --- PASS: TestIsSupportedLanguage/JSON (0.00s)
+    --- PASS: TestIsSupportedLanguage/YAML (0.00s)
+    --- PASS: TestIsSupportedLanguage/CSS (0.00s)
+    --- PASS: TestIsSupportedLanguage/HTML (0.00s)
+    --- PASS: TestIsSupportedLanguage/SCSS (0.00s)
+    --- PASS: TestIsSupportedLanguage/Text (0.00s)
+    --- PASS: TestIsSupportedLanguage/XML (0.00s)
+    --- PASS: TestIsSupportedLanguage/Rust (0.00s)
+    --- PASS: TestIsSupportedLanguage/Ruby (0.00s)
+    --- PASS: TestIsSupportedLanguage/Unknown (0.00s)
+    --- PASS: TestIsSupportedLanguage/#00 (0.00s)
+=== RUN   TestScan_SkipsUnsupportedLanguages
+--- PASS: TestScan_SkipsUnsupportedLanguages (0.00s)
+=== RUN   TestDetermineLanguage_ModernJSVariants
+=== RUN   TestDetermineLanguage_ModernJSVariants/.mjs
+=== RUN   TestDetermineLanguage_ModernJSVariants/.cjs
+=== RUN   TestDetermineLanguage_ModernJSVariants/.mts
+=== RUN   TestDetermineLanguage_ModernJSVariants/.cts
+=== RUN   TestDetermineLanguage_ModernJSVariants/.js
+=== RUN   TestDetermineLanguage_ModernJSVariants/.ts
+=== RUN   TestDetermineLanguage_ModernJSVariants/.tsx
+=== RUN   TestDetermineLanguage_ModernJSVariants/.jsx
+--- PASS: TestDetermineLanguage_ModernJSVariants (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.mjs (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.cjs (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.mts (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.cts (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.js (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.ts (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.tsx (0.00s)
+    --- PASS: TestDetermineLanguage_ModernJSVariants/.jsx (0.00s)
+=== RUN   TestNewFileScanner
+--- PASS: TestNewFileScanner (0.00s)
+=== RUN   TestFileScanner_SetMaxSize
+--- PASS: TestFileScanner_SetMaxSize (0.00s)
+=== RUN   TestFileScanner_SetLanguageFilter
+--- PASS: TestFileScanner_SetLanguageFilter (0.00s)
+=== RUN   TestFileScanner_Scan_BasicDiscovery
+--- PASS: TestFileScanner_Scan_BasicDiscovery (0.00s)
+=== RUN   TestFileScanner_Scan_LanguageDetection
+--- PASS: TestFileScanner_Scan_LanguageDetection (0.00s)
+=== RUN   TestFileScanner_Scan_BinaryFileFiltering
+--- PASS: TestFileScanner_Scan_BinaryFileFiltering (0.00s)
+=== RUN   TestFileScanner_Scan_SizeLimitEnforcement
+--- PASS: TestFileScanner_Scan_SizeLimitEnforcement (0.00s)
+=== RUN   TestFileScanner_Scan_IgnoreFilterIntegration
+--- PASS: TestFileScanner_Scan_IgnoreFilterIntegration (0.00s)
+=== RUN   TestFileScanner_Scan_CustomIgnorePatterns
+--- PASS: TestFileScanner_Scan_CustomIgnorePatterns (0.00s)
+=== RUN   TestFileScanner_Scan_LanguageFilter
+--- PASS: TestFileScanner_Scan_LanguageFilter (0.00s)
+=== RUN   TestFileScanner_Scan_MultipleLanguageFilter
+--- PASS: TestFileScanner_Scan_MultipleLanguageFilter (0.00s)
+=== RUN   TestFileScanner_Scan_NonExistentPath
+--- PASS: TestFileScanner_Scan_NonExistentPath (0.00s)
+=== RUN   TestFileScanner_Scan_NestedDirectories
+--- PASS: TestFileScanner_Scan_NestedDirectories (0.00s)
+=== RUN   TestFileScanner_Scan_AbsolutePath
+--- PASS: TestFileScanner_Scan_AbsolutePath (0.00s)
+=== RUN   TestFileScanner_Scan_FileSize
+--- PASS: TestFileScanner_Scan_FileSize (0.00s)
+=== RUN   TestScanRepository
+--- PASS: TestScanRepository (0.00s)
+=== RUN   TestScanRepository_SkipDirectories
+--- PASS: TestScanRepository_SkipDirectories (0.00s)
+=== RUN   TestScanRepository_NonExistentPath
+--- PASS: TestScanRepository_NonExistentPath (0.00s)
+=== RUN   TestIsLargeFile
+--- PASS: TestIsLargeFile (0.00s)
+=== RUN   TestScanRepository_LargeFileSkipping
+--- PASS: TestScanRepository_LargeFileSkipping (0.00s)
+=== RUN   TestScanRepository_ReadError
+    scanner_test.go:805: Got expected error: failed to scan repository: failed to read file /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestScanRepository_ReadError634198017/001/test.go: open /var/folders/t4/c013c4kx2mx55szjf79wy7v40000gn/T/TestScanRepository_ReadError634198017/001/test.go: permission denied
+--- PASS: TestScanRepository_ReadError (0.00s)
+=== RUN   TestDetermineLanguage_MobileLanguages
+=== RUN   TestDetermineLanguage_MobileLanguages/MainActivity.kt
+=== RUN   TestDetermineLanguage_MobileLanguages/build.gradle.kts
+=== RUN   TestDetermineLanguage_MobileLanguages/MainActivity.java
+=== RUN   TestDetermineLanguage_MobileLanguages/Utils.java
+=== RUN   TestDetermineLanguage_MobileLanguages/ViewController.swift
+=== RUN   TestDetermineLanguage_MobileLanguages/AppDelegate.swift
+=== RUN   TestDetermineLanguage_MobileLanguages/AppDelegate.m
+=== RUN   TestDetermineLanguage_MobileLanguages/utils.c
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.cpp
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.cc
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.cxx
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.hpp
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.hh
+=== RUN   TestDetermineLanguage_MobileLanguages/Engine.hxx
+--- PASS: TestDetermineLanguage_MobileLanguages (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/MainActivity.kt (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/build.gradle.kts (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/MainActivity.java (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Utils.java (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/ViewController.swift (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/AppDelegate.swift (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/AppDelegate.m (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/utils.c (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.cpp (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.cc (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.cxx (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.hpp (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.hh (0.00s)
+    --- PASS: TestDetermineLanguage_MobileLanguages/Engine.hxx (0.00s)
+=== RUN   TestDetectHeaderLanguage_ObjectiveC
+--- PASS: TestDetectHeaderLanguage_ObjectiveC (0.00s)
+=== RUN   TestDetectHeaderLanguage_Cpp
+--- PASS: TestDetectHeaderLanguage_Cpp (0.00s)
+=== RUN   TestDetectHeaderLanguage_C
+--- PASS: TestDetectHeaderLanguage_C (0.00s)
+=== RUN   TestContainsObjCIndicators
+=== RUN   TestContainsObjCIndicators/Interface_declaration
+=== RUN   TestContainsObjCIndicators/Implementation
+=== RUN   TestContainsObjCIndicators/Protocol
+=== RUN   TestContainsObjCIndicators/Property
+=== RUN   TestContainsObjCIndicators/Foundation_import
+=== RUN   TestContainsObjCIndicators/UIKit_import
+=== RUN   TestContainsObjCIndicators/NSString_usage_alone
+=== RUN   TestContainsObjCIndicators/NSArray_usage_alone
+=== RUN   TestContainsObjCIndicators/Plain_C_code
+=== RUN   TestContainsObjCIndicators/C++_code
+--- PASS: TestContainsObjCIndicators (0.00s)
+    --- PASS: TestContainsObjCIndicators/Interface_declaration (0.00s)
+    --- PASS: TestContainsObjCIndicators/Implementation (0.00s)
+    --- PASS: TestContainsObjCIndicators/Protocol (0.00s)
+    --- PASS: TestContainsObjCIndicators/Property (0.00s)
+    --- PASS: TestContainsObjCIndicators/Foundation_import (0.00s)
+    --- PASS: TestContainsObjCIndicators/UIKit_import (0.00s)
+    --- PASS: TestContainsObjCIndicators/NSString_usage_alone (0.00s)
+    --- PASS: TestContainsObjCIndicators/NSArray_usage_alone (0.00s)
+    --- PASS: TestContainsObjCIndicators/Plain_C_code (0.00s)
+    --- PASS: TestContainsObjCIndicators/C++_code (0.00s)
+=== RUN   TestContainsCppIndicators
+=== RUN   TestContainsCppIndicators/Class_declaration
+=== RUN   TestContainsCppIndicators/Namespace
+=== RUN   TestContainsCppIndicators/Template
+=== RUN   TestContainsCppIndicators/Template_with_space
+=== RUN   TestContainsCppIndicators/std_namespace
+=== RUN   TestContainsCppIndicators/Public_access_specifier
+=== RUN   TestContainsCppIndicators/Private_access_specifier
+=== RUN   TestContainsCppIndicators/Protected_access_specifier
+=== RUN   TestContainsCppIndicators/Virtual_method_alone
+=== RUN   TestContainsCppIndicators/Override_keyword_alone
+=== RUN   TestContainsCppIndicators/nullptr
+=== RUN   TestContainsCppIndicators/constexpr
+=== RUN   TestContainsCppIndicators/iostream_include
+=== RUN   TestContainsCppIndicators/string_include
+=== RUN   TestContainsCppIndicators/vector_include
+=== RUN   TestContainsCppIndicators/using_namespace
+=== RUN   TestContainsCppIndicators/operator_overload
+=== RUN   TestContainsCppIndicators/Plain_C_code
+=== RUN   TestContainsCppIndicators/Objective-C_code
+--- PASS: TestContainsCppIndicators (0.00s)
+    --- PASS: TestContainsCppIndicators/Class_declaration (0.00s)
+    --- PASS: TestContainsCppIndicators/Namespace (0.00s)
+    --- PASS: TestContainsCppIndicators/Template (0.00s)
+    --- PASS: TestContainsCppIndicators/Template_with_space (0.00s)
+    --- PASS: TestContainsCppIndicators/std_namespace (0.00s)
+    --- PASS: TestContainsCppIndicators/Public_access_specifier (0.00s)
+    --- PASS: TestContainsCppIndicators/Private_access_specifier (0.00s)
+    --- PASS: TestContainsCppIndicators/Protected_access_specifier (0.00s)
+    --- PASS: TestContainsCppIndicators/Virtual_method_alone (0.00s)
+    --- PASS: TestContainsCppIndicators/Override_keyword_alone (0.00s)
+    --- PASS: TestContainsCppIndicators/nullptr (0.00s)
+    --- PASS: TestContainsCppIndicators/constexpr (0.00s)
+    --- PASS: TestContainsCppIndicators/iostream_include (0.00s)
+    --- PASS: TestContainsCppIndicators/string_include (0.00s)
+    --- PASS: TestContainsCppIndicators/vector_include (0.00s)
+    --- PASS: TestContainsCppIndicators/using_namespace (0.00s)
+    --- PASS: TestContainsCppIndicators/operator_overload (0.00s)
+    --- PASS: TestContainsCppIndicators/Plain_C_code (0.00s)
+    --- PASS: TestContainsCppIndicators/Objective-C_code (0.00s)
+=== RUN   TestReadFileHeader
+--- PASS: TestReadFileHeader (0.00s)
+=== RUN   TestReadFileHeader_LargeFile
+--- PASS: TestReadFileHeader_LargeFile (0.00s)
+=== RUN   TestReadFileHeader_NonExistent
+--- PASS: TestReadFileHeader_NonExistent (0.00s)
+=== RUN   TestFileScanner_Scan_MobileLanguages
+--- PASS: TestFileScanner_Scan_MobileLanguages (0.00s)
+=== RUN   TestFileScanner_Scan_HeaderFileDetection
+--- PASS: TestFileScanner_Scan_HeaderFileDetection (0.00s)
+=== RUN   TestDetermineLanguage_AllMobileExtensions
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.kt
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.kts
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.java
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.swift
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.m
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.c
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.cpp
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.cc
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.cxx
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.hpp
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.hh
+=== RUN   TestDetermineLanguage_AllMobileExtensions/.hxx
+--- PASS: TestDetermineLanguage_AllMobileExtensions (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.kt (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.kts (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.java (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.swift (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.m (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.c (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.cpp (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.cc (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.cxx (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.hpp (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.hh (0.00s)
+    --- PASS: TestDetermineLanguage_AllMobileExtensions/.hxx (0.00s)
+=== RUN   TestSwiftParser_CallsToObjC
+    swift_cross_language_test.go:68: Found Objective-C framework import: Foundation
+    swift_cross_language_test.go:68: Found Objective-C framework import: UIKit
+    swift_cross_language_test.go:97: Found Objective-C API call: length
+    swift_cross_language_test.go:97: Found Objective-C API call: uppercased
+    swift_cross_language_test.go:97: Found Objective-C API call: count
+    swift_cross_language_test.go:97: Found Objective-C API call: firstObject
+    swift_cross_language_test.go:97: Found Objective-C API call: addObserver
+    swift_cross_language_test.go:97: Found Objective-C API call: set
+    swift_cross_language_test.go:97: Found Objective-C API call: synchronize
+    swift_cross_language_test.go:97: Found Objective-C API call: fileExists
+    swift_cross_language_test.go:107: Total symbols: 6, Total dependencies: 33
+--- PASS: TestSwiftParser_CallsToObjC (0.15s)
+=== RUN   TestSwiftParser_ObjCInterop
+    swift_cross_language_test.go:185: Found 2 imports, 27 calls, 2 conforms
+--- PASS: TestSwiftParser_ObjCInterop (0.15s)
+=== RUN   TestSwiftParser_NSObjectSubclass
+    swift_cross_language_test.go:218: Found NSObject subclass: BridgedClass
+    swift_cross_language_test.go:229: Found UIViewController subclass: SwiftViewController
+--- PASS: TestSwiftParser_NSObjectSubclass (0.14s)
+=== RUN   TestSwiftParser_Parse
+=== RUN   TestSwiftParser_Parse/simple_class
+=== RUN   TestSwiftParser_Parse/protocol
+=== RUN   TestSwiftParser_Parse/extension
+=== RUN   TestSwiftParser_Parse/struct
+=== RUN   TestSwiftParser_Parse/enum
+--- PASS: TestSwiftParser_Parse (0.72s)
+    --- PASS: TestSwiftParser_Parse/simple_class (0.14s)
+    --- PASS: TestSwiftParser_Parse/protocol (0.14s)
+    --- PASS: TestSwiftParser_Parse/extension (0.15s)
+    --- PASS: TestSwiftParser_Parse/struct (0.15s)
+    --- PASS: TestSwiftParser_Parse/enum (0.14s)
+=== RUN   TestSwiftParser_ExtractClasses
+--- PASS: TestSwiftParser_ExtractClasses (0.14s)
+=== RUN   TestSwiftParser_ExtractStructs
+--- PASS: TestSwiftParser_ExtractStructs (0.15s)
+=== RUN   TestSwiftParser_ExtractEnums
+--- PASS: TestSwiftParser_ExtractEnums (0.14s)
+=== RUN   TestSwiftParser_ExtractProtocols
+--- PASS: TestSwiftParser_ExtractProtocols (0.14s)
+=== RUN   TestSwiftParser_ExtractExtensions
+--- PASS: TestSwiftParser_ExtractExtensions (0.14s)
+=== RUN   TestSwiftParser_ExtractImports
+--- PASS: TestSwiftParser_ExtractImports (0.15s)
+=== RUN   TestSwiftParser_ExtractDocumentation
+--- PASS: TestSwiftParser_ExtractDocumentation (0.15s)
+=== RUN   TestSwiftParser_PropertyObservers
+--- PASS: TestSwiftParser_PropertyObservers (0.15s)
+=== RUN   TestSwiftParser_ErrorHandling
+=== RUN   TestSwiftParser_ErrorHandling/non-existent_file
+=== RUN   TestSwiftParser_ErrorHandling/empty_file
+--- PASS: TestSwiftParser_ErrorHandling (0.00s)
+    --- PASS: TestSwiftParser_ErrorHandling/non-existent_file (0.00s)
+    --- PASS: TestSwiftParser_ErrorHandling/empty_file (0.00s)
+=== RUN   TestSwiftParser_CallRelationships
+--- PASS: TestSwiftParser_CallRelationships (0.14s)
+=== RUN   TestNewTreeSitterParser
+--- PASS: TestNewTreeSitterParser (0.00s)
+=== RUN   TestParse_Go
+=== RUN   TestParse_Go/valid_Go_code
+=== RUN   TestParse_Go/Go_with_struct_and_main
+=== RUN   TestParse_Go/invalid_Go_syntax
+--- PASS: TestParse_Go (0.00s)
+    --- PASS: TestParse_Go/valid_Go_code (0.00s)
+    --- PASS: TestParse_Go/Go_with_struct_and_main (0.00s)
+    --- PASS: TestParse_Go/invalid_Go_syntax (0.00s)
+=== RUN   TestParse_JavaScript
+=== RUN   TestParse_JavaScript/valid_JavaScript
+=== RUN   TestParse_JavaScript/arrow_function
+=== RUN   TestParse_JavaScript/class_definition
+=== RUN   TestParse_JavaScript/invalid_JavaScript_syntax
+--- PASS: TestParse_JavaScript (0.00s)
+    --- PASS: TestParse_JavaScript/valid_JavaScript (0.00s)
+    --- PASS: TestParse_JavaScript/arrow_function (0.00s)
+    --- PASS: TestParse_JavaScript/class_definition (0.00s)
+    --- PASS: TestParse_JavaScript/invalid_JavaScript_syntax (0.00s)
+=== RUN   TestParse_TypeScript
+=== RUN   TestParse_TypeScript/valid_TypeScript
+=== RUN   TestParse_TypeScript/interface_definition
+=== RUN   TestParse_TypeScript/generic_function
+--- PASS: TestParse_TypeScript (0.00s)
+    --- PASS: TestParse_TypeScript/valid_TypeScript (0.00s)
+    --- PASS: TestParse_TypeScript/interface_definition (0.00s)
+    --- PASS: TestParse_TypeScript/generic_function (0.00s)
+=== RUN   TestParse_Python
+=== RUN   TestParse_Python/valid_Python
+=== RUN   TestParse_Python/class_definition
+=== RUN   TestParse_Python/async_function
+=== RUN   TestParse_Python/invalid_Python_syntax
+--- PASS: TestParse_Python (0.00s)
+    --- PASS: TestParse_Python/valid_Python (0.00s)
+    --- PASS: TestParse_Python/class_definition (0.00s)
+    --- PASS: TestParse_Python/async_function (0.00s)
+    --- PASS: TestParse_Python/invalid_Python_syntax (0.00s)
+=== RUN   TestParse_UnsupportedLanguage
+--- PASS: TestParse_UnsupportedLanguage (0.00s)
+=== RUN   TestParse_EmptyContent
+--- PASS: TestParse_EmptyContent (0.00s)
+=== RUN   TestQuery_Go
+--- PASS: TestQuery_Go (0.00s)
+=== RUN   TestQuery_JavaScript
+--- PASS: TestQuery_JavaScript (0.00s)
+=== RUN   TestQuery_Python
+--- PASS: TestQuery_Python (0.00s)
+=== RUN   TestQuery_InvalidQuery
+--- PASS: TestQuery_InvalidQuery (0.00s)
+=== RUN   TestQuery_NilNode
+--- PASS: TestQuery_NilNode (0.00s)
+=== RUN   TestQuery_EmptyQuery
+--- PASS: TestQuery_EmptyQuery (0.00s)
+=== RUN   TestQuery_UnsupportedLanguage
+--- PASS: TestQuery_UnsupportedLanguage (0.00s)
+=== RUN   TestErrorByteRatio
+=== RUN   TestErrorByteRatio/clean_code_has_zero_ratio
+=== RUN   TestErrorByteRatio/missing_expression_stays_below_threshold
+=== RUN   TestErrorByteRatio/local_error_in_large_file_stays_below_threshold
+=== RUN   TestErrorByteRatio/garbage_exceeds_threshold
+--- PASS: TestErrorByteRatio (0.00s)
+    --- PASS: TestErrorByteRatio/clean_code_has_zero_ratio (0.00s)
+    --- PASS: TestErrorByteRatio/missing_expression_stays_below_threshold (0.00s)
+    --- PASS: TestErrorByteRatio/local_error_in_large_file_stays_below_threshold (0.00s)
+    --- PASS: TestErrorByteRatio/garbage_exceeds_threshold (0.00s)
+=== RUN   TestErrorByteRatio_EmptyContent
+--- PASS: TestErrorByteRatio_EmptyContent (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/parser	(cached)
+=== RUN   TestBuildPrompt_Format
+--- PASS: TestBuildPrompt_Format (0.00s)
+=== RUN   TestBuildPrompt_EmptyRepoIDs
+--- PASS: TestBuildPrompt_EmptyRepoIDs (0.00s)
+=== RUN   TestBuildPrompt_TruncationDropsLowScoreNeighbors
+--- PASS: TestBuildPrompt_TruncationDropsLowScoreNeighbors (0.00s)
+=== RUN   TestBuildPrompt_IncludeSource
+--- PASS: TestBuildPrompt_IncludeSource (0.00s)
+=== RUN   TestBuildPrompt_IncludeSourceMissingChunk
+--- PASS: TestBuildPrompt_IncludeSourceMissingChunk (0.00s)
+=== RUN   TestBuildPrompt_DefaultOptsWhenZero
+--- PASS: TestBuildPrompt_DefaultOptsWhenZero (0.00s)
+=== RUN   TestBuildPrompt_CalleesRendered
+--- PASS: TestBuildPrompt_CalleesRendered (0.00s)
+=== RUN   TestService_Ask_BasicFlow
+--- PASS: TestService_Ask_BasicFlow (0.00s)
+=== RUN   TestService_Ask_EmptyQueryReturnsError
+--- PASS: TestService_Ask_EmptyQueryReturnsError (0.00s)
+=== RUN   TestService_Ask_IncludeSourceFillsSource
+--- PASS: TestService_Ask_IncludeSourceFillsSource (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/qa	(cached)
+=== RUN   TestNewDefaultGraphFetcher_NonNil
+--- PASS: TestNewDefaultGraphFetcher_NonNil (0.00s)
+=== RUN   TestNewDefaultGraphFetcher_WithRepos
+--- PASS: TestNewDefaultGraphFetcher_WithRepos (0.00s)
+=== RUN   TestDefaultGraphFetcher_CheckCallChainConnectivity_EmptyChains
+--- PASS: TestDefaultGraphFetcher_CheckCallChainConnectivity_EmptyChains (0.00s)
+=== RUN   TestGraphEvaluator_RepoMode_StructuralMetrics
+--- PASS: TestGraphEvaluator_RepoMode_StructuralMetrics (0.00s)
+=== RUN   TestGraphEvaluator_FixtureMode_IncludesTruthMetrics
+--- PASS: TestGraphEvaluator_FixtureMode_IncludesTruthMetrics (0.00s)
+=== RUN   TestExtractedEdge_HasIDFields
+--- PASS: TestExtractedEdge_HasIDFields (0.00s)
+=== RUN   TestExpectedEdge_HasIDFields
+--- PASS: TestExpectedEdge_HasIDFields (0.00s)
+=== RUN   TestComputeEdgeMatch_SymbolID_Dedup
+--- PASS: TestComputeEdgeMatch_SymbolID_Dedup (0.00s)
+=== RUN   TestComputeEdgeMatch_DanglingExcluded
+--- PASS: TestComputeEdgeMatch_DanglingExcluded (0.00s)
+=== RUN   TestComputeEdgeMatch_OptionalSkipped
+--- PASS: TestComputeEdgeMatch_OptionalSkipped (0.00s)
+=== RUN   TestGraphEvaluator_FetcherError
+--- PASS: TestGraphEvaluator_FetcherError (0.00s)
+=== RUN   TestGraphEvaluator_StructuralFetchErrors
+=== RUN   TestGraphEvaluator_StructuralFetchErrors/CountDanglingEdges
+=== RUN   TestGraphEvaluator_StructuralFetchErrors/CountOrphanSymbols
+=== RUN   TestGraphEvaluator_StructuralFetchErrors/CountCrossFileEdges
+=== RUN   TestGraphEvaluator_StructuralFetchErrors/CountTotalSymbols
+--- PASS: TestGraphEvaluator_StructuralFetchErrors (0.00s)
+    --- PASS: TestGraphEvaluator_StructuralFetchErrors/CountDanglingEdges (0.00s)
+    --- PASS: TestGraphEvaluator_StructuralFetchErrors/CountOrphanSymbols (0.00s)
+    --- PASS: TestGraphEvaluator_StructuralFetchErrors/CountCrossFileEdges (0.00s)
+    --- PASS: TestGraphEvaluator_StructuralFetchErrors/CountTotalSymbols (0.00s)
+=== RUN   TestGraphEvaluator_FixtureModeFetchErrors
+=== RUN   TestGraphEvaluator_FixtureModeFetchErrors/ListExtractedEdges
+=== RUN   TestGraphEvaluator_FixtureModeFetchErrors/CheckCallChainConnectivity
+--- PASS: TestGraphEvaluator_FixtureModeFetchErrors (0.00s)
+    --- PASS: TestGraphEvaluator_FixtureModeFetchErrors/ListExtractedEdges (0.00s)
+    --- PASS: TestGraphEvaluator_FixtureModeFetchErrors/CheckCallChainConnectivity (0.00s)
+=== RUN   TestMetricValue_IsPassed
+=== RUN   TestMetricValue_IsPassed/无阈值恒通过
+=== RUN   TestMetricValue_IsPassed/越高越好的指标达标
+=== RUN   TestMetricValue_IsPassed/越高越好的指标未达标
+=== RUN   TestMetricValue_IsPassed/越低越好的指标达标
+=== RUN   TestMetricValue_IsPassed/越低越好的指标未达标
+--- PASS: TestMetricValue_IsPassed (0.00s)
+    --- PASS: TestMetricValue_IsPassed/无阈值恒通过 (0.00s)
+    --- PASS: TestMetricValue_IsPassed/越高越好的指标达标 (0.00s)
+    --- PASS: TestMetricValue_IsPassed/越高越好的指标未达标 (0.00s)
+    --- PASS: TestMetricValue_IsPassed/越低越好的指标达标 (0.00s)
+    --- PASS: TestMetricValue_IsPassed/越低越好的指标未达标 (0.00s)
+=== RUN   TestSummary_ComputeFromMetrics
+--- PASS: TestSummary_ComputeFromMetrics (0.00s)
+=== RUN   TestEvaluate_FixtureMode_RunsBothCategories
+--- PASS: TestEvaluate_FixtureMode_RunsBothCategories (0.00s)
+=== RUN   TestEvaluate_RepoMode_SkipsRetrieval
+--- PASS: TestEvaluate_RepoMode_SkipsRetrieval (0.00s)
+=== RUN   TestReport_JSONMarshal
+--- PASS: TestReport_JSONMarshal (0.00s)
+=== RUN   TestReport_OverrideThreshold
+--- PASS: TestReport_OverrideThreshold (0.00s)
+=== RUN   TestEvaluate_GraphEvalError
+--- PASS: TestEvaluate_GraphEvalError (0.00s)
+=== RUN   TestEvaluate_RetrievalEvalError
+--- PASS: TestEvaluate_RetrievalEvalError (0.00s)
+=== RUN   TestRetrievalEvaluator_Integration
+    retrieval_eval_integration_test.go:168: Skipping integration test in short mode
+--- SKIP: TestRetrievalEvaluator_Integration (0.00s)
+=== RUN   TestRetrievalEvaluator_RecallAndMRR
+--- PASS: TestRetrievalEvaluator_RecallAndMRR (0.00s)
+=== RUN   TestRetrievalEvaluator_NeighborHitRate
+--- PASS: TestRetrievalEvaluator_NeighborHitRate (0.00s)
+=== RUN   TestRetrievalEvaluator_ModeCompare
+--- PASS: TestRetrievalEvaluator_ModeCompare (0.00s)
+=== RUN   TestNewRetrievalEvaluator_DefaultModes
+--- PASS: TestNewRetrievalEvaluator_DefaultModes (0.00s)
+=== RUN   TestRetrievalEvaluator_QueryError
+--- PASS: TestRetrievalEvaluator_QueryError (0.00s)
+=== RUN   TestRetrievalEvaluator_NeighborHit_CalleesOnly
+--- PASS: TestRetrievalEvaluator_NeighborHit_CalleesOnly (0.00s)
+=== RUN   TestAvgFloat64_Empty
+--- PASS: TestAvgFloat64_Empty (0.00s)
+=== RUN   TestAvgFloat64_Average
+--- PASS: TestAvgFloat64_Average (0.00s)
+=== RUN   TestRetrievalEvaluator_PerLanguageCompare
+    retrieval_lang_compare_test.go:151: Skipping integration test in short mode
+--- SKIP: TestRetrievalEvaluator_PerLanguageCompare (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/quality	0.442s
+=== RUN   TestCallAnalysisGroundTruth_NotEmpty
+--- PASS: TestCallAnalysisGroundTruth_NotEmpty (0.00s)
+=== RUN   TestCallAnalysisGroundTruth_HasChains
+--- PASS: TestCallAnalysisGroundTruth_HasChains (0.00s)
+=== RUN   TestCallAnalysisGroundTruth_EdgeFieldsValid
+--- PASS: TestCallAnalysisGroundTruth_EdgeFieldsValid (0.00s)
+=== RUN   TestLookupSymbolInFile_NoCandidates
+--- PASS: TestLookupSymbolInFile_NoCandidates (0.00s)
+=== RUN   TestLookupSymbolInFile_SingleCandidate
+--- PASS: TestLookupSymbolInFile_SingleCandidate (0.00s)
+=== RUN   TestLookupSymbolInFile_MultiSameFile
+--- PASS: TestLookupSymbolInFile_MultiSameFile (0.00s)
+=== RUN   TestLookupSymbolInFile_MultiSameFilePicksSmallestSymbolID
+--- PASS: TestLookupSymbolInFile_MultiSameFilePicksSmallestSymbolID (0.00s)
+=== RUN   TestLookupSymbolInFile_MultiNoPreferredMatch
+--- PASS: TestLookupSymbolInFile_MultiNoPreferredMatch (0.00s)
+=== RUN   TestLookupSymbolInFile_FileOfNil
+--- PASS: TestLookupSymbolInFile_FileOfNil (0.00s)
+=== RUN   TestLookupSymbolInFile_EmptyPreferPaths
+--- PASS: TestLookupSymbolInFile_EmptyPreferPaths (0.00s)
+=== RUN   TestLookupSymbolInFile_PreferPathsFiltersEmptyString
+--- PASS: TestLookupSymbolInFile_PreferPathsFiltersEmptyString (0.00s)
+=== RUN   TestLookupSymbolInFile_FileOfError
+--- PASS: TestLookupSymbolInFile_FileOfError (0.00s)
+=== RUN   TestLookupSymbolInFile_RepoError
+--- PASS: TestLookupSymbolInFile_RepoError (0.00s)
+=== RUN   TestLookupSymbolInFile_FileOfCalledOncePerCandidate
+--- PASS: TestLookupSymbolInFile_FileOfCalledOncePerCandidate (0.00s)
+=== RUN   TestRetrievalGroundTruth_Coverage
+--- PASS: TestRetrievalGroundTruth_Coverage (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/quality/fixtures	(cached)
+=== RUN   TestHybridRetriever_Integration
+    hybrid_retriever_integration_test.go:147: Skipping integration test in short mode
+--- SKIP: TestHybridRetriever_Integration (0.00s)
+=== RUN   TestHybridRetriever_Query_RepoIDsFilterPassedThrough
+--- PASS: TestHybridRetriever_Query_RepoIDsFilterPassedThrough (0.00s)
+=== RUN   TestHybridRetriever_NeighborLimitTop5
+--- PASS: TestHybridRetriever_NeighborLimitTop5 (0.00s)
+=== RUN   TestHybridRetriever_ExpandSwitches
+--- PASS: TestHybridRetriever_ExpandSwitches (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/retrieval	(cached)
+=== RUN   TestResolveEdges_CrossFileCall
+--- PASS: TestResolveEdges_CrossFileCall (0.00s)
+=== RUN   TestResolveEdges_SameNameDisambiguation_SameFile
+--- PASS: TestResolveEdges_SameNameDisambiguation_SameFile (0.00s)
+=== RUN   TestResolveEdges_SameNameDisambiguation_ImportFile
+--- PASS: TestResolveEdges_SameNameDisambiguation_ImportFile (0.00s)
+=== RUN   TestResolveEdges_SameNameDisambiguation_SameLanguage
+--- PASS: TestResolveEdges_SameNameDisambiguation_SameLanguage (0.00s)
+=== RUN   TestResolveEdges_ImportFQNResolution
+--- PASS: TestResolveEdges_ImportFQNResolution (0.00s)
+=== RUN   TestResolveEdges_ImportFQNFunctionResolution
+--- PASS: TestResolveEdges_ImportFQNFunctionResolution (0.00s)
+=== RUN   TestResolveEdges_ReceiverCallResolution
+--- PASS: TestResolveEdges_ReceiverCallResolution (0.00s)
+=== RUN   TestResolveEdges_DanglingEdge
+--- PASS: TestResolveEdges_DanglingEdge (0.00s)
+=== RUN   TestResolveEdges_ImportEdge
+--- PASS: TestResolveEdges_ImportEdge (0.00s)
+=== RUN   TestResolveEdges_MapEdgeType_ImplementsDeclaration
+--- PASS: TestResolveEdges_MapEdgeType_ImplementsDeclaration (0.00s)
+=== RUN   TestNewSchemaMapper
+--- PASS: TestNewSchemaMapper (0.00s)
+=== RUN   TestMapToSchema
+--- PASS: TestMapToSchema (0.00s)
+=== RUN   TestMapSymbol
+=== RUN   TestMapSymbol/function_symbol
+=== RUN   TestMapSymbol/class_symbol
+=== RUN   TestMapSymbol/interface_symbol
+=== RUN   TestMapSymbol/struct_symbol
+--- PASS: TestMapSymbol (0.00s)
+    --- PASS: TestMapSymbol/function_symbol (0.00s)
+    --- PASS: TestMapSymbol/class_symbol (0.00s)
+    --- PASS: TestMapSymbol/interface_symbol (0.00s)
+    --- PASS: TestMapSymbol/struct_symbol (0.00s)
+=== RUN   TestMapSymbolKind
+=== RUN   TestMapSymbolKind/function
+=== RUN   TestMapSymbolKind/method
+=== RUN   TestMapSymbolKind/class
+=== RUN   TestMapSymbolKind/struct
+=== RUN   TestMapSymbolKind/interface
+=== RUN   TestMapSymbolKind/variable
+=== RUN   TestMapSymbolKind/field
+=== RUN   TestMapSymbolKind/type
+=== RUN   TestMapSymbolKind/package
+=== RUN   TestMapSymbolKind/module
+=== RUN   TestMapSymbolKind/unknown
+--- PASS: TestMapSymbolKind (0.00s)
+    --- PASS: TestMapSymbolKind/function (0.00s)
+    --- PASS: TestMapSymbolKind/method (0.00s)
+    --- PASS: TestMapSymbolKind/class (0.00s)
+    --- PASS: TestMapSymbolKind/struct (0.00s)
+    --- PASS: TestMapSymbolKind/interface (0.00s)
+    --- PASS: TestMapSymbolKind/variable (0.00s)
+    --- PASS: TestMapSymbolKind/field (0.00s)
+    --- PASS: TestMapSymbolKind/type (0.00s)
+    --- PASS: TestMapSymbolKind/package (0.00s)
+    --- PASS: TestMapSymbolKind/module (0.00s)
+    --- PASS: TestMapSymbolKind/unknown (0.00s)
+=== RUN   TestMapASTNodes
+--- PASS: TestMapASTNodes (0.00s)
+=== RUN   TestMapASTNodesWithSmallText
+--- PASS: TestMapASTNodesWithSmallText (0.00s)
+=== RUN   TestMapDependencies
+--- PASS: TestMapDependencies (0.00s)
+=== RUN   TestMapDependency
+=== RUN   TestMapDependency/import_dependency
+=== RUN   TestMapDependency/call_dependency_with_IDs
+=== RUN   TestMapDependency/call_dependency_without_source_ID
+=== RUN   TestMapDependency/extends_dependency
+--- PASS: TestMapDependency (0.00s)
+    --- PASS: TestMapDependency/import_dependency (0.00s)
+    --- PASS: TestMapDependency/call_dependency_with_IDs (0.00s)
+    --- PASS: TestMapDependency/call_dependency_without_source_ID (0.00s)
+    --- PASS: TestMapDependency/extends_dependency (0.00s)
+=== RUN   TestMapEdgeType
+=== RUN   TestMapEdgeType/import
+=== RUN   TestMapEdgeType/call
+=== RUN   TestMapEdgeType/extends
+=== RUN   TestMapEdgeType/implements
+=== RUN   TestMapEdgeType/implements_declaration
+=== RUN   TestMapEdgeType/calls_declaration
+=== RUN   TestMapEdgeType/unknown
+--- PASS: TestMapEdgeType (0.00s)
+    --- PASS: TestMapEdgeType/import (0.00s)
+    --- PASS: TestMapEdgeType/call (0.00s)
+    --- PASS: TestMapEdgeType/extends (0.00s)
+    --- PASS: TestMapEdgeType/implements (0.00s)
+    --- PASS: TestMapEdgeType/implements_declaration (0.00s)
+    --- PASS: TestMapEdgeType/calls_declaration (0.00s)
+    --- PASS: TestMapEdgeType/unknown (0.00s)
+=== RUN   TestResolveSymbolID
+=== RUN   TestResolveSymbolID/existing_symbol
+=== RUN   TestResolveSymbolID/another_existing_symbol
+=== RUN   TestResolveSymbolID/non-existing_symbol
+=== RUN   TestResolveSymbolID/empty_symbol_name
+--- PASS: TestResolveSymbolID (0.00s)
+    --- PASS: TestResolveSymbolID/existing_symbol (0.00s)
+    --- PASS: TestResolveSymbolID/another_existing_symbol (0.00s)
+    --- PASS: TestResolveSymbolID/non-existing_symbol (0.00s)
+    --- PASS: TestResolveSymbolID/empty_symbol_name (0.00s)
+=== RUN   TestUUIDGenerationConsistency
+--- PASS: TestUUIDGenerationConsistency (0.00s)
+=== RUN   TestChecksumGeneration
+--- PASS: TestChecksumGeneration (0.00s)
+=== RUN   TestRelationshipExtraction
+--- PASS: TestRelationshipExtraction (0.00s)
+=== RUN   TestCollectSymbols_FlattenChildren
+--- PASS: TestCollectSymbols_FlattenChildren (0.00s)
+=== RUN   TestCollectSymbols_DedupDuplicateChildren
+--- PASS: TestCollectSymbols_DedupDuplicateChildren (0.00s)
+=== RUN   TestResolveEdges_ImportEmptySourceFallsBackToFileSymbol
+--- PASS: TestResolveEdges_ImportEmptySourceFallsBackToFileSymbol (0.00s)
+=== RUN   TestResolveEdges_ImportEmptySourceUsesFirstSymbol
+--- PASS: TestResolveEdges_ImportEmptySourceUsesFirstSymbol (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/schema	(cached)
+=== RUN   TestSHA256Checksum
+=== RUN   TestSHA256Checksum/empty_content
+=== RUN   TestSHA256Checksum/simple_string
+=== RUN   TestSHA256Checksum/multiline_content
+=== RUN   TestSHA256Checksum/binary_content
+--- PASS: TestSHA256Checksum (0.00s)
+    --- PASS: TestSHA256Checksum/empty_content (0.00s)
+    --- PASS: TestSHA256Checksum/simple_string (0.00s)
+    --- PASS: TestSHA256Checksum/multiline_content (0.00s)
+    --- PASS: TestSHA256Checksum/binary_content (0.00s)
+=== RUN   TestSHA256ChecksumConsistency
+--- PASS: TestSHA256ChecksumConsistency (0.00s)
+=== RUN   TestSHA256ChecksumUniqueness
+--- PASS: TestSHA256ChecksumUniqueness (0.00s)
+=== RUN   TestGenerateUUID
+--- PASS: TestGenerateUUID (0.00s)
+=== RUN   TestGenerateUUIDUniqueness
+--- PASS: TestGenerateUUIDUniqueness (0.00s)
+=== RUN   TestGenerateUUIDFormat
+--- PASS: TestGenerateUUIDFormat (0.00s)
+=== RUN   TestLoggerInfoWithFields
+--- PASS: TestLoggerInfoWithFields (0.00s)
+=== RUN   TestLoggerWarnWithFields
+--- PASS: TestLoggerWarnWithFields (0.00s)
+=== RUN   TestLoggerErrorWithFields
+--- PASS: TestLoggerErrorWithFields (0.00s)
+=== RUN   TestLoggerDebugWithFields
+=== RUN   TestLoggerDebugWithFields/verbose_enabled
+=== RUN   TestLoggerDebugWithFields/verbose_disabled
+--- PASS: TestLoggerDebugWithFields (0.00s)
+    --- PASS: TestLoggerDebugWithFields/verbose_enabled (0.00s)
+    --- PASS: TestLoggerDebugWithFields/verbose_disabled (0.00s)
+=== RUN   TestFormatWithFields
+=== RUN   TestFormatWithFields/no_fields
+=== RUN   TestFormatWithFields/string_field
+=== RUN   TestFormatWithFields/string_with_spaces
+=== RUN   TestFormatWithFields/integer_field
+=== RUN   TestFormatWithFields/boolean_field
+=== RUN   TestFormatWithFields/duration_field
+=== RUN   TestFormatWithFields/multiple_fields
+--- PASS: TestFormatWithFields (0.00s)
+    --- PASS: TestFormatWithFields/no_fields (0.00s)
+    --- PASS: TestFormatWithFields/string_field (0.00s)
+    --- PASS: TestFormatWithFields/string_with_spaces (0.00s)
+    --- PASS: TestFormatWithFields/integer_field (0.00s)
+    --- PASS: TestFormatWithFields/boolean_field (0.00s)
+    --- PASS: TestFormatWithFields/duration_field (0.00s)
+    --- PASS: TestFormatWithFields/multiple_fields (0.00s)
+=== RUN   TestFormatValue
+=== RUN   TestFormatValue/simple_string
+=== RUN   TestFormatValue/string_with_spaces
+=== RUN   TestFormatValue/integer
+=== RUN   TestFormatValue/boolean_true
+=== RUN   TestFormatValue/boolean_false
+=== RUN   TestFormatValue/duration
+=== RUN   TestFormatValue/error
+--- PASS: TestFormatValue (0.00s)
+    --- PASS: TestFormatValue/simple_string (0.00s)
+    --- PASS: TestFormatValue/string_with_spaces (0.00s)
+    --- PASS: TestFormatValue/integer (0.00s)
+    --- PASS: TestFormatValue/boolean_true (0.00s)
+    --- PASS: TestFormatValue/boolean_false (0.00s)
+    --- PASS: TestFormatValue/duration (0.00s)
+    --- PASS: TestFormatValue/error (0.00s)
+=== RUN   TestErrorWithFieldsNilError
+--- PASS: TestErrorWithFieldsNilError (0.00s)
+=== RUN   TestLoggerWithFieldsNoFields
+--- PASS: TestLoggerWithFieldsNoFields (0.00s)
+=== RUN   TestNewLogger
+=== RUN   TestNewLogger/verbose_mode_enabled
+=== RUN   TestNewLogger/verbose_mode_disabled
+--- PASS: TestNewLogger (0.00s)
+    --- PASS: TestNewLogger/verbose_mode_enabled (0.00s)
+    --- PASS: TestNewLogger/verbose_mode_disabled (0.00s)
+=== RUN   TestLoggerInfo
+=== RUN   TestLoggerInfo/simple_message
+=== RUN   TestLoggerInfo/formatted_message
+--- PASS: TestLoggerInfo (0.00s)
+    --- PASS: TestLoggerInfo/simple_message (0.00s)
+    --- PASS: TestLoggerInfo/formatted_message (0.00s)
+=== RUN   TestLoggerWarn
+=== RUN   TestLoggerWarn/simple_warning
+=== RUN   TestLoggerWarn/formatted_warning
+--- PASS: TestLoggerWarn (0.00s)
+    --- PASS: TestLoggerWarn/simple_warning (0.00s)
+    --- PASS: TestLoggerWarn/formatted_warning (0.00s)
+=== RUN   TestLoggerError
+=== RUN   TestLoggerError/simple_error
+=== RUN   TestLoggerError/formatted_error
+--- PASS: TestLoggerError (0.00s)
+    --- PASS: TestLoggerError/simple_error (0.00s)
+    --- PASS: TestLoggerError/formatted_error (0.00s)
+=== RUN   TestLoggerDebug
+=== RUN   TestLoggerDebug/debug_with_verbose_enabled
+=== RUN   TestLoggerDebug/debug_with_verbose_disabled
+=== RUN   TestLoggerDebug/formatted_debug_with_verbose_enabled
+--- PASS: TestLoggerDebug (0.00s)
+    --- PASS: TestLoggerDebug/debug_with_verbose_enabled (0.00s)
+    --- PASS: TestLoggerDebug/debug_with_verbose_disabled (0.00s)
+    --- PASS: TestLoggerDebug/formatted_debug_with_verbose_enabled (0.00s)
+=== RUN   TestLoggerInfof
+--- PASS: TestLoggerInfof (0.00s)
+=== RUN   TestLoggerWarnf
+--- PASS: TestLoggerWarnf (0.00s)
+=== RUN   TestLoggerErrorf
+--- PASS: TestLoggerErrorf (0.00s)
+=== RUN   TestLoggerDebugf
+=== RUN   TestLoggerDebugf/debugf_with_verbose_enabled
+=== RUN   TestLoggerDebugf/debugf_with_verbose_disabled
+--- PASS: TestLoggerDebugf (0.00s)
+    --- PASS: TestLoggerDebugf/debugf_with_verbose_enabled (0.00s)
+    --- PASS: TestLoggerDebugf/debugf_with_verbose_disabled (0.00s)
+=== RUN   TestLoggerVerboseMode
+--- PASS: TestLoggerVerboseMode (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/utils	(cached)
+=== RUN   TestNewAPIClient
+=== RUN   TestNewAPIClient/default_client
+=== RUN   TestNewAPIClient/client_with_token
+=== RUN   TestNewAPIClient/client_with_custom_timeout
+=== RUN   TestNewAPIClient/client_with_max_retries
+--- PASS: TestNewAPIClient (0.00s)
+    --- PASS: TestNewAPIClient/default_client (0.00s)
+    --- PASS: TestNewAPIClient/client_with_token (0.00s)
+    --- PASS: TestNewAPIClient/client_with_custom_timeout (0.00s)
+    --- PASS: TestNewAPIClient/client_with_max_retries (0.00s)
+=== RUN   TestAPIClient_Index
+=== RUN   TestAPIClient_Index/successful_index
+=== RUN   TestAPIClient_Index/server_error
+--- PASS: TestAPIClient_Index (0.00s)
+    --- PASS: TestAPIClient_Index/successful_index (0.00s)
+    --- PASS: TestAPIClient_Index/server_error (0.00s)
+=== RUN   TestAPIClient_Search
+=== RUN   TestAPIClient_Search/successful_search
+=== RUN   TestAPIClient_Search/server_error
+--- PASS: TestAPIClient_Search (0.00s)
+    --- PASS: TestAPIClient_Search/successful_search (0.00s)
+    --- PASS: TestAPIClient_Search/server_error (0.00s)
+=== RUN   TestAPIClient_GetCallers
+=== RUN   TestAPIClient_GetCallers/successful_get_callers
+=== RUN   TestAPIClient_GetCallers/symbol_not_found
+--- PASS: TestAPIClient_GetCallers (0.00s)
+    --- PASS: TestAPIClient_GetCallers/successful_get_callers (0.00s)
+    --- PASS: TestAPIClient_GetCallers/symbol_not_found (0.00s)
+=== RUN   TestAPIClient_GetCallees
+=== RUN   TestAPIClient_GetCallees/successful_get_callees
+--- PASS: TestAPIClient_GetCallees (0.00s)
+    --- PASS: TestAPIClient_GetCallees/successful_get_callees (0.00s)
+=== RUN   TestAPIClient_GetDependencies
+=== RUN   TestAPIClient_GetDependencies/successful_get_dependencies
+--- PASS: TestAPIClient_GetDependencies (0.00s)
+    --- PASS: TestAPIClient_GetDependencies/successful_get_dependencies (0.00s)
+=== RUN   TestAPIClient_GetFileSymbols
+=== RUN   TestAPIClient_GetFileSymbols/successful_get_file_symbols
+--- PASS: TestAPIClient_GetFileSymbols (0.00s)
+    --- PASS: TestAPIClient_GetFileSymbols/successful_get_file_symbols (0.00s)
+=== RUN   TestAPIClient_Health
+=== RUN   TestAPIClient_Health/healthy_server
+=== RUN   TestAPIClient_Health/unhealthy_server
+--- PASS: TestAPIClient_Health (0.00s)
+    --- PASS: TestAPIClient_Health/healthy_server (0.00s)
+    --- PASS: TestAPIClient_Health/unhealthy_server (0.00s)
+=== RUN   TestAPIClient_RetryLogic
+--- PASS: TestAPIClient_RetryLogic (3.01s)
+=== RUN   TestAPIClient_Authentication
+=== RUN   TestAPIClient_Authentication/with_token
+=== RUN   TestAPIClient_Authentication/without_token
+--- PASS: TestAPIClient_Authentication (0.00s)
+    --- PASS: TestAPIClient_Authentication/with_token (0.00s)
+    --- PASS: TestAPIClient_Authentication/without_token (0.00s)
+=== RUN   TestAPIError_Error
+=== RUN   TestAPIError_Error/error_without_details
+=== RUN   TestAPIError_Error/error_with_details
+--- PASS: TestAPIError_Error (0.00s)
+    --- PASS: TestAPIError_Error/error_without_details (0.00s)
+    --- PASS: TestAPIError_Error/error_with_details (0.00s)
+=== RUN   ExampleNewAPIClient
+--- PASS: ExampleNewAPIClient (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/pkg/client	(cached)
+=== RUN   TestASTBatchColdTable
+    ast_node_batch_test.go:28: requires PostgreSQL
+--- SKIP: TestASTBatchColdTable (0.00s)
+=== RUN   TestASTBatchUpsertAndConstraints
+    ast_node_batch_test.go:64: requires PostgreSQL
+--- SKIP: TestASTBatchUpsertAndConstraints (0.00s)
+=== RUN   TestGetEnv
+=== RUN   TestGetEnv/environment_variable_set
+=== RUN   TestGetEnv/environment_variable_not_set
+=== RUN   TestGetEnv/empty_default_value
+--- PASS: TestGetEnv (0.00s)
+    --- PASS: TestGetEnv/environment_variable_set (0.00s)
+    --- PASS: TestGetEnv/environment_variable_not_set (0.00s)
+    --- PASS: TestGetEnv/empty_default_value (0.00s)
+=== RUN   TestSetDBLogger
+--- PASS: TestSetDBLogger (0.00s)
+=== RUN   TestEdgeRepository_Create
+    edge_test.go:12: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_Create (0.00s)
+=== RUN   TestEdgeRepository_GetBySourceID
+    edge_test.go:125: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_GetBySourceID (0.00s)
+=== RUN   TestEdgeRepository_GetByTargetID
+    edge_test.go:257: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_GetByTargetID (0.00s)
+=== RUN   TestEdgeRepository_GetByType
+    edge_test.go:389: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_GetByType (0.00s)
+=== RUN   TestEdgeRepository_BatchCreate
+    edge_test.go:512: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_BatchCreate (0.00s)
+=== RUN   TestEdgeRepository_Count
+    edge_test.go:616: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository_Count (0.00s)
+=== RUN   TestFileRepository_Create
+    file_test.go:12: Skipping integration test in short mode
+--- SKIP: TestFileRepository_Create (0.00s)
+=== RUN   TestFileRepository_GetByPath
+    file_test.go:77: Skipping integration test in short mode
+--- SKIP: TestFileRepository_GetByPath (0.00s)
+=== RUN   TestFileRepository_GetByRepoID
+    file_test.go:133: Skipping integration test in short mode
+--- SKIP: TestFileRepository_GetByRepoID (0.00s)
+=== RUN   TestFileRepository_Update
+    file_test.go:205: Skipping integration test in short mode
+--- SKIP: TestFileRepository_Update (0.00s)
+=== RUN   TestFileRepository_BatchCreate
+    file_test.go:269: Skipping integration test in short mode
+--- SKIP: TestFileRepository_BatchCreate (0.00s)
+=== RUN   TestFileRepository_GetFilesByLanguage
+    file_test.go:344: Skipping integration test in short mode
+--- SKIP: TestFileRepository_GetFilesByLanguage (0.00s)
+=== RUN   TestFileRepository_Count
+    file_test.go:426: Skipping integration test in short mode
+--- SKIP: TestFileRepository_Count (0.00s)
+=== RUN   TestRepositoryRepository_Create
+    repository_test.go:14: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_Create (0.00s)
+=== RUN   TestRepositoryRepository_GetByName
+    repository_test.go:81: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_GetByName (0.00s)
+=== RUN   TestRepositoryRepository_GetAll
+    repository_test.go:122: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_GetAll (0.00s)
+=== RUN   TestRepositoryRepository_Update
+    repository_test.go:183: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_Update (0.00s)
+=== RUN   TestRepositoryRepository_Delete
+    repository_test.go:250: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_Delete (0.00s)
+=== RUN   TestRepositoryRepository_CreateOrUpdate
+    repository_test.go:289: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_CreateOrUpdate (0.00s)
+=== RUN   TestRepositoryRepository_Count
+    repository_test.go:349: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_Count (0.00s)
+=== RUN   TestRepositoryRepository_MetadataHandling
+    repository_test.go:401: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_MetadataHandling (0.00s)
+=== RUN   TestRepositoryRepository_UpdateNonExistent
+    repository_test.go:479: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_UpdateNonExistent (0.00s)
+=== RUN   TestRepositoryRepository_DeleteNonExistent
+    repository_test.go:503: Skipping integration test in short mode
+--- SKIP: TestRepositoryRepository_DeleteNonExistent (0.00s)
+=== RUN   TestNewRepositoryRepository
+--- PASS: TestNewRepositoryRepository (0.00s)
+=== RUN   TestNewFileRepository
+--- PASS: TestNewFileRepository (0.00s)
+=== RUN   TestNewSymbolRepository
+--- PASS: TestNewSymbolRepository (0.00s)
+=== RUN   TestNewEdgeRepository
+--- PASS: TestNewEdgeRepository (0.00s)
+=== RUN   TestNewASTNodeRepository
+--- PASS: TestNewASTNodeRepository (0.00s)
+=== RUN   TestNewVectorRepository
+--- PASS: TestNewVectorRepository (0.00s)
+=== RUN   TestNewSchemaManager
+--- PASS: TestNewSchemaManager (0.00s)
+=== RUN   TestSchemaManager_InitializeSchema
+    schema_test.go:12: Skipping integration test
+--- SKIP: TestSchemaManager_InitializeSchema (0.00s)
+=== RUN   TestSchemaManager_EnsureExtensions
+    schema_test.go:29: Skipping integration test
+--- SKIP: TestSchemaManager_EnsureExtensions (0.00s)
+=== RUN   TestSchemaManager_VerifyCoreTables
+    schema_test.go:56: Skipping integration test
+--- SKIP: TestSchemaManager_VerifyCoreTables (0.00s)
+=== RUN   TestSchemaManager_HealthCheck
+    schema_test.go:97: Skipping integration test
+--- SKIP: TestSchemaManager_HealthCheck (0.00s)
+=== RUN   TestSchemaManager_GetDatabaseStats
+    schema_test.go:120: Skipping integration test
+--- SKIP: TestSchemaManager_GetDatabaseStats (0.00s)
+=== RUN   TestSchemaManager_GetSchemaVersion
+    schema_test.go:163: Skipping integration test
+--- SKIP: TestSchemaManager_GetSchemaVersion (0.00s)
+=== RUN   TestWaitForDatabase
+    schema_test.go:186: Skipping integration test
+--- SKIP: TestWaitForDatabase (0.00s)
+=== RUN   TestSymbolRepository_Create
+    symbol_test.go:12: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_Create (0.00s)
+=== RUN   TestSymbolRepository_GetByFileID
+    symbol_test.go:100: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_GetByFileID (0.00s)
+=== RUN   TestSymbolRepository_GetByKind
+    symbol_test.go:198: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_GetByKind (0.00s)
+=== RUN   TestSymbolRepository_GetByName
+    symbol_test.go:304: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_GetByName (0.00s)
+=== RUN   TestSymbolRepository_Update
+    symbol_test.go:389: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_Update (0.00s)
+=== RUN   TestSymbolRepository_BatchCreate
+    symbol_test.go:479: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_BatchCreate (0.00s)
+=== RUN   TestSymbolRepository_Count
+    symbol_test.go:578: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_Count (0.00s)
+=== RUN   TestSymbolRepository_CountByKind
+    symbol_test.go:669: Skipping integration test in short mode
+--- SKIP: TestSymbolRepository_CountByKind (0.00s)
+=== RUN   TestFuseHybridResults
+--- PASS: TestFuseHybridResults (0.00s)
+=== RUN   TestFuseHybridResults_DedupPreservesBothScores
+--- PASS: TestFuseHybridResults_DedupPreservesBothScores (0.00s)
+=== RUN   TestFuseHybridResults_LimitTruncation
+--- PASS: TestFuseHybridResults_LimitTruncation (0.00s)
+=== RUN   TestFuseHybridResults_NoLimit
+--- PASS: TestFuseHybridResults_NoLimit (0.00s)
+=== RUN   TestFuseHybridResults_WeightNormalization
+--- PASS: TestFuseHybridResults_WeightNormalization (0.00s)
+=== RUN   TestFuseHybridResults_TieBreakEqualScores
+--- PASS: TestFuseHybridResults_TieBreakEqualScores (0.00s)
+=== RUN   TestFormatVectorForPgvector
+=== RUN   TestFormatVectorForPgvector/empty_vector
+=== RUN   TestFormatVectorForPgvector/single_element
+=== RUN   TestFormatVectorForPgvector/multiple_elements
+=== RUN   TestFormatVectorForPgvector/negative_values
+=== RUN   TestFormatVectorForPgvector/small_values
+=== RUN   TestFormatVectorForPgvector/large_values
+--- PASS: TestFormatVectorForPgvector (0.00s)
+    --- PASS: TestFormatVectorForPgvector/empty_vector (0.00s)
+    --- PASS: TestFormatVectorForPgvector/single_element (0.00s)
+    --- PASS: TestFormatVectorForPgvector/multiple_elements (0.00s)
+    --- PASS: TestFormatVectorForPgvector/negative_values (0.00s)
+    --- PASS: TestFormatVectorForPgvector/small_values (0.00s)
+    --- PASS: TestFormatVectorForPgvector/large_values (0.00s)
+=== RUN   TestParseVectorFromPgvector
+=== RUN   TestParseVectorFromPgvector/empty_vector
+=== RUN   TestParseVectorFromPgvector/single_element
+=== RUN   TestParseVectorFromPgvector/multiple_elements
+=== RUN   TestParseVectorFromPgvector/negative_values
+=== RUN   TestParseVectorFromPgvector/with_spaces
+=== RUN   TestParseVectorFromPgvector/invalid_format_-_no_brackets
+=== RUN   TestParseVectorFromPgvector/invalid_element
+--- PASS: TestParseVectorFromPgvector (0.00s)
+    --- PASS: TestParseVectorFromPgvector/empty_vector (0.00s)
+    --- PASS: TestParseVectorFromPgvector/single_element (0.00s)
+    --- PASS: TestParseVectorFromPgvector/multiple_elements (0.00s)
+    --- PASS: TestParseVectorFromPgvector/negative_values (0.00s)
+    --- PASS: TestParseVectorFromPgvector/with_spaces (0.00s)
+    --- PASS: TestParseVectorFromPgvector/invalid_format_-_no_brackets (0.00s)
+    --- PASS: TestParseVectorFromPgvector/invalid_element (0.00s)
+=== RUN   TestFormatAndParseRoundTrip
+=== RUN   TestFormatAndParseRoundTrip/empty
+=== RUN   TestFormatAndParseRoundTrip/single
+=== RUN   TestFormatAndParseRoundTrip/multiple
+=== RUN   TestFormatAndParseRoundTrip/mixed_values
+=== RUN   TestFormatAndParseRoundTrip/typical_embedding
+--- PASS: TestFormatAndParseRoundTrip (0.00s)
+    --- PASS: TestFormatAndParseRoundTrip/empty (0.00s)
+    --- PASS: TestFormatAndParseRoundTrip/single (0.00s)
+    --- PASS: TestFormatAndParseRoundTrip/multiple (0.00s)
+    --- PASS: TestFormatAndParseRoundTrip/mixed_values (0.00s)
+    --- PASS: TestFormatAndParseRoundTrip/typical_embedding (0.00s)
+=== RUN   TestVectorRepository_Create
+    vector_test.go:205: Skipping integration test in short mode
+--- SKIP: TestVectorRepository_Create (0.00s)
+=== RUN   TestVectorRepository_GetByEntityID
+    vector_test.go:317: Skipping integration test in short mode
+--- SKIP: TestVectorRepository_GetByEntityID (0.00s)
+=== RUN   TestVectorRepository_Update
+    vector_test.go:445: Skipping integration test in short mode
+--- SKIP: TestVectorRepository_Update (0.00s)
+=== RUN   TestVectorRepository_Delete
+    vector_test.go:564: Skipping integration test in short mode
+--- SKIP: TestVectorRepository_Delete (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/pkg/models	(cached)
+=== RUN   TestHealthCheck
+--- PASS: TestHealthCheck (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/tests/api	(cached)
+?   	github.com/yourtionguo/CodeAtlas/tests/benchmarks/astwrite	[no test files]
+=== RUN   TestErrorHandlingIntegration
+    error_handling_test.go:81: Found 4 files to parse
+    error_handling_test.go:86: Parsed 4 files with 2 errors
+    error_handling_test.go:101: Error 0: invalid.go: syntax error in Go file: parse tree contains errors (type: parse)
+    error_handling_test.go:101: Error 1: invalid.py: syntax error in Python file: parse tree contains errors (type: parse)
+    error_handling_test.go:131: Mapped 4 files to schema with 0 mapping errors
+    error_handling_test.go:185: Generated JSON output: 47293 bytes
+    error_handling_test.go:203: Error types: map[parse:2]
+--- PASS: TestErrorHandlingIntegration (0.01s)
+=== RUN   TestGracefulDegradation
+    error_handling_test.go:277: Parsed 5 files with 0 errors
+    error_handling_test.go:298: Successfully parsed 5 files with symbols
+--- PASS: TestGracefulDegradation (0.01s)
+=== RUN   TestCLIVersion
+--- PASS: TestCLIVersion (0.25s)
+=== RUN   TestCLIHelp
+--- PASS: TestCLIHelp (0.01s)
+=== RUN   TestParseCommandHelp
+--- PASS: TestParseCommandHelp (0.01s)
+=== RUN   TestUploadCommandHelp
+--- PASS: TestUploadCommandHelp (0.01s)
+=== RUN   TestParseCommandRequiresInput
+--- PASS: TestParseCommandRequiresInput (0.01s)
+=== RUN   TestParseCommandSemanticRequiresAPIKey
+--- PASS: TestParseCommandSemanticRequiresAPIKey (0.01s)
+=== RUN   TestConsistentFlagNaming
+--- PASS: TestConsistentFlagNaming (0.01s)
+=== RUN   TestParseMobileLanguages
+--- PASS: TestParseMobileLanguages (0.17s)
+=== RUN   TestParseMobileLanguagesWithFilter
+=== RUN   TestParseMobileLanguagesWithFilter/filter_Kotlin
+=== RUN   TestParseMobileLanguagesWithFilter/filter_Java
+=== RUN   TestParseMobileLanguagesWithFilter/filter_Swift
+--- PASS: TestParseMobileLanguagesWithFilter (0.00s)
+    --- PASS: TestParseMobileLanguagesWithFilter/filter_Kotlin (0.00s)
+    --- PASS: TestParseMobileLanguagesWithFilter/filter_Java (0.00s)
+    --- PASS: TestParseMobileLanguagesWithFilter/filter_Swift (0.00s)
+=== RUN   TestScanRepository
+--- PASS: TestScanRepository (0.00s)
+=== RUN   TestIsBinaryFile
+--- PASS: TestIsBinaryFile (0.00s)
+=== RUN   TestDetermineLanguage
+--- PASS: TestDetermineLanguage (0.00s)
+=== RUN   TestSearchCommandHelp
+--- PASS: TestSearchCommandHelp (0.01s)
+=== RUN   TestSearchCommandMissingQuery
+--- PASS: TestSearchCommandMissingQuery (0.01s)
+=== RUN   TestSearchCommandMissingAPIURL
+--- PASS: TestSearchCommandMissingAPIURL (0.01s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/tests/cli	(cached)
+=== RUN   TestIndexHandlerIntegration
+    api_integration_test.go:52: Skipping integration test in short mode
+--- SKIP: TestIndexHandlerIntegration (0.00s)
+=== RUN   TestSearchHandlerIntegration
+    api_integration_test.go:127: Skipping integration test in short mode
+--- SKIP: TestSearchHandlerIntegration (0.00s)
+=== RUN   TestRelationshipHandlerIntegration
+    api_integration_test.go:262: Skipping integration test in short mode
+--- SKIP: TestRelationshipHandlerIntegration (0.00s)
+=== RUN   TestInvalidRequests
+    api_integration_test.go:394: Skipping integration test in short mode
+--- SKIP: TestInvalidRequests (0.00s)
+=== RUN   TestCallAnalysis_CPPCallsC_Fixture
+    call_analysis_fixtures_test.go:15: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_CPPCallsC_Fixture (0.00s)
+=== RUN   TestCallAnalysis_ObjCCallsC_Fixture
+    call_analysis_fixtures_test.go:82: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_ObjCCallsC_Fixture (0.00s)
+=== RUN   TestCallAnalysis_ObjCppCallsCpp_Fixture
+    call_analysis_fixtures_test.go:138: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_ObjCppCallsCpp_Fixture (0.00s)
+=== RUN   TestCallAnalysis_KotlinCallsJava_Fixture
+    call_analysis_fixtures_test.go:206: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_KotlinCallsJava_Fixture (0.00s)
+=== RUN   TestCallAnalysis_SwiftCallsObjC_Fixture
+    call_analysis_fixtures_test.go:312: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_SwiftCallsObjC_Fixture (0.00s)
+=== RUN   TestCallAnalysis_TypeScriptCallsJS_Fixture
+    call_analysis_fixtures_test.go:428: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_TypeScriptCallsJS_Fixture (0.00s)
+=== RUN   TestCallAnalysis_AllFixtures
+    call_analysis_fixtures_test.go:515: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_AllFixtures (0.00s)
+=== RUN   TestCallAnalysis_C_InternalCalls
+    call_analysis_single_language_test.go:15: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_C_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_CPP_InternalCalls
+    call_analysis_single_language_test.go:61: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_CPP_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_Java_InternalCalls
+    call_analysis_single_language_test.go:123: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_Java_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_Go_InternalCalls
+    call_analysis_single_language_test.go:165: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_Go_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_Python_InternalCalls
+    call_analysis_single_language_test.go:228: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_Python_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_Swift_InternalCalls
+    call_analysis_single_language_test.go:278: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_Swift_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_ObjC_InternalCalls
+    call_analysis_single_language_test.go:335: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_ObjC_InternalCalls (0.00s)
+=== RUN   TestCallAnalysis_AllSingleLanguage
+    call_analysis_single_language_test.go:415: Skipping integration test in short mode
+--- SKIP: TestCallAnalysis_AllSingleLanguage (0.00s)
+=== RUN   TestExternalDependencies_JavaScript
+    external_dependencies_test.go:20: skipping integration test
+--- SKIP: TestExternalDependencies_JavaScript (0.00s)
+=== RUN   TestExternalDependencies_Go
+    external_dependencies_test.go:184: Simplified test - Go external dependencies work similarly to JS. Core functionality is tested in TestExternalDependencies_JavaScript
+--- SKIP: TestExternalDependencies_Go (0.00s)
+=== RUN   TestExternalDependencies_Python
+    external_dependencies_test.go:192: Simplified test - Python external dependencies work similarly to JS. Core functionality is tested in TestExternalDependencies_JavaScript
+--- SKIP: TestExternalDependencies_Python (0.00s)
+=== RUN   TestExternalDependencies_Deduplication
+    external_dependencies_test.go:200: Deduplication is handled by deterministic UUIDs - same external module always gets same ID. This is tested implicitly in other external dependency tests
+--- SKIP: TestExternalDependencies_Deduplication (0.00s)
+=== RUN   TestHeaderImplAssociation
+    header_impl_integration_test.go:16: Skipping integration test in short mode
+--- SKIP: TestHeaderImplAssociation (0.00s)
+=== RUN   TestMultipleHeaderImplPairs
+    header_impl_integration_test.go:268: Skipping integration test in short mode
+--- SKIP: TestMultipleHeaderImplPairs (0.00s)
+=== RUN   TestEndToEndIndexing
+    indexer_integration_test.go:16: Skipping integration test in short mode
+--- SKIP: TestEndToEndIndexing (0.00s)
+=== RUN   TestIncrementalIndexing
+    indexer_integration_test.go:153: Skipping integration test in short mode
+--- SKIP: TestIncrementalIndexing (0.00s)
+=== RUN   TestAPIEndpoints
+    indexer_integration_test.go:220: Skipping integration test in short mode
+--- SKIP: TestAPIEndpoints (0.00s)
+=== RUN   TestVectorSearch
+    indexer_integration_test.go:286: Skipping integration test in short mode
+--- SKIP: TestVectorSearch (0.00s)
+=== RUN   TestRelationshipQueries
+    indexer_integration_test.go:403: Skipping integration test in short mode
+--- SKIP: TestRelationshipQueries (0.00s)
+=== RUN   TestCHeaderImplPairing
+    mobile_header_impl_test.go:18: Skipping integration test in short mode
+--- SKIP: TestCHeaderImplPairing (0.00s)
+=== RUN   TestCppHeaderImplPairing
+    mobile_header_impl_test.go:160: Skipping integration test in short mode
+--- SKIP: TestCppHeaderImplPairing (0.00s)
+=== RUN   TestObjCHeaderImplPairing
+    mobile_header_impl_test.go:288: Skipping integration test in short mode
+--- SKIP: TestObjCHeaderImplPairing (0.00s)
+=== RUN   TestCrossFileDependencyResolution
+    mobile_header_impl_test.go:444: Skipping integration test in short mode
+--- SKIP: TestCrossFileDependencyResolution (0.00s)
+=== RUN   TestKnowledgeGraphCorrectness
+    mobile_header_impl_test.go:634: Skipping integration test in short mode
+--- SKIP: TestKnowledgeGraphCorrectness (0.00s)
+=== RUN   TestMobileLanguagesEndToEnd
+    mobile_languages_integration_test.go:18: Skipping integration test in short mode
+--- SKIP: TestMobileLanguagesEndToEnd (0.00s)
+=== RUN   TestMixedLanguageProject
+    mobile_languages_integration_test.go:172: Skipping integration test in short mode
+--- SKIP: TestMixedLanguageProject (0.00s)
+=== RUN   TestSwiftObjCInterop
+    mobile_languages_integration_test.go:384: Skipping integration test in short mode
+--- SKIP: TestSwiftObjCInterop (0.00s)
+=== RUN   TestCppCInterop
+    mobile_languages_integration_test.go:518: Known limitation: C parser doesn't handle extern C blocks and complex C++ constructs in C headers
+--- SKIP: TestCppCInterop (0.00s)
+=== RUN   TestASTNodeRepository
+    models_integration_test.go:19: Skipping integration test in short mode
+--- SKIP: TestASTNodeRepository (0.00s)
+=== RUN   TestEdgeRepository
+    models_integration_test.go:351: Skipping integration test in short mode
+--- SKIP: TestEdgeRepository (0.00s)
+=== RUN   TestDatabaseOptimization
+    models_integration_test.go:794: Skipping integration test in short mode
+--- SKIP: TestDatabaseOptimization (0.00s)
+=== RUN   TestVectorOperations
+    models_integration_test.go:845: Skipping integration test in short mode
+--- SKIP: TestVectorOperations (0.00s)
+=== RUN   TestVectorSearch_RepoIDsFilter
+    models_integration_test.go:1236: Skipping integration test in short mode
+--- SKIP: TestVectorSearch_RepoIDsFilter (0.00s)
+=== RUN   TestGraphMetrics_AggregationQueries
+    models_integration_test.go:1391: Skipping integration test in short mode
+--- SKIP: TestGraphMetrics_AggregationQueries (0.00s)
+=== RUN   TestLargeScaleIndexing
+    performance_test.go:18: Skipping performance test in short mode
+--- SKIP: TestLargeScaleIndexing (0.00s)
+=== RUN   TestConcurrentIndexing
+    performance_test.go:92: Skipping concurrent test in short mode
+--- SKIP: TestConcurrentIndexing (0.00s)
+=== RUN   TestMemoryUsage
+    performance_test.go:172: Skipping memory test in short mode
+--- SKIP: TestMemoryUsage (0.00s)
+=== RUN   TestBatchOptimization
+    performance_test.go:220: Skipping batch optimization test in short mode
+--- SKIP: TestBatchOptimization (0.00s)
+=== RUN   TestDefaultGraphFetcher_RealDB
+    quality_fetcher_integration_test.go:18: Skipping integration test in short mode
+--- SKIP: TestDefaultGraphFetcher_RealDB (0.00s)
+=== RUN   TestQualityGate_FixtureMode
+    quality_gate_test.go:31: Skipping integration test in short mode
+--- SKIP: TestQualityGate_FixtureMode (0.00s)
+=== RUN   TestQualityGate_RepoMode
+    quality_gate_test.go:87: Skipping integration test in short mode
+--- SKIP: TestQualityGate_RepoMode (0.00s)
+=== RUN   TestQualityGate_RetrievalMode
+    quality_gate_test.go:318: Skipping integration test in short mode
+--- SKIP: TestQualityGate_RetrievalMode (0.00s)
+=== RUN   TestReindexAfterContentChange
+    reindex_test.go:23: Skipping integration test in short mode
+--- SKIP: TestReindexAfterContentChange (0.00s)
+=== RUN   TestCreateRepository_Idempotent
+    repository_idempotent_test.go:19: Skipping integration test in short mode
+--- SKIP: TestCreateRepository_Idempotent (0.00s)
+=== RUN   TestTargetIDOptional
+    target_id_optional_test.go:16: Skipping integration test in short mode
+--- SKIP: TestTargetIDOptional (0.00s)
+=== RUN   TestNonImportEdgeEmptyTargetIDAccepted
+    target_id_optional_test.go:136: Skipping integration test in short mode
+--- SKIP: TestNonImportEdgeEmptyTargetIDAccepted (0.00s)
+=== RUN   TestMixedEdges
+    target_id_optional_test.go:231: Skipping integration test in short mode
+--- SKIP: TestMixedEdges (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/tests/integration	0.537s

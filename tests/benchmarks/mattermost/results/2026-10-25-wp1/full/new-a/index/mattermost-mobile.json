@@ -1,0 +1,29 @@
+{
+  "http_status": 200,
+  "curl_http_code": 200,
+  "elapsed_ms": 13878,
+  "transport_exit_code": 0,
+  "input_transform": {
+    "omitted_ast_nodes": 0,
+    "symbols_relationships_text_changed": false
+  },
+  "body": {
+    "run_id": "0ba8837a-a078-4770-b42d-26b8ebae8c49",
+    "nodes_created": 65843,
+    "summary": {
+      "embedding_status": "completed",
+      "error_types": {},
+      "header_impl_edges": 0,
+      "header_impl_pairs": 0,
+      "total_errors": 0,
+      "validation_errors": 0
+    },
+    "repo_id": "613e243f-f26c-4fe7-a56f-645143832c62",
+    "status": "success",
+    "files_processed": 12,
+    "symbols_created": 390,
+    "edges_created": 1693,
+    "vectors_created": 381,
+    "duration": "13.685536958s"
+  }
+}

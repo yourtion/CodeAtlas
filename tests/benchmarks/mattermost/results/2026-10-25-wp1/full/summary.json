@@ -1,0 +1,81 @@
+{
+  "status": "success",
+  "runs": [
+    {
+      "phase": "new-a",
+      "database": "codeatlas_wp1_full_new_a",
+      "repo": "mattermost",
+      "exit_code": 0,
+      "elapsed_seconds": 84.532,
+      "receipt": {
+        "INFO": "2026/10/25 12:33:33 Indexing completed successfully!",
+        "Repository ID": "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "Status": "success",
+        "Duration": "1m22.786666166s",
+        "Files processed": "10",
+        "Symbols created": "2259",
+        "AST nodes created": "352364",
+        "Run ID": "6c609254-d818-4eb5-b0a7-a06e40cc35d1",
+        "Edges created": "8880",
+        "Vectors created": "2249"
+      }
+    },
+    {
+      "phase": "new-a",
+      "database": "codeatlas_wp1_full_new_a",
+      "repo": "mattermost-mobile",
+      "exit_code": 0,
+      "elapsed_seconds": 15.743,
+      "receipt": {
+        "INFO": "2026/10/25 12:33:49 Indexing completed successfully!",
+        "Repository ID": "613e243f-f26c-4fe7-a56f-645143832c62",
+        "Status": "success",
+        "Duration": "15.397597875s",
+        "Files processed": "12",
+        "Symbols created": "390",
+        "AST nodes created": "65843",
+        "Run ID": "572747cf-4108-4ab8-9a5a-6a2374079158",
+        "Edges created": "1693",
+        "Vectors created": "381"
+      }
+    },
+    {
+      "phase": "new-b",
+      "database": "codeatlas_wp1_full_new_b",
+      "repo": "mattermost-mobile",
+      "exit_code": 0,
+      "elapsed_seconds": 13.563,
+      "receipt": {
+        "INFO": "2026/10/25 12:35:46 Indexing completed successfully!",
+        "Repository ID": "613e243f-f26c-4fe7-a56f-645143832c62",
+        "Status": "success",
+        "Duration": "13.274971417s",
+        "Files processed": "12",
+        "Symbols created": "390",
+        "AST nodes created": "65843",
+        "Run ID": "dab6cb02-084e-405a-b23b-a6fe1e900b3b",
+        "Edges created": "1693",
+        "Vectors created": "381"
+      }
+    },
+    {
+      "phase": "new-b",
+      "database": "codeatlas_wp1_full_new_b",
+      "repo": "mattermost",
+      "exit_code": 0,
+      "elapsed_seconds": 79.477,
+      "receipt": {
+        "INFO": "2026/10/25 12:37:06 Indexing completed successfully!",
+        "Repository ID": "f025a8eb-5900-4fba-a8c8-de60763e9811",
+        "Status": "success",
+        "Duration": "1m18.167929125s",
+        "Files processed": "10",
+        "Symbols created": "2259",
+        "AST nodes created": "352364",
+        "Run ID": "3b8487b6-09f0-40af-aba8-60b8fcbd34fc",
+        "Edges created": "8880",
+        "Vectors created": "2249"
+      }
+    }
+  ]
+}

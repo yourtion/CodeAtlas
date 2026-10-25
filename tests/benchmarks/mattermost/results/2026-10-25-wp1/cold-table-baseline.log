@@ -1,0 +1,12 @@
+=== RUN   TestASTBatchColdTable
+2026/10/25 12:32:48 OK   20260101000001_init.sql (33.52ms)
+2026/10/25 12:32:48 OK   20260101000002_vector_hnsw.sql (9.04ms)
+2026/10/25 12:32:48 OK   20260101000003_keyword_search.sql (21.58ms)
+2026/10/25 12:32:48 OK   20260101000004_drop_age.sql (7.47ms)
+2026/10/25 12:32:48 OK   20260101000005_performance_indexes.sql (17.91ms)
+2026/10/25 12:32:48 goose: successfully migrated database to version: 20260101000005
+    ast_node_batch_test.go:50: cold-table tree exceeded write budget: failed to insert AST node 98b8633c-7331-449e-8a31-06bae6e35cec: context deadline exceeded
+--- FAIL: TestASTBatchColdTable (15.30s)
+FAIL
+FAIL	github.com/yourtionguo/CodeAtlas/pkg/models	15.615s
+FAIL
