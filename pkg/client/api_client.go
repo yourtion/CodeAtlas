@@ -8,10 +8,12 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/yourtionguo/CodeAtlas/internal/schema"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 )
 
 // APIClient provides HTTP client for CLI to communicate with API server
@@ -116,76 +118,89 @@ type IndexError struct {
 
 // SearchFilters contains filters for search queries
 type SearchFilters struct {
-	RepoIDs  []string `json:"repo_ids,omitempty"`
-	Language string   `json:"language,omitempty"`
-	Kind     []string `json:"kind,omitempty"`
-	Limit    int      `json:"limit,omitempty"`
+	Scopes   []source.ReadScope `json:"scopes,omitempty"`
+	Mode     string             `json:"mode,omitempty"`
+	RepoIDs  []string           `json:"repo_ids,omitempty"`
+	Language string             `json:"language,omitempty"`
+	Kind     []string           `json:"kind,omitempty"`
+	Limit    int                `json:"limit,omitempty"`
 }
 
 // SearchResponse represents the response for POST /api/v1/search
 type SearchResponse struct {
-	Results []SearchResult `json:"results"`
-	Total   int            `json:"total"`
+	Scopes  []source.ReadScope `json:"scopes,omitempty"`
+	Results []SearchResult     `json:"results"`
+	Total   int                `json:"total"`
 }
 
 // SearchResult represents a single search result
 type SearchResult struct {
-	SymbolID   string  `json:"symbol_id"`
-	Name       string  `json:"name"`
-	Kind       string  `json:"kind"`
-	Signature  string  `json:"signature"`
-	FilePath   string  `json:"file_path"`
-	Docstring  string  `json:"docstring,omitempty"`
-	Similarity float64 `json:"similarity"`
+	SourceRef  *source.Ref `json:"source_ref,omitempty"`
+	SymbolID   string      `json:"symbol_id"`
+	Name       string      `json:"name"`
+	Kind       string      `json:"kind"`
+	Signature  string      `json:"signature"`
+	FilePath   string      `json:"file_path"`
+	Docstring  string      `json:"docstring,omitempty"`
+	Similarity float64     `json:"similarity"`
 }
 
 // RelationshipResponse represents the response for relationship queries
 type RelationshipResponse struct {
-	Symbols []RelatedSymbol `json:"symbols"`
-	Total   int             `json:"total"`
+	Scopes           []source.ReadScope `json:"scopes,omitempty"`
+	SubjectSourceRef *source.Ref        `json:"subject_source_ref,omitempty"`
+	Symbols          []RelatedSymbol    `json:"symbols"`
+	Total            int                `json:"total"`
 }
 
 // RelatedSymbol represents a symbol in a relationship query result
 type RelatedSymbol struct {
-	SymbolID  string `json:"symbol_id"`
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	FilePath  string `json:"file_path"`
-	Signature string `json:"signature"`
+	SourceRef *source.Ref `json:"source_ref,omitempty"`
+	SymbolID  string      `json:"symbol_id"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	FilePath  string      `json:"file_path"`
+	Signature string      `json:"signature"`
 }
 
 // DependencyResponse represents the response for dependency queries
 type DependencyResponse struct {
-	Dependencies []Dependency `json:"dependencies"`
-	Total        int          `json:"total"`
+	Scopes           []source.ReadScope `json:"scopes,omitempty"`
+	SubjectSourceRef *source.Ref        `json:"subject_source_ref,omitempty"`
+	Dependencies     []Dependency       `json:"dependencies"`
+	Total            int                `json:"total"`
 }
 
 // Dependency represents a dependency relationship
 type Dependency struct {
-	SymbolID  string `json:"symbol_id,omitempty"`
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	FilePath  string `json:"file_path,omitempty"`
-	Module    string `json:"module,omitempty"`
-	EdgeType  string `json:"edge_type"`
-	Signature string `json:"signature,omitempty"`
+	SourceRef *source.Ref `json:"source_ref,omitempty"`
+	SymbolID  string      `json:"symbol_id,omitempty"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	FilePath  string      `json:"file_path,omitempty"`
+	Module    string      `json:"module,omitempty"`
+	EdgeType  string      `json:"edge_type"`
+	Signature string      `json:"signature,omitempty"`
 }
 
 // TransitiveResponse 是多跳可达性查询的响应。
 type TransitiveResponse struct {
-	Symbols []ReachableSymbol `json:"symbols"`
-	Total   int               `json:"total"`
-	Depth   int               `json:"depth"`
+	Scopes           []source.ReadScope `json:"scopes,omitempty"`
+	SubjectSourceRef *source.Ref        `json:"subject_source_ref,omitempty"`
+	Symbols          []ReachableSymbol  `json:"symbols"`
+	Total            int                `json:"total"`
+	Depth            int                `json:"depth"`
 }
 
 // ReachableSymbol 是多跳查询的单条结果，Depth 为相对起始符号的跳数。
 type ReachableSymbol struct {
-	SymbolID  string `json:"symbol_id"`
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	FilePath  string `json:"file_path"`
-	Signature string `json:"signature"`
-	Depth     int    `json:"depth"`
+	SourceRef *source.Ref `json:"source_ref,omitempty"`
+	SymbolID  string      `json:"symbol_id"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	FilePath  string      `json:"file_path"`
+	Signature string      `json:"signature"`
+	Depth     int         `json:"depth"`
 }
 
 // SymbolsResponse represents the response for file symbols query
@@ -196,39 +211,43 @@ type SymbolsResponse struct {
 
 // SymbolInfo represents symbol information
 type SymbolInfo struct {
-	SymbolID        string `json:"symbol_id"`
-	Name            string `json:"name"`
-	Kind            string `json:"kind"`
-	Signature       string `json:"signature"`
-	StartLine       int    `json:"start_line"`
-	EndLine         int    `json:"end_line"`
-	Docstring       string `json:"docstring,omitempty"`
-	SemanticSummary string `json:"semantic_summary,omitempty"`
+	SourceRef       *source.Ref `json:"source_ref,omitempty"`
+	SymbolID        string      `json:"symbol_id"`
+	Name            string      `json:"name"`
+	Kind            string      `json:"kind"`
+	Signature       string      `json:"signature"`
+	StartLine       int         `json:"start_line"`
+	EndLine         int         `json:"end_line"`
+	Docstring       string      `json:"docstring,omitempty"`
+	SemanticSummary string      `json:"semantic_summary,omitempty"`
 }
 
 // QARequest represents the request for POST /api/v1/qa
 type QARequest struct {
-	Query         string   `json:"query"`
-	RepoIDs       []string `json:"repo_ids,omitempty"`
-	Language      string   `json:"language,omitempty"`
-	Kind          []string `json:"kind,omitempty"`
-	Mode          string   `json:"mode,omitempty"`
-	Limit         int      `json:"limit,omitempty"`
-	IncludeSource bool     `json:"include_source,omitempty"`
-	ExpandCallers *bool    `json:"expand_callers,omitempty"`
-	ExpandCallees *bool    `json:"expand_callees,omitempty"`
+	Scopes        []source.ReadScope `json:"scopes,omitempty"`
+	Query         string             `json:"query"`
+	RepoIDs       []string           `json:"repo_ids,omitempty"`
+	Language      string             `json:"language,omitempty"`
+	Kind          []string           `json:"kind,omitempty"`
+	Mode          string             `json:"mode,omitempty"`
+	Limit         int                `json:"limit,omitempty"`
+	IncludeSource bool               `json:"include_source,omitempty"`
+	ExpandCallers *bool              `json:"expand_callers,omitempty"`
+	ExpandCallees *bool              `json:"expand_callees,omitempty"`
 }
 
 // QAResponse represents the response for POST /api/v1/qa
 type QAResponse struct {
-	Query     string    `json:"query"`
-	Blocks    []QABlock `json:"blocks"`
-	Prompt    string    `json:"prompt"`
-	Truncated bool      `json:"truncated"`
-	ChunkIDs  []string  `json:"chunk_ids"`
+	Scopes    []source.ReadScope `json:"scopes,omitempty"`
+	Query     string             `json:"query"`
+	Blocks    []QABlock          `json:"blocks"`
+	Prompt    string             `json:"prompt"`
+	Truncated bool               `json:"truncated"`
+	ChunkIDs  []string           `json:"chunk_ids"`
 }
 
 type QABlock struct {
+	SourceKind string     `json:"source_kind,omitempty"`
 	Symbol     QASymbol   `json:"symbol"`
 	Similarity float64    `json:"similarity"`
 	MatchMode  string     `json:"match_mode"`
@@ -239,25 +258,29 @@ type QABlock struct {
 }
 
 type QASymbol struct {
-	SymbolID  string `json:"symbol_id"`
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	Signature string `json:"signature,omitempty"`
-	FilePath  string `json:"file_path,omitempty"`
-	Language  string `json:"language,omitempty"`
-	Docstring string `json:"docstring,omitempty"`
+	SourceRef *source.Ref `json:"source_ref,omitempty"`
+	SymbolID  string      `json:"symbol_id"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	Signature string      `json:"signature,omitempty"`
+	FilePath  string      `json:"file_path,omitempty"`
+	Language  string      `json:"language,omitempty"`
+	Docstring string      `json:"docstring,omitempty"`
 }
 
 // ChunksResponse represents the response for GET /api/v1/qa/chunks
 type ChunksResponse struct {
-	Chunks []Chunk `json:"chunks"`
+	Scopes []source.ReadScope `json:"scopes,omitempty"`
+	Chunks []Chunk            `json:"chunks"`
 }
 
 type Chunk struct {
-	ChunkID  string `json:"chunk_id"`
-	SymbolID string `json:"symbol_id"`
-	Content  string `json:"content"`
-	FilePath string `json:"file_path,omitempty"`
+	SourceRef   *source.Ref `json:"source_ref,omitempty"`
+	ContentKind string      `json:"content_kind,omitempty"`
+	ChunkID     string      `json:"chunk_id"`
+	SymbolID    string      `json:"symbol_id"`
+	Content     string      `json:"content"`
+	FilePath    string      `json:"file_path,omitempty"`
 }
 
 // Index sends parse output to API server for indexing
@@ -280,6 +303,12 @@ func (c *APIClient) Search(ctx context.Context, query string, embedding []float3
 	if len(filters.RepoIDs) > 0 {
 		searchReq["repo_ids"] = filters.RepoIDs
 	}
+	if filters.Scopes != nil {
+		searchReq["scopes"] = filters.Scopes
+	}
+	if filters.Mode != "" {
+		searchReq["mode"] = filters.Mode
+	}
 	if filters.Language != "" {
 		searchReq["language"] = filters.Language
 	}
@@ -299,10 +328,14 @@ func (c *APIClient) Search(ctx context.Context, query string, embedding []float3
 }
 
 // GetCallers finds functions that call the specified symbol
-func (c *APIClient) GetCallers(ctx context.Context, symbolID string) (*RelationshipResponse, error) {
+func (c *APIClient) GetCallers(ctx context.Context, symbolID string, scopes ...source.ReadScope) (*RelationshipResponse, error) {
 	var response RelationshipResponse
 	path := fmt.Sprintf("/api/v1/symbols/%s/callers", symbolID)
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get callers request failed: %w", err)
 	}
@@ -310,10 +343,14 @@ func (c *APIClient) GetCallers(ctx context.Context, symbolID string) (*Relations
 }
 
 // GetCallees finds functions called by the specified symbol
-func (c *APIClient) GetCallees(ctx context.Context, symbolID string) (*RelationshipResponse, error) {
+func (c *APIClient) GetCallees(ctx context.Context, symbolID string, scopes ...source.ReadScope) (*RelationshipResponse, error) {
 	var response RelationshipResponse
 	path := fmt.Sprintf("/api/v1/symbols/%s/callees", symbolID)
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get callees request failed: %w", err)
 	}
@@ -323,13 +360,17 @@ func (c *APIClient) GetCallees(ctx context.Context, symbolID string) (*Relations
 // GetTransitiveCallees 返回从指定符号出发沿调用边递归可达的全部符号（传递调用链）。
 // depth 控制最大跳数，<=0 时由服务端使用默认值。
 // 语义："起始符号的执行会触及哪些代码"。
-func (c *APIClient) GetTransitiveCallees(ctx context.Context, symbolID string, depth int) (*TransitiveResponse, error) {
+func (c *APIClient) GetTransitiveCallees(ctx context.Context, symbolID string, depth int, scopes ...source.ReadScope) (*TransitiveResponse, error) {
 	var response TransitiveResponse
 	path := fmt.Sprintf("/api/v1/symbols/%s/transitive-callees", symbolID)
 	if depth > 0 {
 		path = fmt.Sprintf("%s?depth=%d", path, depth)
 	}
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get transitive callees request failed: %w", err)
 	}
@@ -339,13 +380,17 @@ func (c *APIClient) GetTransitiveCallees(ctx context.Context, symbolID string, d
 // GetTransitiveCallers 返回沿调用边反向递归可达的全部符号（反向影响范围）。
 // depth 控制最大跳数，<=0 时由服务端使用默认值。
 // 语义："修改起始符号会影响哪些代码"。
-func (c *APIClient) GetTransitiveCallers(ctx context.Context, symbolID string, depth int) (*TransitiveResponse, error) {
+func (c *APIClient) GetTransitiveCallers(ctx context.Context, symbolID string, depth int, scopes ...source.ReadScope) (*TransitiveResponse, error) {
 	var response TransitiveResponse
 	path := fmt.Sprintf("/api/v1/symbols/%s/transitive-callers", symbolID)
 	if depth > 0 {
 		path = fmt.Sprintf("%s?depth=%d", path, depth)
 	}
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get transitive callers request failed: %w", err)
 	}
@@ -353,10 +398,14 @@ func (c *APIClient) GetTransitiveCallers(ctx context.Context, symbolID string, d
 }
 
 // GetDependencies finds dependencies of the specified symbol
-func (c *APIClient) GetDependencies(ctx context.Context, symbolID string) (*DependencyResponse, error) {
+func (c *APIClient) GetDependencies(ctx context.Context, symbolID string, scopes ...source.ReadScope) (*DependencyResponse, error) {
 	var response DependencyResponse
 	path := fmt.Sprintf("/api/v1/symbols/%s/dependencies", symbolID)
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get dependencies request failed: %w", err)
 	}
@@ -385,13 +434,17 @@ func (c *APIClient) Ask(ctx context.Context, req *QARequest) (*QAResponse, error
 }
 
 // GetChunks fetches source content by chunk IDs
-func (c *APIClient) GetChunks(ctx context.Context, ids []string) (*ChunksResponse, error) {
+func (c *APIClient) GetChunks(ctx context.Context, ids []string, scopes ...source.ReadScope) (*ChunksResponse, error) {
 	if len(ids) == 0 {
 		return &ChunksResponse{Chunks: []Chunk{}}, nil
 	}
 	path := "/api/v1/qa/chunks?ids=" + strings.Join(ids, ",")
 	var response ChunksResponse
-	err := c.doRequestWithRetry(ctx, "GET", path, nil, &response)
+	path, err := scopeQuery(path, scopes)
+	if err != nil {
+		return nil, err
+	}
+	err = c.doRequestWithRetry(ctx, "GET", path, nil, &response)
 	if err != nil {
 		return nil, fmt.Errorf("get chunks request failed: %w", err)
 	}
@@ -548,4 +601,30 @@ func (e *APIError) Error() string {
 		return fmt.Sprintf("API error (status %d): %s - %v", e.StatusCode, e.Message, e.Details)
 	}
 	return fmt.Sprintf("API error (status %d): %s", e.StatusCode, e.Message)
+}
+
+func scopeQuery(pathValue string, scopes []source.ReadScope) (string, error) {
+	if len(scopes) == 0 {
+		return pathValue, nil
+	}
+	if len(scopes) > 32 {
+		return "", fmt.Errorf("too many read scopes")
+	}
+	for _, scope := range scopes {
+		if err := scope.Validate(); err != nil {
+			return "", err
+		}
+	}
+	encoded, err := json.Marshal(scopes)
+	if err != nil {
+		return "", err
+	}
+	parsed, err := url.Parse(pathValue)
+	if err != nil {
+		return "", err
+	}
+	query := parsed.Query()
+	query.Set("scopes", string(encoded))
+	parsed.RawQuery = query.Encode()
+	return parsed.String(), nil
 }

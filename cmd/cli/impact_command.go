@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -45,6 +46,8 @@ ENVIRONMENT VARIABLES:
    CODEATLAS_API_URL        Default API server URL
    CODEATLAS_API_TOKEN      API authentication token`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "scopes-file", Usage: "Read repository/revision/generation scopes from JSON"},
+			&cli.BoolFlag{Name: "json", Usage: "Output JSON including source references"},
 			&cli.StringFlag{
 				Name:     "symbol",
 				Aliases:  []string{"s"},
@@ -58,9 +61,9 @@ ENVIRONMENT VARIABLES:
 				Value:   "callees",
 			},
 			&cli.IntFlag{
-				Name:    "depth",
-				Usage:   "Maximum hop count (default uses server default, typically 5)",
-				Value:   0,
+				Name:  "depth",
+				Usage: "Maximum hop count (default uses server default, typically 5)",
+				Value: 0,
 			},
 			&cli.StringFlag{
 				Name:  "api-url",
@@ -87,6 +90,10 @@ ENVIRONMENT VARIABLES:
 
 // executeImpactCommand 执行 impact 命令。
 func executeImpactCommand(c *cli.Context) error {
+	scopes, scopeErr := loadReadScopes(c.String("scopes-file"))
+	if scopeErr != nil {
+		return scopeErr
+	}
 	symbolID := c.String("symbol")
 	if symbolID == "" {
 		return fmt.Errorf("symbol ID is required (--symbol)")
@@ -145,14 +152,17 @@ func executeImpactCommand(c *cli.Context) error {
 	var resp *client.TransitiveResponse
 	var err error
 	if direction == "callers" {
-		resp, err = apiClient.GetTransitiveCallers(ctx, symbolID, depth)
+		resp, err = apiClient.GetTransitiveCallers(ctx, symbolID, depth, scopes...)
 	} else {
-		resp, err = apiClient.GetTransitiveCallees(ctx, symbolID, depth)
+		resp, err = apiClient.GetTransitiveCallees(ctx, symbolID, depth, scopes...)
 	}
 	if err != nil {
 		return fmt.Errorf("failed to query transitive %s: %w", label, err)
 	}
 	duration := time.Since(startTime)
+	if c.Bool("json") {
+		return json.NewEncoder(os.Stdout).Encode(resp)
+	}
 
 	// Render
 	displayImpactTree(os.Stdout, resp, direction, duration)

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "revision_a": "97b758641325f4dba9cb4622b93a4fd427801b76",
+  "revision_b": "4fe622f59e907841bcc1b25b95e26f5796acd7fd",
+  "repo_a": "29a93961-c16c-4184-8352-18c3404ee252",
+  "repo_copy": "38efc7c2-d925-4657-93f6-df4740db0e7d",
+  "old_generation": "b840fc9b-133b-4ace-ae74-42409ea6527e",
+  "new_generation": "3c63d920-993d-49b5-a593-821725df8f6d",
+  "model": "qwen3-embedding:0.6b",
+  "dimensions": 1024,
+  "dirty_worktree_isolation": true,
+  "two_repos_same_input": true,
+  "rename_reindex": true,
+  "old_scope_rejected": true
+}

@@ -9,11 +9,14 @@ import (
 	"github.com/yourtionguo/CodeAtlas/internal/indexer"
 	"github.com/yourtionguo/CodeAtlas/internal/qa"
 	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
 // QAHandler handles QA endpoints.
 type QAHandler struct {
+	db         *models.DB
+	embedder   indexer.Embedder
 	qaService  qa.Service
 	vectorRepo *models.VectorRepository // 给 chunks 端点用
 }
@@ -31,6 +34,7 @@ func NewQAHandler(db *models.DB, embedderConfig *EmbedderConfig) *QAHandler {
 	retriever := retrieval.NewHybridRetriever(vectorRepo, edgeRepo, emb, retrieval.DefaultHybridRetrieverConfig())
 	sf := &vectorSourceFetcher{vr: vectorRepo}
 	return &QAHandler{
+		db: db, embedder: emb,
 		qaService:  qa.NewService(retriever, sf, qa.DefaultPromptBuildOptions()),
 		vectorRepo: vectorRepo,
 	}
@@ -64,15 +68,16 @@ func (f *vectorSourceFetcher) GetByVectorIDs(ctx context.Context, ids []string) 
 
 // askRequestBody 是 POST /api/v1/qa 的请求体。
 type askRequestBody struct {
-	Query         string   `json:"query" binding:"required"`
-	RepoIDs       []string `json:"repo_ids,omitempty"`
-	Language      string   `json:"language,omitempty"`
-	Kind          []string `json:"kind,omitempty"`
-	Mode          string   `json:"mode,omitempty"`
-	Limit         int      `json:"limit,omitempty"`
-	IncludeSource bool     `json:"include_source,omitempty"`
-	ExpandCallers *bool    `json:"expand_callers,omitempty"` // 指针区分"未传"(nil→默认true)和"传false"
-	ExpandCallees *bool    `json:"expand_callees,omitempty"`
+	Scopes        []source.ReadScope `json:"scopes,omitempty"`
+	Query         string             `json:"query" binding:"required"`
+	RepoIDs       []string           `json:"repo_ids,omitempty"`
+	Language      string             `json:"language,omitempty"`
+	Kind          []string           `json:"kind,omitempty"`
+	Mode          string             `json:"mode,omitempty"`
+	Limit         int                `json:"limit,omitempty"`
+	IncludeSource bool               `json:"include_source,omitempty"`
+	ExpandCallers *bool              `json:"expand_callers,omitempty"` // 指针区分"未传"(nil→默认true)和"传false"
+	ExpandCallees *bool              `json:"expand_callees,omitempty"`
 }
 
 // Ask handles POST /api/v1/qa
@@ -105,8 +110,35 @@ func (h *QAHandler) Ask(c *gin.Context) {
 		ExpandCallees: expandCallees,
 	}
 
-	resp, err := h.qaService.Ask(c.Request.Context(), req)
+	ctx := c.Request.Context()
+	var resp *qa.AskResponse
+	var err error
+	if body.Scopes != nil {
+		req.RepoIDs, err = scopedRepoIDs(body.Scopes, body.RepoIDs)
+		if err != nil || h.db == nil || h.embedder == nil {
+			scopedReadError(c, models.ErrInvalidScope)
+			return
+		}
+		ctx, err = retrieval.PrepareEmbedding(ctx, h.embedder, body.Query, body.Mode)
+		if err != nil {
+			internalError(c, "Failed to generate embedding", err)
+			return
+		}
+		err = h.db.WithReadScopes(ctx, body.Scopes, func(readCtx context.Context, _ map[string]*models.IndexPublication) error {
+			resp, err = h.qaService.Ask(readCtx, req)
+			if resp != nil {
+				resp.Scopes = source.Scopes(readCtx)
+			}
+			return err
+		})
+	} else {
+		resp, err = h.qaService.Ask(ctx, req)
+	}
 	if err != nil {
+		if body.Scopes != nil {
+			scopedReadError(c, err)
+			return
+		}
 		internalError(c, "QA failed", err)
 		return
 	}
@@ -134,17 +166,23 @@ func (h *QAHandler) GetChunks(c *gin.Context) {
 
 	chunks := make([]chunkJSON, 0, len(vectors))
 	for _, v := range vectors {
+		kind := ""
+		if source.IsScoped(c.Request.Context()) {
+			kind = "embedding_text"
+		}
 		chunks = append(chunks, chunkJSON{
-			ChunkID:  v.VectorID,
-			SymbolID: v.EntityID,
-			Content:  v.Content,
+			ContentKind: kind,
+			ChunkID:     v.VectorID,
+			SymbolID:    v.EntityID,
+			Content:     v.Content,
 		})
 	}
 	c.JSON(http.StatusOK, gin.H{"chunks": chunks})
 }
 
 type chunkJSON struct {
-	ChunkID  string `json:"chunk_id"`
-	SymbolID string `json:"symbol_id"`
-	Content  string `json:"content"`
+	ContentKind string `json:"content_kind,omitempty"`
+	ChunkID     string `json:"chunk_id"`
+	SymbolID    string `json:"symbol_id"`
+	Content     string `json:"content"`
 }

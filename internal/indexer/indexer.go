@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/yourtionguo/CodeAtlas/internal/schema"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -27,6 +28,7 @@ type pipelineExecutor interface {
 
 // Indexer orchestrates the indexing pipeline
 type Indexer struct {
+	manifestReceipt *source.ManifestReceipt
 	validator       Validator
 	writer          *Writer
 	embedder        Embedder
@@ -263,7 +265,7 @@ func (idx *Indexer) Index(ctx context.Context, input *schema.ParseOutput) (resul
 	idx.logger.Debug("validating input")
 	validationStage := StartStage(ctx, "validation", "files", len(input.Files))
 	var validationErr error
-	prepared, err := idx.prepareInput(input)
+	prepared, err := idx.prepareInput(ctx, input)
 	if err != nil {
 		validationStage.Finish(err, len(input.Files), 0)
 		result := idx.failResult(startTime, "validation", err)
@@ -617,12 +619,40 @@ func (idx *Indexer) validatePublication(input *schema.ParseOutput) error {
 	return nil
 }
 
-func (idx *Indexer) prepareInput(input *schema.ParseOutput) (*schema.ParseOutput, error) {
+func (idx *Indexer) prepareInput(ctx context.Context, input *schema.ParseOutput) (*schema.ParseOutput, error) {
+	idx.manifestReceipt = nil
 	if err := idx.validatePublication(input); err != nil {
 		return nil, err
 	}
 	if idx.config.IdentityScheme == "" {
 		idx.config.IdentityScheme = schema.LegacyIdentity
+	}
+	if manifest := input.SourceManifest; manifest != nil {
+		if idx.config.IdentityScheme != schema.RepositoryIdentityV1 || idx.config.CommitHash == "" || !idx.config.UseTransactions || idx.config.Incremental {
+			return nil, fmt.Errorf("Git content verification requires repo_v1 and a full transactional revision publication")
+		}
+		claims := make([]source.FileClaim, 0, len(input.Files))
+		for _, file := range input.Files {
+			claims = append(claims, source.FileClaim{Path: file.Path, Checksum: file.Checksum, Size: file.Size})
+			validSpan := func(span schema.Span) bool {
+				return span.StartByte >= 0 && span.EndByte >= span.StartByte && int64(span.EndByte) <= file.Size
+			}
+			for _, s := range file.Symbols {
+				if !validSpan(s.Span) {
+					return nil, fmt.Errorf("symbol span outside manifest bytes: %s", file.Path)
+				}
+			}
+			for _, n := range file.Nodes {
+				if !validSpan(n.Span) {
+					return nil, fmt.Errorf("AST span outside manifest bytes: %s", file.Path)
+				}
+			}
+		}
+		receipt, err := manifest.Verify(ctx, idx.config.CommitHash, claims)
+		if err != nil {
+			return nil, fmt.Errorf("source manifest verification: %w", err)
+		}
+		idx.manifestReceipt = receipt
 	}
 	switch idx.config.IdentityScheme {
 	case schema.LegacyIdentity:
@@ -914,7 +944,7 @@ func (idx *Indexer) writeDataWithTransaction(ctx context.Context, files []schema
 		result.EdgesCreated = len(modelEdges)
 	}
 
-	publication, err := models.NewRepositoryRepository(idx.db).PublishIndexTx(ctx, tx, idx.repository(), idx.config.IdentityScheme)
+	publication, err := models.NewRepositoryRepository(idx.db).PublishIndexTx(ctx, tx, idx.repository(), idx.config.IdentityScheme, idx.manifestReceipt)
 	if err != nil {
 		return result, fmt.Errorf("failed to publish structure: %w", err)
 	}

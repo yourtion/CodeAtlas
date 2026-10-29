@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 )
 
 // AskRequest 是 QA 端点的请求。
@@ -24,6 +25,7 @@ type AskRequest struct {
 
 // AskResponse 是 QA 端点的响应。
 type AskResponse struct {
+	Scopes    []source.ReadScope `json:"scopes,omitempty"`
 	Query     string             `json:"query"`
 	Blocks    []ContextBlockJSON `json:"blocks"`
 	Prompt    string             `json:"prompt"`
@@ -33,6 +35,7 @@ type AskResponse struct {
 
 // ContextBlockJSON 是结构化 JSON 视图。
 type ContextBlockJSON struct {
+	SourceKind string       `json:"source_kind,omitempty"`
 	Symbol     SymbolJSON   `json:"symbol"`
 	Similarity float64      `json:"similarity"`
 	MatchMode  string       `json:"match_mode"`
@@ -44,13 +47,14 @@ type ContextBlockJSON struct {
 
 // SymbolJSON 是符号的 JSON 视图。
 type SymbolJSON struct {
-	SymbolID  string `json:"symbol_id"`
-	Name      string `json:"name"`
-	Kind      string `json:"kind"`
-	Signature string `json:"signature,omitempty"`
-	FilePath  string `json:"file_path,omitempty"`
-	Language  string `json:"language,omitempty"`
-	Docstring string `json:"docstring,omitempty"`
+	SourceRef *source.Ref `json:"source_ref,omitempty"`
+	SymbolID  string      `json:"symbol_id"`
+	Name      string      `json:"name"`
+	Kind      string      `json:"kind"`
+	Signature string      `json:"signature,omitempty"`
+	FilePath  string      `json:"file_path,omitempty"`
+	Language  string      `json:"language,omitempty"`
+	Docstring string      `json:"docstring,omitempty"`
 }
 
 // SourceFetcher 按 chunk_id 批量取源码（IncludeSource 时用）。
@@ -105,6 +109,8 @@ func (s *service) Ask(ctx context.Context, req AskRequest) (*AskResponse, error)
 		if len(chunkIDs) > 0 {
 			if fetched, err := s.sourceFetcher.GetByVectorIDs(ctx, chunkIDs); err == nil {
 				sources = fetched
+			} else if source.IsScoped(ctx) {
+				return nil, fmt.Errorf("scoped chunk retrieval failed: %w", err)
 			}
 		}
 	}
@@ -140,7 +146,12 @@ func collectChunkIDs(blocks []retrieval.ContextBlock) []string {
 func toBlockJSONs(blocks []retrieval.ContextBlock, sources map[string]string) []ContextBlockJSON {
 	result := make([]ContextBlockJSON, 0, len(blocks))
 	for _, b := range blocks {
+		kind := ""
+		if sources[b.ChunkID] != "" {
+			kind = "embedding_text"
+		}
 		result = append(result, ContextBlockJSON{
+			SourceKind: kind,
 			Symbol:     toSymbolJSON(b.Symbol),
 			Similarity: b.Similarity,
 			MatchMode:  b.MatchMode,
@@ -155,7 +166,8 @@ func toBlockJSONs(blocks []retrieval.ContextBlock, sources map[string]string) []
 
 func toSymbolJSON(s retrieval.ContextSymbol) SymbolJSON {
 	return SymbolJSON{
-		SymbolID: s.SymbolID, Name: s.Name, Kind: s.Kind,
+		SourceRef: s.SourceRef,
+		SymbolID:  s.SymbolID, Name: s.Name, Kind: s.Kind,
 		Signature: s.Signature, FilePath: s.FilePath,
 		Language: s.Language, Docstring: s.Docstring,
 	}

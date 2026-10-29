@@ -1,0 +1,23 @@
+AGENTS.md:265:  的 schema 定义（`grep -rn "CREATE TABLE"` 含测试代码、CI 配置、init.sql），
+pkg/models/README.md:501:CREATE TABLE vectors (
+pkg/models/README.md:627:                CREATE TABLE IF NOT EXISTS repositories (
+pkg/models/README.md:647:                CREATE TABLE IF NOT EXISTS vectors (
+pkg/models/migrations/20260101000001_init.sql:20:CREATE TABLE IF NOT EXISTS repositories (
+pkg/models/migrations/20260101000001_init.sql:36:CREATE TABLE IF NOT EXISTS files (
+pkg/models/migrations/20260101000001_init.sql:54:CREATE TABLE IF NOT EXISTS symbols (
+pkg/models/migrations/20260101000001_init.sql:77:CREATE TABLE IF NOT EXISTS ast_nodes (
+pkg/models/migrations/20260101000001_init.sql:99:CREATE TABLE IF NOT EXISTS edges (
+pkg/models/migrations/20260101000001_init.sql:125:CREATE TABLE IF NOT EXISTS vectors (
+pkg/models/migrations/20260101000001_init.sql:141:CREATE TABLE IF NOT EXISTS docstrings (
+pkg/models/migrations/20260101000001_init.sql:151:CREATE TABLE IF NOT EXISTS summaries (
+scripts/seed_data.sql:5:-- 迁移可能尚未运行（表不存在）。CREATE TABLE IF NOT EXISTS 保证脚本幂等——
+scripts/seed_data.sql:7:CREATE TABLE IF NOT EXISTS repositories (
+scripts/seed_data.sql:18:CREATE TABLE IF NOT EXISTS files (
+scripts/seed_data.sql:29:CREATE TABLE IF NOT EXISTS symbols (
+docker/initdb/init.sql:4:-- 不要在此添加 CREATE TABLE，避免与迁移真源产生不一致。
+docs/research/2026-10-25-wp1-ast-reliability.md:46:没有新增 schema 或修改已发布迁移。已检索全部 `CREATE TABLE` 来源并保存清单。回退到前一实现无需数据库迁移，但会恢复旧的冷库写入成本；本次未改变来源版本或发布代际契约。
+docs/research/2026-10-25-wp2-publication.md:29:存储/身份变更已检索全库 CREATE TABLE 来源（迁移、初始化、测试与 CI）；本切片复用现有 JSONB，不修改迁移或增添 DDL。默认全量的六个历史跳过项与非阻断检索/mobile smoke 观测边界沿用 [WP1 全量报告](2026-10-25-full-suite-validation.md)，未把 PASS 等同所有语言/检索能力已验收。本轮未重跑完整 Mattermost 性能基准；此前 WP1 固定切片与初态结果保留原报告。
+docs/research/2026-10-25-wp2-scoped-read.md:32:默认全量仍有六个既有跳过项，记录于 full.log。检索/mobile smoke 的历史非阻断观测仍沿用上一轮限制，不把测试 PASS 等同所有检索/语言能力已验收。最终补充的 prepared 查询、嵌套事务及旧上传正例单独回归通过；未修改生产逻辑后重复全套。已检索全部 CREATE TABLE 来源，本轮没有 DDL 或迁移变更。
+docs/development/phase-1-implementation-plan.md:242:每次存储/schema/身份变更检索全部 `CREATE TABLE` 来源，检查迁移、测试、CI 和初始化脚本；只新增迁移，不修改已发布迁移。执行 `make test` 与真实 `make test-integration`，记录跳过项；90% 覆盖率是目标，不自动标记为达到。
+docs/development.md:436:CREATE TABLE new_table (
+docs/development/iteration-guide.md:231:新迁移的验收必须覆盖空库初始化、旧版升级、重复启动、失败恢复和同库多仓库。按照仓库要求检索全部 `CREATE TABLE` 来源，包括测试、CI、初始化脚本，保证其与迁移真源一致；现有已应用迁移不直接改写。

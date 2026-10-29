@@ -1,0 +1,22 @@
+INFO: 2026/10/29 15:38:29 Starting index operation for repository: wp2-live-copy
+INFO: 2026/10/29 15:38:29 Parsing repository at: /private/tmp/codeatlas-wp2-live-y2j8v4b5/source
+INFO: 2026/10/29 15:38:29 Found 1 files to parse
+INFO: 2026/10/29 15:38:29 Parsing with 1 workers
+INFO: 2026/10/29 15:38:29 Parsed 1 files in 1.93625ms
+INFO: 2026/10/29 15:38:29 Parsed 1 files successfully
+INFO: 2026/10/29 15:38:29 Checking API server health...
+INFO: 2026/10/29 15:38:29 API server is healthy
+INFO: 2026/10/29 15:38:29 Sending index request to API server...
+
+=== Index Results ===
+Repository ID: 38efc7c2-d925-4657-93f6-df4740db0e7d
+Status: success
+Duration: 63.825459ms
+
+Files processed: 1
+Symbols created: 3
+AST nodes created: 32
+Run ID: 69d2fee8-e14c-4aa2-8f15-cee7907c6e62
+Edges created: 1
+Vectors created: 2
+INFO: 2026/10/29 15:38:29 Indexing completed successfully!

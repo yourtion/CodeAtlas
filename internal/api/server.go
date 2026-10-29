@@ -104,12 +104,12 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 		v1.POST("/search", s.searchHandler.Search)
 
 		// Relationship endpoints
-		v1.GET("/symbols/:id/callers", s.relationshipHandler.GetCallers)
-		v1.GET("/symbols/:id/callees", s.relationshipHandler.GetCallees)
-		v1.GET("/symbols/:id/dependencies", s.relationshipHandler.GetDependencies)
+		v1.GET("/symbols/:id/callers", handlers.OptionalScope(s.db, s.relationshipHandler.GetCallers, true))
+		v1.GET("/symbols/:id/callees", handlers.OptionalScope(s.db, s.relationshipHandler.GetCallees, true))
+		v1.GET("/symbols/:id/dependencies", handlers.OptionalScope(s.db, s.relationshipHandler.GetDependencies, true))
 		// Transitive (multi-hop) relationship endpoints
-		v1.GET("/symbols/:id/transitive-callers", s.relationshipHandler.GetTransitiveCallers)
-		v1.GET("/symbols/:id/transitive-callees", s.relationshipHandler.GetTransitiveCallees)
+		v1.GET("/symbols/:id/transitive-callers", handlers.OptionalScope(s.db, s.relationshipHandler.GetTransitiveCallers, true))
+		v1.GET("/symbols/:id/transitive-callees", handlers.OptionalScope(s.db, s.relationshipHandler.GetTransitiveCallees, true))
 		v1.GET("/files/:id/symbols", s.relationshipHandler.GetFileSymbols)
 
 		// File endpoints
@@ -117,7 +117,7 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 
 		// QA endpoints
 		v1.POST("/qa", s.qaHandler.Ask)
-		v1.GET("/qa/chunks", s.qaHandler.GetChunks)
+		v1.GET("/qa/chunks", handlers.OptionalScope(s.db, s.qaHandler.GetChunks, false))
 	}
 }
 

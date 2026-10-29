@@ -1,0 +1,91 @@
+=== RUN   TestCommittedParseIgnoresDirtyWorktreeAndFilters
+=== RUN   TestCommittedParseIgnoresDirtyWorktreeAndFilters/sha1
+INFO: 2026/10/29 15:32:50 Found 1 files to parse
+INFO: 2026/10/29 15:32:50 Parsing with 1 workers
+INFO: 2026/10/29 15:32:50 Parsed 1 files in 2.101083ms
+INFO: 2026/10/29 15:32:50 Found 1 files to parse
+INFO: 2026/10/29 15:32:50 Parsing with 1 workers
+INFO: 2026/10/29 15:32:50 Parsed 1 files in 1.865458ms
+=== RUN   TestCommittedParseIgnoresDirtyWorktreeAndFilters/sha256
+INFO: 2026/10/29 15:32:50 Found 1 files to parse
+INFO: 2026/10/29 15:32:50 Parsing with 1 workers
+INFO: 2026/10/29 15:32:50 Parsed 1 files in 1.868625ms
+INFO: 2026/10/29 15:32:50 Found 1 files to parse
+INFO: 2026/10/29 15:32:50 Parsing with 1 workers
+INFO: 2026/10/29 15:32:50 Parsed 1 files in 1.832875ms
+--- PASS: TestCommittedParseIgnoresDirtyWorktreeAndFilters (0.38s)
+    --- PASS: TestCommittedParseIgnoresDirtyWorktreeAndFilters/sha1 (0.20s)
+    --- PASS: TestCommittedParseIgnoresDirtyWorktreeAndFilters/sha256 (0.18s)
+=== RUN   TestCommittedParseRejectsBadRevisionAndCanceledContext
+--- PASS: TestCommittedParseRejectsBadRevisionAndCanceledContext (0.10s)
+=== RUN   TestScopeFileCanBeSavedAndReusedByCLI
+{
+  "scopes": [
+    {
+      "repo_id": "5866f1ee-a1e9-4e92-b0e0-659cb0003849",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "generation": "cde57ec8-459d-4fe1-a97d-cbfcf845d336"
+    }
+  ],
+  "query": "",
+  "blocks": null,
+  "prompt": "scoped",
+  "truncated": false,
+  "chunk_ids": null
+}
+INFO: 2026/10/29 15:32:50 Searching for: Entry
+INFO: 2026/10/29 15:32:50 Generating embedding for query...
+INFO: 2026/10/29 15:32:50 Checking API server health...
+INFO: 2026/10/29 15:32:50 Searching...
+{"scopes":[{"repo_id":"5866f1ee-a1e9-4e92-b0e0-659cb0003849","revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","generation":"cde57ec8-459d-4fe1-a97d-cbfcf845d336"}],"results":[],"total":0}
+--- PASS: TestScopeFileCanBeSavedAndReusedByCLI (0.00s)
+=== RUN   TestReadScopeFileRejectsIncompleteAndOversizedInput
+--- PASS: TestReadScopeFileRejectsIncompleteAndOversizedInput (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/cmd/cli	1.109s
+=== RUN   TestClientScopeRequestsAndSourceResponses
+--- PASS: TestClientScopeRequestsAndSourceResponses (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/pkg/client	0.475s
+=== RUN   TestGitManifestVerifiesRawCommitMembership
+=== RUN   TestGitManifestVerifiesRawCommitMembership/sha1
+=== RUN   TestGitManifestVerifiesRawCommitMembership/sha256
+--- PASS: TestGitManifestVerifiesRawCommitMembership (0.00s)
+    --- PASS: TestGitManifestVerifiesRawCommitMembership/sha1 (0.00s)
+    --- PASS: TestGitManifestVerifiesRawCommitMembership/sha256 (0.00s)
+=== RUN   TestGitManifestRejectsForgedProofs
+=== RUN   TestGitManifestRejectsForgedProofs/commit
+=== RUN   TestGitManifestRejectsForgedProofs/tree
+=== RUN   TestGitManifestRejectsForgedProofs/missing_tree
+=== RUN   TestGitManifestRejectsForgedProofs/bytes
+=== RUN   TestGitManifestRejectsForgedProofs/matching_fake_checksum
+=== RUN   TestGitManifestRejectsForgedProofs/claim_checksum
+=== RUN   TestGitManifestRejectsForgedProofs/size
+=== RUN   TestGitManifestRejectsForgedProofs/path
+=== RUN   TestGitManifestRejectsForgedProofs/duplicate
+=== RUN   TestGitManifestRejectsForgedProofs/missing_file
+=== RUN   TestGitManifestRejectsForgedProofs/selection
+=== RUN   TestGitManifestRejectsForgedProofs/algorithm
+=== RUN   TestGitManifestRejectsForgedProofs/symlink
+=== RUN   TestGitManifestRejectsForgedProofs/truncated_tree
+=== RUN   TestGitManifestRejectsForgedProofs/cancel
+--- PASS: TestGitManifestRejectsForgedProofs (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/commit (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/tree (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/missing_tree (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/bytes (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/matching_fake_checksum (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/claim_checksum (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/size (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/path (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/duplicate (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/missing_file (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/selection (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/algorithm (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/symlink (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/truncated_tree (0.00s)
+    --- PASS: TestGitManifestRejectsForgedProofs/cancel (0.00s)
+=== RUN   TestGitManifestRoundTripAndLimits
+--- PASS: TestGitManifestRoundTripAndLimits (0.00s)
+PASS
+ok  	github.com/yourtionguo/CodeAtlas/internal/source	0.336s

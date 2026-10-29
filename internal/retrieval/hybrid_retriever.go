@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/yourtionguo/CodeAtlas/internal/indexer"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -102,7 +103,35 @@ func (r *HybridRetriever) Query(ctx context.Context, req RetrievalRequest) ([]Co
 
 	// 5. 1 跳图谱扩展
 	if req.ExpandHops > 0 {
-		r.expandGraph(ctx, blocks, req)
+		if err := r.expandGraph(ctx, blocks, req); err != nil {
+			return nil, err
+		}
+	}
+	if source.IsScoped(ctx) {
+		var ids []string
+		for _, b := range blocks {
+			ids = append(ids, b.Symbol.SymbolID)
+			for _, s := range b.Callers {
+				ids = append(ids, s.SymbolID)
+			}
+			for _, s := range b.Callees {
+				ids = append(ids, s.SymbolID)
+			}
+		}
+		refs, err := models.ResolveScopedSourceRefs(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		for i := range blocks {
+			b := &blocks[i]
+			b.Symbol.SourceRef = refs[b.Symbol.SymbolID]
+			for j := range b.Callers {
+				b.Callers[j].SourceRef = refs[b.Callers[j].SymbolID]
+			}
+			for j := range b.Callees {
+				b.Callees[j].SourceRef = refs[b.Callees[j].SymbolID]
+			}
+		}
 	}
 
 	return blocks, nil
@@ -143,7 +172,7 @@ func (r *HybridRetriever) search(ctx context.Context, mode, query string, filter
 		return results, nil
 
 	case "vector":
-		embedding, err := r.embedder.GenerateEmbedding(ctx, query)
+		embedding, err := QueryEmbedding(ctx, r.embedder, query)
 		if err != nil {
 			return nil, err
 		}
@@ -160,7 +189,7 @@ func (r *HybridRetriever) search(ctx context.Context, mode, query string, filter
 		return results, nil
 
 	default: // hybrid
-		embedding, err := r.embedder.GenerateEmbedding(ctx, query)
+		embedding, err := QueryEmbedding(ctx, r.embedder, query)
 		if err != nil {
 			return nil, err
 		}
@@ -180,7 +209,31 @@ func (r *HybridRetriever) search(ctx context.Context, mode, query string, filter
 // 方向开关：ExpandCallers/ExpandCallees 按 bool 值控制（零值 false = 不扩展）。
 // 三态"默认 true"语义由 handler 层的 *bool 处理后显式传入；retrieval 层本身
 // 是"显式设置"契约，直接调用本层的调用方须自行设置这两个字段。
-func (r *HybridRetriever) expandGraph(ctx context.Context, blocks []ContextBlock, req RetrievalRequest) {
+func (r *HybridRetriever) expandGraph(ctx context.Context, blocks []ContextBlock, req RetrievalRequest) error {
+	// A scoped read uses one SQL transaction/connection. Finish and close each
+	// result set before starting the next query on that connection.
+	if source.IsScoped(ctx) {
+		for i := range blocks {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if req.ExpandCallers {
+				edges, err := r.edgeRepo.GetCallersWithDetails(ctx, blocks[i].Symbol.SymbolID)
+				if err != nil {
+					return err
+				}
+				blocks[i].Callers = topNeighbors(edges, r.config.NeighborLimit)
+			}
+			if req.ExpandCallees {
+				edges, err := r.edgeRepo.GetCalleesWithDetails(ctx, blocks[i].Symbol.SymbolID)
+				if err != nil {
+					return err
+				}
+				blocks[i].Callees = topNeighbors(edges, r.config.NeighborLimit)
+			}
+		}
+		return nil
+	}
 	// 信号量：缓冲 channel，写入即占槽，读出即释放。
 	sem := make(chan struct{}, r.config.EdgeConcurrency)
 	var wg sync.WaitGroup
@@ -221,6 +274,7 @@ func (r *HybridRetriever) expandGraph(ctx context.Context, blocks []ContextBlock
 		}()
 	}
 	wg.Wait()
+	return nil
 }
 
 // toContextSymbol 把检索结果转成图谱/检索共用的符号视图。

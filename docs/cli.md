@@ -113,14 +113,15 @@ codeatlas index --input result.json \
 
 ### 选项
 
-- `--input, -i` - 解析结果文件路径（必需）
+- `--input, -i` - 解析结果文件路径（与 --path 二选一）
 - `--name, -n` - 仓库名称（必需）
 - `--api-url` - API 服务器地址（也可设置 CODEATLAS_API_URL）
 - `--batch-size` - 批处理大小（默认 100）
 - `--verbose, -v` - 详细日志
 - `--repo-id, -r` - 重索引时使用同一个仓库 ID
-- `--commit` - 调用者声明的完整 40/64 位十六进制 revision；与 --incremental 不兼容
-- `--identity-scheme` - repo_v1 或 legacy；完整 --path 默认 repo_v1，--input/--incremental 默认 legacy
+- `--commit` - 从指定完整 Git commit 的原始 blob 解析并附带可核验清单；与 --incremental 不兼容
+- `--identity-scheme` - repo_v1 或 legacy；完整 --path 默认 repo_v1，有证明的 bundle 自动采用 repo_v1，旧 --input/--incremental 默认 legacy
+- `--scope-output` - 将已提交 repo/revision/generation 写成 JSON，供后续查询复用
 
 ### 示例
 
@@ -138,7 +139,21 @@ codeatlas index -i result.json -n myproject \
 
 完整 --path 索引默认使用 repo_v1，服务端按 repo_id 隔离同路径文件及所有关系身份，并完整替换该仓索引。首次返回的 repo_id 应在后续重索引时复用；旧 bundle 保持 legacy，可用 --identity-scheme repo_v1 显式迁移，输入必须是规范化仓库相对路径。绝对路径 bundle 应重新用 --path 解析；显式 repo_v1 与 --incremental 不兼容。
 
-提供 --commit 时，非空代码清单会完整替换该仓已索引文件，包含删除与重命名；解析报告失败则拒绝发布。省略时采用按路径更新兼容语义，成功后标记 version_unknown。服务端保存的 reported revision 尚未核验 Git 和内容，文件列表/文件符号 API 已提供可选 ReadScope 与 SourceRef，Git/内容核验及其他查询接入仍在 WP2 后续工作中。详见 [发布契约](development/wp2-publication-contract.md)。
+显式 --commit 要求 --path 是 Git 根，从原始 commit blob 创建临时快照；当前工作区改动不会被标成该 commit，checkout/smudge 不参与。parse 也支持同名标志，离线 bundle 携带证明，index --input 会复用其中的 revision。无 --commit 的旧输入保持 reported/version_unknown；完整 repo_v1 请求仍按完整清单替换。空清单、解析失败、绝对路径、symlink/gitlink 作为源码叶子、非事务/增量版本发布均不支持。
+
+```bash
+codeatlas parse --path /repo --commit <完整SHA> --output bundle.json
+codeatlas index --input bundle.json --name myproject --repo-id <uuid> \
+  --api-url http://localhost:8080 --scope-output scope.json
+codeatlas ask --question Entry --mode keyword --scopes-file scope.json --json \
+  --api-url http://localhost:8080
+codeatlas search --query Entry --mode hybrid --scopes-file scope.json --json \
+  --api-url http://localhost:8080
+codeatlas impact --symbol <symbol-id> --scopes-file scope.json --json \
+  --api-url http://localhost:8080
+```
+
+scope 文件是包含 1～32 个不同仓库条目的 JSON 数组。scoped search 使用服务端的查询向量配置。索引替换后旧 scope 返回不可用，应显式使用新收据；不自动改成最新版本。JSON 与 QA Markdown 均保留来源身份。--include-source 展示的是 indexed retrieval text，文件原文读取留给后续工作。详见 [发布契约](development/wp2-publication-contract.md)。
 
 ## Impact 命令
 

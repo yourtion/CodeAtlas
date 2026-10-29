@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 
@@ -10,6 +11,40 @@ import (
 	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
+
+func scopedRepoIDs(scopes []source.ReadScope, requested []string) ([]string, error) {
+	if len(scopes) == 0 || len(scopes) > 32 {
+		return nil, models.ErrInvalidScope
+	}
+	ids := make([]string, 0, len(scopes))
+	selected := map[string]bool{}
+	for _, scope := range scopes {
+		if err := scope.Validate(); err != nil {
+			return nil, fmt.Errorf("%w: %v", models.ErrInvalidScope, err)
+		}
+		id, _ := uuid.Parse(scope.RepoID)
+		key := id.String()
+		if selected[key] {
+			return nil, models.ErrInvalidScope
+		}
+		selected[key] = true
+		ids = append(ids, key)
+	}
+	if len(requested) > 0 {
+		if len(requested) != len(ids) {
+			return nil, models.ErrInvalidScope
+		}
+		seen := map[string]bool{}
+		for _, value := range requested {
+			id, err := uuid.Parse(value)
+			if err != nil || !selected[id.String()] || seen[id.String()] {
+				return nil, models.ErrInvalidScope
+			}
+			seen[id.String()] = true
+		}
+	}
+	return ids, nil
+}
 
 func queryReadScope(c *gin.Context, repoID string) source.ReadScope {
 	return source.ReadScope{RepoID: repoID, Revision: strings.ToLower(c.Query("revision")), Generation: c.Query("generation")}

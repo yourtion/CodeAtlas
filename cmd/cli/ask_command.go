@@ -24,6 +24,7 @@ func createAskCommand() *cli.Command {
 		Description: `Performs a QA context query and outputs a Markdown prompt ready to paste into an LLM.
 The prompt includes relevant symbols with their 1-hop callers/callees.`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "scopes-file", Usage: "Read repository/revision/generation scopes from a JSON file"},
 			&cli.StringFlag{
 				Name:     "question",
 				Aliases:  []string{"q"},
@@ -39,7 +40,7 @@ The prompt includes relevant symbols with their 1-hop callers/callees.`,
 			&cli.StringFlag{Name: "kind", Aliases: []string{"k"}, Usage: "Filter by symbol kind (comma-separated)"},
 			&cli.StringFlag{Name: "mode", Usage: "Retrieval mode: hybrid(default)|vector|keyword", Value: "hybrid"},
 			&cli.IntFlag{Name: "limit", Usage: "Top-K results", Value: 10},
-			&cli.BoolFlag{Name: "include-source", Usage: "Inline source code into prompt"},
+			&cli.BoolFlag{Name: "include-source", Usage: "Include indexed retrieval text in the prompt"},
 			&cli.StringFlag{Name: "api-url", Usage: "API server URL (or CODEATLAS_API_URL env)"},
 			&cli.StringFlag{Name: "api-token", Usage: "API auth token (or CODEATLAS_API_TOKEN env)"},
 			&cli.StringFlag{Name: "output", Aliases: []string{"o"}, Usage: "Write prompt to file (default stdout)"},
@@ -52,6 +53,10 @@ The prompt includes relevant symbols with their 1-hop callers/callees.`,
 
 // executeAskCommand runs the ask command.
 func executeAskCommand(c *cli.Context) error {
+	scopes, err := loadReadScopes(c.String("scopes-file"))
+	if err != nil {
+		return err
+	}
 	apiURL := c.String("api-url")
 	if apiURL == "" {
 		apiURL = os.Getenv("CODEATLAS_API_URL")
@@ -67,6 +72,7 @@ func executeAskCommand(c *cli.Context) error {
 	apiClient := client.NewAPIClient(apiURL, client.WithTimeout(c.Duration("timeout")), client.WithToken(apiToken))
 
 	req := &client.QARequest{
+		Scopes:        scopes,
 		Query:         c.String("question"),
 		RepoIDs:       c.StringSlice("repo"),
 		Language:      c.String("language"),

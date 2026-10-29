@@ -1,0 +1,123 @@
+{
+  "scopes": [
+    {
+      "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+      "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+      "generation": "b840fc9b-133b-4ace-ae74-42409ea6527e"
+    },
+    {
+      "repo_id": "38efc7c2-d925-4657-93f6-df4740db0e7d",
+      "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+      "generation": "52e12c77-a6e8-4c9b-8299-9f4bac0b99b5"
+    }
+  ],
+  "query": "Entry",
+  "blocks": [
+    {
+      "source_kind": "embedding_text",
+      "symbol": {
+        "source_ref": {
+          "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+          "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+          "generation": "b840fc9b-133b-4ace-ae74-42409ea6527e",
+          "path": "main.go",
+          "content_hash": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+          "byte_range": {
+            "start": 30,
+            "end": 54
+          },
+          "revision_status": "git_content_verified"
+        },
+        "symbol_id": "fd742a4d-dab7-5ecb-983c-27c6a7f6b4cd",
+        "name": "Entry",
+        "kind": "function",
+        "signature": "func Entry(){ Helper() }",
+        "file_path": "main.go",
+        "language": "go",
+        "docstring": "committed"
+      },
+      "similarity": 1,
+      "match_mode": "keyword",
+      "callers": [],
+      "callees": [
+        {
+          "source_ref": {
+            "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+            "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+            "generation": "b840fc9b-133b-4ace-ae74-42409ea6527e",
+            "path": "main.go",
+            "content_hash": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+            "byte_range": {
+              "start": 56,
+              "end": 71
+            },
+            "revision_status": "git_content_verified"
+          },
+          "symbol_id": "e8417d54-73ce-56d3-bcf9-225243e8a077",
+          "name": "Helper",
+          "kind": "function",
+          "signature": "func Helper(){}",
+          "file_path": "main.go"
+        }
+      ],
+      "chunk_id": "84992ea2-b421-45ad-8732-2d992cc87bfa",
+      "source": "func Entry(){ Helper() }\ncommitted"
+    },
+    {
+      "source_kind": "embedding_text",
+      "symbol": {
+        "source_ref": {
+          "repo_id": "38efc7c2-d925-4657-93f6-df4740db0e7d",
+          "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+          "generation": "52e12c77-a6e8-4c9b-8299-9f4bac0b99b5",
+          "path": "main.go",
+          "content_hash": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+          "byte_range": {
+            "start": 30,
+            "end": 54
+          },
+          "revision_status": "git_content_verified"
+        },
+        "symbol_id": "ccc0195b-00b8-5777-afd5-8cef1a2f166a",
+        "name": "Entry",
+        "kind": "function",
+        "signature": "func Entry(){ Helper() }",
+        "file_path": "main.go",
+        "language": "go",
+        "docstring": "committed"
+      },
+      "similarity": 1,
+      "match_mode": "keyword",
+      "callers": [],
+      "callees": [
+        {
+          "source_ref": {
+            "repo_id": "38efc7c2-d925-4657-93f6-df4740db0e7d",
+            "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+            "generation": "52e12c77-a6e8-4c9b-8299-9f4bac0b99b5",
+            "path": "main.go",
+            "content_hash": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+            "byte_range": {
+              "start": 56,
+              "end": 71
+            },
+            "revision_status": "git_content_verified"
+          },
+          "symbol_id": "2bafa345-4219-5e4f-a2ea-66f4b60f698d",
+          "name": "Helper",
+          "kind": "function",
+          "signature": "func Helper(){}",
+          "file_path": "main.go"
+        }
+      ],
+      "chunk_id": "09af30e4-cc5d-4316-9067-e8d8d0776ffc",
+      "source": "func Entry(){ Helper() }\ncommitted"
+    }
+  ],
+  "prompt": "# Code Context\n\n## Question\nEntry\n\n## Repositories\n29a93961-c16c-4184-8352-18c3404ee252, 38efc7c2-d925-4657-93f6-df4740db0e7d\n\n## Relevant Symbols\n\n### 1. Entry (similarity: 1.00)\n- **File**: `main.go`\n- **Source**: repo=29a93961-c16c-4184-8352-18c3404ee252 revision=97b758641325f4dba9cb4622b93a4fd427801b76 generation=b840fc9b-133b-4ace-ae74-42409ea6527e sha256=af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559 bytes=[30,54) status=git_content_verified\n- **Signature**: `func Entry(){ Helper() }`\n- **Docstring**: committed\n- **Calls**:\n  - `Helper` (main.go)\n    source: 29a93961-c16c-4184-8352-18c3404ee252@97b758641325f4dba9cb4622b93a4fd427801b76 generation=b840fc9b-133b-4ace-ae74-42409ea6527e sha256=af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559 bytes=[56,71) status=git_content_verified\n\nIndexed retrieval text:\n```\nfunc Entry(){ Helper() }\ncommitted\n```\n\n### 2. Entry (similarity: 1.00)\n- **File**: `main.go`\n- **Source**: repo=38efc7c2-d925-4657-93f6-df4740db0e7d revision=97b758641325f4dba9cb4622b93a4fd427801b76 generation=52e12c77-a6e8-4c9b-8299-9f4bac0b99b5 sha256=af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559 bytes=[30,54) status=git_content_verified\n- **Signature**: `func Entry(){ Helper() }`\n- **Docstring**: committed\n- **Calls**:\n  - `Helper` (main.go)\n    source: 38efc7c2-d925-4657-93f6-df4740db0e7d@97b758641325f4dba9cb4622b93a4fd427801b76 generation=52e12c77-a6e8-4c9b-8299-9f4bac0b99b5 sha256=af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559 bytes=[56,71) status=git_content_verified\n\nIndexed retrieval text:\n```\nfunc Entry(){ Helper() }\ncommitted\n```\n\n",
+  "truncated": false,
+  "chunk_ids": [
+    "84992ea2-b421-45ad-8732-2d992cc87bfa",
+    "09af30e4-cc5d-4316-9067-e8d8d0776ffc"
+  ]
+}

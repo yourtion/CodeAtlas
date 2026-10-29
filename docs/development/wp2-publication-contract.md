@@ -1,6 +1,6 @@
 # WP2 设计决策：当前结构代际与来源可信边界
 
-日期：2026-10-25。状态：发布、身份及文件/符号读取切片已回归；Git/内容核验待完成，WP2 尚未整体验收。
+日期：2026-10-25；完成更新：2026-10-29。状态：WP2 已验收。历史切片决策保留，当前行为以下方“完成验收”为准。
 
 ## 决策
 
@@ -35,3 +35,17 @@ SourceRef 将包含 repo、revision、generation、规范化仓库相对 path、
 新增显式 identity_scheme=repo_v1：在服务端统一将相对路径、文件/符号/AST/关系身份映射到 repo namespace，不修改调用者原始输入。新 CLI 直接解析的完整请求默认采用它；旧 bundle 与增量请求继续 legacy，调用者可显式选择。repo_v1 只接受非空、事务化的完整清单，迁移会替换整个索引，不与旧身份混用；不支持绝对路径、路径逃逸或共享虚拟文件作为代码清单。
 
 ReadScope 使用只读 REPEATABLE READ 事务，在同一快照核对 repo/revision/generation 并读取文件与符号。新 scoped 文件列表及已有文件符号端点提供可用入口；旧查询仍保持兼容，不自动宣称 scoped。新请求中的旧 generation 返回 scope_unavailable，不静默取最新内容；已开始的读取可以在原快照完成。SourceRef 仅在相对路径、SHA-256 checksum 和字节范围有效时生成，并保留 publication 的 reported/version_unknown 状态。此切片尚未核验 Git/内容，也不提供原文读取，不能声称来源 verified。
+
+## 完成切片决策：Git 字节证明与所有查询的可选 scope
+
+显式 `--commit` 从指定完整提交的原始 Git blob 创建临时解析快照；不读取当前工作区作为该 revision，也不运行 checkout/smudge。路径为 Git 根相对路径，暂不支持把子目录当根。离线 bundle 携带 commit 原始对象、必要 tree 对象与本次解析文件的原始字节；服务端独立重算 Git SHA-1/SHA-256 对象身份、目录成员关系、源码 SHA-256、大小和范围。清单必须与上传文件集合完全一致。校验发生在任何数据库写入前，收据的 manifest digest 与结构同事务发布。
+
+状态使用 `git_content_verified`，仅表示本次索引字节与给定 commit 对象匹配，不认证远端 URL、作者或解析出的语义。旧 bundle 仍为 reported/version_unknown，不自动升级。清单范围是 indexed_files，忽略/不支持文件的全面覆盖仍归 WP3；原文持久化与读取也归 WP3。
+
+search/QA 接受显式 scopes 列表，关系/chunks 接受 scope 查询参数；多仓 scope 在同一个 REPEATABLE READ 快照验证。召回、图展开、chunk 取值和 SourceRef 生成均复用该事务；所有返回符号必须属于声明 scope，不吞掉越界或图 SQL 失败。查询向量在事务外预先生成。旧请求保留兼容行为，不宣称固定版本。JSON 与 Markdown 均携带来源身份，旧 vectors.content 明确标为 embedding_text，不能冒充文件原文。
+
+## 完成验收：2026-10-29
+
+上述 Git 字节证明、所有现有查询的可选 scope、CLI scope 文件与 SDK 来源字段已实现。真实 Git SHA-1/SHA-256、CRLF/中文、脏工作区、伪造证明、旧 scope、跨仓关系、失败回滚与资源释放均通过。完整 PostgreSQL/Ollama 测试和真实 CLI→API→模型两仓端到端验收通过；详见[完成报告](../research/2026-10-29-wp2-completion.md)。
+
+接受的显式限制：每 repo 一个当前结构代际，空清单/增量版本发布拒绝；只证明 indexed_files 中的 regular blob，完整材料覆盖与原文持久化/读取交给 WP3。git_content_verified 不认证远端 URL、作者或解析语义，reported/version_unknown 兼容请求仍可用但不升级。未携带 scope 的旧查询不提供固定版本保证。该范围满足 WP2 的发布与来源身份契约，不代表第一阶段或全部检索质量已完成。

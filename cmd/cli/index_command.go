@@ -55,6 +55,7 @@ ENVIRONMENT VARIABLES:
    CODEATLAS_API_TOKEN      API authentication token
    CODEATLAS_WORKERS        Default number of concurrent workers`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "scope-output", Usage: "Write the committed read scope as JSON for later queries"},
 			&cli.StringFlag{Name: "identity-scheme", Usage: "Identity scheme: repo_v1 or legacy (default repo_v1 for full --path, legacy for --input/incremental)"},
 			&cli.StringFlag{
 				Name:    "path",
@@ -194,6 +195,10 @@ func executeIndexCommand(c *cli.Context) error {
 	// Get or parse the output
 	var parseOutput schema.ParseOutput
 	var err error
+	commit := c.String("commit")
+	if commit != "" && c.Bool("incremental") {
+		return fmt.Errorf("--commit cannot be combined with --incremental")
+	}
 
 	if inputFile != "" {
 		// Load from pre-parsed JSON file
@@ -206,11 +211,26 @@ func executeIndexCommand(c *cli.Context) error {
 	} else {
 		// Parse the repository
 		logger.Info("Parsing repository at: %s", path)
-		parseOutput, err = parseRepository(path, c.Int("workers"), verbose, logger)
+		if commit != "" {
+			parseOutput, err = parseCommittedRepository(c.Context, path, commit, c.Int("workers"), verbose, logger)
+		} else {
+			parseOutput, err = parseRepository(path, c.Int("workers"), verbose, logger)
+		}
 		if err != nil {
 			return fmt.Errorf("failed to parse repository: %w", err)
 		}
 		logger.Info("Parsed %d files successfully", parseOutput.Metadata.SuccessCount)
+	}
+	if parseOutput.SourceManifest != nil {
+		if commit == "" {
+			commit = parseOutput.SourceManifest.Revision
+		}
+		if !c.IsSet("identity-scheme") {
+			identityScheme = schema.RepositoryIdentityV1
+		}
+		if identityScheme != schema.RepositoryIdentityV1 || c.Bool("incremental") {
+			return fmt.Errorf("source manifest requires full repo_v1 indexing")
+		}
 	}
 
 	// Create API client
@@ -238,7 +258,7 @@ func executeIndexCommand(c *cli.Context) error {
 		RepoName:    repoName,
 		RepoURL:     c.String("url"),
 		Branch:      c.String("branch"),
-		CommitHash:  c.String("commit"),
+		CommitHash:  commit,
 		ParseOutput: parseOutput,
 		Options: client.IndexOptions{
 			IdentityScheme: identityScheme,
@@ -263,6 +283,11 @@ func executeIndexCommand(c *cli.Context) error {
 
 	// Display results
 	displayIndexResults(indexResp, duration, logger)
+	if filename := c.String("scope-output"); filename != "" {
+		if err := saveIndexScope(filename, indexResp); err != nil {
+			return fmt.Errorf("write read scope: %w", err)
+		}
+	}
 
 	// Return error if there were indexing errors
 	if len(indexResp.Errors) > 0 {

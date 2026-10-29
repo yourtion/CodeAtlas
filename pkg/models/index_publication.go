@@ -7,16 +7,18 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 )
 
 // IndexPublication identifies a committed structure. Reported revisions have
 // not yet been checked against a Git/content manifest and are not provenance.
 type IndexPublication struct {
-	Generation      string `json:"generation"`
-	Revision        string `json:"revision"`
-	RevisionStatus  string `json:"revision_status"`
-	StructureStatus string `json:"structure_status"`
-	IdentityScheme  string `json:"identity_scheme"`
+	Generation      string                  `json:"generation"`
+	Revision        string                  `json:"revision"`
+	RevisionStatus  string                  `json:"revision_status"`
+	StructureStatus string                  `json:"structure_status"`
+	IdentityScheme  string                  `json:"identity_scheme"`
+	Manifest        *source.ManifestReceipt `json:"manifest,omitempty"`
 }
 
 // EnsureIdentity does not overwrite the metadata of an existing publication.
@@ -26,12 +28,16 @@ func (r *RepositoryRepository) EnsureIdentity(ctx context.Context, repo *Reposit
 	return err
 }
 
-func (r *RepositoryRepository) PublishIndexTx(ctx context.Context, tx *sql.Tx, repo *Repository, identityScheme string) (*IndexPublication, error) {
+func (r *RepositoryRepository) PublishIndexTx(ctx context.Context, tx *sql.Tx, repo *Repository, identityScheme string, manifest *source.ManifestReceipt) (*IndexPublication, error) {
 	p := &IndexPublication{Generation: uuid.NewString(), Revision: repo.CommitHash,
 		RevisionStatus: "version_unknown", StructureStatus: "structure_ready"}
 	p.IdentityScheme = identityScheme
 	if p.Revision != "" {
 		p.RevisionStatus = "reported"
+	}
+	if manifest != nil {
+		p.RevisionStatus = source.GitContentVerified
+		p.Manifest = manifest
 	}
 	data, err := json.Marshal(p)
 	if err != nil {

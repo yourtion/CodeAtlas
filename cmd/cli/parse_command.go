@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -17,6 +18,8 @@ import (
 
 // ParseCommand represents the parse command configuration
 type ParseCommand struct {
+	Context       context.Context
+	CommitHash    string
 	Path          string
 	Output        string
 	File          string
@@ -72,6 +75,7 @@ ENVIRONMENT VARIABLES:
    CODEATLAS_WORKERS        Default number of concurrent workers (default: number of CPUs)
    CODEATLAS_VERBOSE        Enable verbose logging (true/false)`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "commit", Usage: "Parse immutable raw blobs at a full Git commit, with a verifiable source manifest"},
 			&cli.StringFlag{
 				Name:    "path",
 				Aliases: []string{"p"},
@@ -154,6 +158,8 @@ func executeParseCommand(c *cli.Context) error {
 	}
 
 	cmd := ParseCommand{
+		Context:       c.Context,
+		CommitHash:    c.String("commit"),
 		Path:          c.String("path"),
 		Output:        c.String("output"),
 		File:          c.String("file"),
@@ -171,6 +177,28 @@ func executeParseCommand(c *cli.Context) error {
 
 // Execute runs the parse command
 func (cmd *ParseCommand) Execute() error {
+	if cmd.CommitHash != "" {
+		if cmd.Path == "" || cmd.File != "" || cmd.Language != "" || cmd.Semantic || cmd.IgnoreFile != "" || len(cmd.IgnorePattern) > 0 || cmd.NoIgnore {
+			return fmt.Errorf("--commit requires --path at the Git root and default parsing filters")
+		}
+		ctx := cmd.Context
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		output, err := parseCommittedRepository(ctx, cmd.Path, cmd.CommitHash, cmd.Workers, cmd.Verbose, utils.NewLogger(cmd.Verbose))
+		if err != nil {
+			return err
+		}
+		writer := os.Stdout
+		if cmd.Output != "" {
+			writer, err = os.Create(cmd.Output)
+			if err != nil {
+				return err
+			}
+			defer writer.Close()
+		}
+		return json.NewEncoder(writer).Encode(output)
+	}
 	// Validate input: either --path or --file must be specified
 	if cmd.Path == "" && cmd.File == "" {
 		return fmt.Errorf("either --path or --file must be specified")

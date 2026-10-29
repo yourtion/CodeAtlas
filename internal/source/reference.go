@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 )
@@ -53,7 +54,7 @@ type Ref struct {
 
 func RepositoryPath(value string) (string, error) {
 	clean := path.Clean(value)
-	if value == "" || path.IsAbs(value) || clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.ContainsAny(value, "\\\x00") || strings.Contains(strings.Split(clean, "/")[0], ":") || clean == ExternalFilePath {
+	if value == "" || !utf8.ValidString(value) || path.IsAbs(value) || clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || strings.ContainsAny(value, "\\\x00") || strings.Contains(strings.Split(clean, "/")[0], ":") || clean == ExternalFilePath {
 		return "", fmt.Errorf("invalid repository-relative path: %q", value)
 	}
 	return clean, nil
@@ -76,7 +77,7 @@ func NewRef(scope ReadScope, pathValue, checksum, status string, start, end, siz
 	if size < 0 || start < 0 || end < start || end > size {
 		return nil, fmt.Errorf("source byte range is outside the indexed file")
 	}
-	if status != "reported" && status != "version_unknown" {
+	if status != "reported" && status != "version_unknown" && status != GitContentVerified {
 		return nil, fmt.Errorf("unsupported revision status")
 	}
 	if (status == "version_unknown") != (scope.Revision == "") {

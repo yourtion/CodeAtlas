@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -47,6 +48,9 @@ ENVIRONMENT VARIABLES:
    EMBEDDING_API_ENDPOINT   Embedding API endpoint (default: http://localhost:1234/v1/embeddings)
    EMBEDDING_MODEL          Embedding model name (default: text-embedding-qwen3-embedding-0.6b)`,
 		Flags: []cli.Flag{
+			&cli.StringFlag{Name: "scopes-file", Usage: "Read repository/revision/generation scopes from JSON"},
+			&cli.StringFlag{Name: "mode", Usage: "Search mode: hybrid, vector or keyword", Value: "hybrid"},
+			&cli.BoolFlag{Name: "json", Usage: "Output JSON including source references"},
 			&cli.StringFlag{
 				Name:     "query",
 				Aliases:  []string{"q"},
@@ -114,6 +118,10 @@ ENVIRONMENT VARIABLES:
 
 // executeSearchCommand executes the search command
 func executeSearchCommand(c *cli.Context) error {
+	scopes, scopeErr := loadReadScopes(c.String("scopes-file"))
+	if scopeErr != nil {
+		return scopeErr
+	}
 	query := c.String("query")
 	if query == "" {
 		return fmt.Errorf("query cannot be empty")
@@ -168,9 +176,13 @@ func executeSearchCommand(c *cli.Context) error {
 	// Generate embedding for query
 	logger.Info("Generating embedding for query...")
 	ctx := context.Background()
-	embedding, err := embedder.GenerateEmbedding(ctx, query)
-	if err != nil {
-		return fmt.Errorf("failed to generate embedding: %w", err)
+	var embedding []float32
+	if scopes == nil && c.String("mode") != "keyword" {
+		var err error
+		embedding, err = embedder.GenerateEmbedding(ctx, query)
+		if err != nil {
+			return fmt.Errorf("failed to generate embedding: %w", err)
+		}
 	}
 	logger.Debug("Generated embedding with %d dimensions", len(embedding))
 
@@ -194,6 +206,7 @@ func executeSearchCommand(c *cli.Context) error {
 
 	// Build search filters
 	filters := client.SearchFilters{
+		Scopes: scopes, Mode: c.String("mode"),
 		Language: c.String("language"),
 		Limit:    c.Int("limit"),
 	}
@@ -217,6 +230,9 @@ func executeSearchCommand(c *cli.Context) error {
 	searchResp, err := apiClient.Search(ctx, query, embedding, filters)
 	if err != nil {
 		return fmt.Errorf("search request failed: %w", err)
+	}
+	if c.Bool("json") {
+		return json.NewEncoder(os.Stdout).Encode(searchResp)
 	}
 
 	duration := time.Since(startTime)

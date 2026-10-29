@@ -120,7 +120,7 @@ schema 验证失败返回 HTTP 400，数据库/结构写入失败返回 HTTP 500
 
 可选 `commit_hash` 必须是完整 40/64 位十六进制 revision。提供时，本次非空代码文件清单完整替换该仓已索引文件，包括删除和重命名；不支持 incremental、非事务发布或解析报告失败的清单。省略时保持旧请求按路径更新兼容语义，成功写入清空旧 revision 并标记 `version_unknown`。错误配置返回 HTTP 400。两仓同路径需要独立 file ID，旧解析身份碰撞将明确拒绝并回滚。
 
-非空 revision 的 `revision_status=reported` 仅表示调用者声明；服务端尚未核验 Git/content manifest。文件与符号读取的可选 ReadScope 见下文；其他查询不能仅凭此字段认定来源可信或读取已固定版本。后续范围见 [WP2 契约](development/wp2-publication-contract.md)。
+没有 source_manifest 的非空 revision 仍为 reported。携带有效 Git 字节证明时，服务端独立验证 commit/tree/blob 身份、路径成员、SHA-256、文件大小与范围，并与结构原子发布 git_content_verified 状态和 manifest 收据。该状态表示索引字节与给定 commit 匹配，不认证远端 URL、作者或解析语义。旧请求不会自动升级。见 [WP2 契约](development/wp2-publication-contract.md)。
 
 `options.identity_scheme` 可选 `legacy`（旧请求默认）或 `repo_v1`。后者在服务端统一映射文件、符号、AST 与关系 ID 到仓库命名空间，允许同一份相对路径 bundle 索引到两个仓库。它要求非空、无失败文件的事务化完整清单；即使没有 revision，也完整替换该仓已索引文件。绝对路径、路径逃逸和虚拟 external 文件作为代码输入会被拒绝。重建旧索引时使用相同 repo_id，旧身份及旧 generation 随完整替换失效。publication 中返回实际 identity_scheme。
 
@@ -135,11 +135,31 @@ GET /api/v1/files/:file_id/symbols?repo_id=<uuid>&generation=<uuid>&revision=<fu
 
 无版本发布的 revision 留空，generation 仍必需。两种读取在同一个只读 REPEATABLE READ 事务中核对仓库发布状态、读取文件/符号，并返回 scope 与每项 source_ref。已经开始的读取可以在旧快照完成；替换发生后再请求旧 generation 返回 HTTP 409 `scope_unavailable`，不会自动取最新同路径文件。
 
-source_ref 包含 repo_id、revision、generation、相对路径 path、SHA-256 content_hash、半开区间 byte_range.start/end 和 revision_status。字节从 0 开始，直接对应原始 UTF-8/CRLF 字节；展示行号仍为符号的 start_line/end_line。当前 hash 来自已索引的 checksum，状态仍为 reported 或 version_unknown，不代表 Git/源码已核验，也不代表已存储原文；原文读取留给 WP3。
+source_ref 包含 repo_id、revision、generation、相对路径 path、SHA-256 content_hash、半开区间 byte_range.start/end 和 revision_status。字节从 0 开始，直接对应原始 UTF-8/CRLF 字节；展示行号仍为符号的 start_line/end_line。hash 来自已索引 checksum；状态可为 git_content_verified、reported 或 version_unknown。后两者只有声明身份。所有状态都不代表已存储原文，原文读取留给 WP3。
 
 不完整/非法 scope 返回 400 `invalid_scope`，其他仓库或不存在的文件返回 404 `file_not_in_scope`，旧绝对路径/无 SHA-256/越界范围返回 409 `source_identity_unavailable`。每次最多读取 1,000 个文件或符号，超出返回 422 `evidence_too_large`，不静默截断；后续再增加分页。
 
-文件符号请求完全不带 scope 参数时保持旧响应。当前 search、QA、调用关系接口仍未接入 scope，不提供固定代际保证。`POST /files` 对已发布仓库返回 409 `published_repository_requires_reindex`，避免旁路修改绕过 generation；未发布的旧上传流程继续兼容。
+文件符号请求完全不带 scope 参数时保持旧响应。其他查询的可选 scope 见下一节；完全省略 scope 的旧请求保持兼容，不提供固定代际保证。`POST /files` 对已发布仓库返回 409 `published_repository_requires_reindex`，避免旁路修改绕过 generation；未发布的旧上传流程继续兼容。
+
+### Git source_manifest 与多仓查询
+
+CLI `parse --path <Git根> --commit <完整SHA> --output bundle.json` 生成的 parse_output 可直接作为索引输入。source_manifest v1 携带 algorithm（sha1/sha256）、revision、selection=indexed_files、原始 commit/tree 对象及文件字节（JSON base64）。服务端独立验证，不下载请求 URL，也不执行 Git/checkout。它要求 repo_v1、非增量事务发布，文件集合与 parse_output 必须完全一致。上限为 10,000 文件、每 blob 1 MiB、证明材料合计 64 MiB。无效证明在仓库身份创建前返回 400；写入失败则保留旧 publication。完整性范围是本次已索引文件，不等于整个 Git tree 的覆盖率。
+
+`POST /search` 和 `POST /qa` 可增加 scopes 数组：
+
+```json
+{
+  "query": "Entry",
+  "mode": "keyword",
+  "scopes": [{"repo_id": "<uuid>", "revision": "<完整SHA>", "generation": "<uuid>"}]
+}
+```
+
+省略 repo_ids 时从 scopes 推导；同时提供时，两者仓库集合必须一致。1～32 个不同仓库在同一个只读一致快照中核对、召回、展开与取 chunk；查询向量在事务外生成。响应返回实际 scopes，每个主符号/邻居包含 source_ref；QA Markdown 也包含对应身份。图或 chunk 读取失败会使 scoped 请求失败，不用空数组冒充成功。
+
+所有 callers/callees/dependencies/transitive-* 与 `/qa/chunks` 支持 `repo_id/revision/generation` 查询参数，或 URL 编码的 `scopes=[...]` 多仓数组，两种形式不能混用。关系响应包含 subject_source_ref，返回符号必须属于已声明 scope；跨出 scope 返回 409 source_identity_unavailable。每次最多解析 4,096 个不同符号来源，超出返回 422 evidence_too_large。旧 scope 在查询前失效时返回 409 scope_unavailable，不回退最新版本。
+
+QA 的 source 与 chunks 的 content 仍是已索引检索文本，显式标记 source_kind/content_kind=embedding_text。SourceRef 描述对应符号在原文件中的身份与范围，检索文本本身不是原文片段的逐字证明。
 
 ### 代码搜索
 

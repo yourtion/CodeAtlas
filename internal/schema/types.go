@@ -7,9 +7,10 @@ import (
 
 // ParseOutput represents the top-level output structure
 type ParseOutput struct {
-	Files         []File           `json:"files"`
-	Relationships []DependencyEdge `json:"relationships"`
-	Metadata      ParseMetadata    `json:"metadata"`
+	SourceManifest *source.GitManifest `json:"source_manifest,omitempty"`
+	Files          []File              `json:"files"`
+	Relationships  []DependencyEdge    `json:"relationships"`
+	Metadata       ParseMetadata       `json:"metadata"`
 }
 
 // ParseMetadata contains metadata about the parsing operation

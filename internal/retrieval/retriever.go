@@ -7,6 +7,7 @@ package retrieval
 import (
 	"context"
 
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -25,6 +26,7 @@ type RetrievalRequest struct {
 
 // ContextSymbol 是图谱/检索共用的符号视图。
 type ContextSymbol struct {
+	SourceRef *source.Ref
 	SymbolID  string
 	Name      string
 	Kind      string

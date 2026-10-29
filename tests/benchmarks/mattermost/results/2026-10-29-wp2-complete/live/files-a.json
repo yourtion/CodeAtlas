@@ -1,0 +1,32 @@
+{
+  "scope": {
+    "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+    "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+    "generation": "b840fc9b-133b-4ace-ae74-42409ea6527e"
+  },
+  "files": [
+    {
+      "file_id": "307a21ac-f1b6-5509-bc87-46825d4ff5be",
+      "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+      "path": "main.go",
+      "language": "go",
+      "size": 73,
+      "checksum": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+      "created_at": "2026-10-29T15:38:28.940074Z",
+      "updated_at": "2026-10-29T15:38:28.940074Z",
+      "source_ref": {
+        "repo_id": "29a93961-c16c-4184-8352-18c3404ee252",
+        "revision": "97b758641325f4dba9cb4622b93a4fd427801b76",
+        "generation": "b840fc9b-133b-4ace-ae74-42409ea6527e",
+        "path": "main.go",
+        "content_hash": "af68cd7ded2d829c74829d952e042bb81571ab08d669c75713b830c3432c6559",
+        "byte_range": {
+          "start": 0,
+          "end": 73
+        },
+        "revision_status": "git_content_verified"
+      }
+    }
+  ],
+  "total": 1
+}

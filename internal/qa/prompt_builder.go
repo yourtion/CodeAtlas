@@ -73,6 +73,9 @@ func formatBlockSection(idx int, b retrieval.ContextBlock, sources map[string]st
 	if b.Symbol.FilePath != "" {
 		fmt.Fprintf(&sb, "- **File**: `%s`\n", b.Symbol.FilePath)
 	}
+	if ref := b.Symbol.SourceRef; ref != nil {
+		fmt.Fprintf(&sb, "- **Source**: repo=%s revision=%s generation=%s sha256=%s bytes=[%d,%d) status=%s\n", ref.RepoID, ref.Revision, ref.Generation, ref.ContentHash, ref.ByteRange.Start, ref.ByteRange.End, ref.RevisionStatus)
+	}
 	if b.Symbol.Signature != "" {
 		fmt.Fprintf(&sb, "- **Signature**: `%s`\n", b.Symbol.Signature)
 	}
@@ -83,17 +86,23 @@ func formatBlockSection(idx int, b retrieval.ContextBlock, sources map[string]st
 		sb.WriteString("- **Called by**:\n")
 		for _, c := range b.Callers {
 			fmt.Fprintf(&sb, "  - `%s` (%s)\n", c.Name, c.FilePath)
+			if c.SourceRef != nil {
+				fmt.Fprintf(&sb, "    source: %s@%s generation=%s sha256=%s bytes=[%d,%d) status=%s\n", c.SourceRef.RepoID, c.SourceRef.Revision, c.SourceRef.Generation, c.SourceRef.ContentHash, c.SourceRef.ByteRange.Start, c.SourceRef.ByteRange.End, c.SourceRef.RevisionStatus)
+			}
 		}
 	}
 	if len(b.Callees) > 0 {
 		sb.WriteString("- **Calls**:\n")
 		for _, c := range b.Callees {
 			fmt.Fprintf(&sb, "  - `%s` (%s)\n", c.Name, c.FilePath)
+			if c.SourceRef != nil {
+				fmt.Fprintf(&sb, "    source: %s@%s generation=%s sha256=%s bytes=[%d,%d) status=%s\n", c.SourceRef.RepoID, c.SourceRef.Revision, c.SourceRef.Generation, c.SourceRef.ContentHash, c.SourceRef.ByteRange.Start, c.SourceRef.ByteRange.End, c.SourceRef.RevisionStatus)
+			}
 		}
 	}
 	if includeSource && sources != nil {
 		if src, ok := sources[b.ChunkID]; ok && src != "" {
-			fmt.Fprintf(&sb, "\n```\n%s\n```\n", src)
+			fmt.Fprintf(&sb, "\nIndexed retrieval text:\n```\n%s\n```\n", src)
 		}
 	}
 	sb.WriteString("\n")

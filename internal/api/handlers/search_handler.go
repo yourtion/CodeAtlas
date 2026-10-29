@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/yourtionguo/CodeAtlas/internal/indexer"
+	"github.com/yourtionguo/CodeAtlas/internal/retrieval"
+	"github.com/yourtionguo/CodeAtlas/internal/source"
 	"github.com/yourtionguo/CodeAtlas/pkg/models"
 )
 
@@ -14,6 +18,7 @@ type EmbedderConfig = indexer.EmbedderConfig
 
 // SearchHandler handles search operations
 type SearchHandler struct {
+	db         *models.DB
 	vectorRepo *models.VectorRepository
 	symbolRepo *models.SymbolRepository
 	fileRepo   *models.FileRepository
@@ -26,8 +31,9 @@ func NewSearchHandler(db *models.DB, embedderConfig *EmbedderConfig) *SearchHand
 	if embedderConfig == nil {
 		embedderConfig = indexer.DefaultEmbedderConfig()
 	}
-	
+
 	return &SearchHandler{
+		db:         db,
 		vectorRepo: models.NewVectorRepository(db),
 		symbolRepo: models.NewSymbolRepository(db),
 		fileRepo:   models.NewFileRepository(db),
@@ -38,6 +44,7 @@ func NewSearchHandler(db *models.DB, embedderConfig *EmbedderConfig) *SearchHand
 // NewSearchHandlerWithEmbedder creates a new search handler with custom embedder
 func NewSearchHandlerWithEmbedder(db *models.DB, embedder indexer.Embedder) *SearchHandler {
 	return &SearchHandler{
+		db:         db,
 		vectorRepo: models.NewVectorRepository(db),
 		symbolRepo: models.NewSymbolRepository(db),
 		fileRepo:   models.NewFileRepository(db),
@@ -47,11 +54,12 @@ func NewSearchHandlerWithEmbedder(db *models.DB, embedder indexer.Embedder) *Sea
 
 // SearchRequest represents the request body for POST /api/v1/search
 type SearchRequest struct {
-	Query    string   `json:"query" binding:"required"`
-	RepoIDs  []string `json:"repo_ids,omitempty"`
-	Language string   `json:"language,omitempty"`
-	Kind     []string `json:"kind,omitempty"`
-	Limit    int      `json:"limit,omitempty"`
+	Scopes   []source.ReadScope `json:"scopes,omitempty"`
+	Query    string             `json:"query" binding:"required"`
+	RepoIDs  []string           `json:"repo_ids,omitempty"`
+	Language string             `json:"language,omitempty"`
+	Kind     []string           `json:"kind,omitempty"`
+	Limit    int                `json:"limit,omitempty"`
 	// Mode 控制检索策略：vector（纯向量）、keyword（纯关键词）、hybrid（混合重排）。
 	// 默认 hybrid。hybrid 适合自然语言提问，keyword 适合精确符号名查找。
 	Mode string `json:"mode,omitempty"`
@@ -59,19 +67,21 @@ type SearchRequest struct {
 
 // SearchResponse represents the response for POST /api/v1/search
 type SearchResponse struct {
-	Results []SearchResult `json:"results"`
-	Total   int            `json:"total"`
+	Scopes  []source.ReadScope `json:"scopes,omitempty"`
+	Results []SearchResult     `json:"results"`
+	Total   int                `json:"total"`
 }
 
 // SearchResult represents a single search result
 type SearchResult struct {
-	SymbolID   string  `json:"symbol_id"`
-	Name       string  `json:"name"`
-	Kind       string  `json:"kind"`
-	Signature  string  `json:"signature"`
-	FilePath   string  `json:"file_path"`
-	Docstring  string  `json:"docstring,omitempty"`
-	Similarity float64 `json:"similarity"`
+	SourceRef  *source.Ref `json:"source_ref,omitempty"`
+	SymbolID   string      `json:"symbol_id"`
+	Name       string      `json:"name"`
+	Kind       string      `json:"kind"`
+	Signature  string      `json:"signature"`
+	FilePath   string      `json:"file_path"`
+	Docstring  string      `json:"docstring,omitempty"`
+	Similarity float64     `json:"similarity"`
 }
 
 // maxSearchLimit 限制单次检索返回数上限，防止 limit: 1000000 之类请求
@@ -110,13 +120,54 @@ func (h *SearchHandler) Search(c *gin.Context) {
 	}
 	if !validSearchModes[mode] {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid mode",
+			"error":   "Invalid mode",
 			"details": fmt.Sprintf("mode must be one of vector, keyword, hybrid (got %q)", mode),
 		})
 		return
 	}
 
 	ctx := c.Request.Context()
+	var response *SearchResponse
+	var err error
+	if req.Scopes != nil {
+		req.RepoIDs, err = scopedRepoIDs(req.Scopes, req.RepoIDs)
+		if err != nil || h.db == nil {
+			scopedReadError(c, models.ErrInvalidScope)
+			return
+		}
+		ctx, err = retrieval.PrepareEmbedding(ctx, h.embedder, req.Query, mode)
+		if err != nil {
+			internalError(c, "Failed to generate embedding", err)
+			return
+		}
+		err = h.db.WithReadScopes(ctx, req.Scopes, func(readCtx context.Context, _ map[string]*models.IndexPublication) error {
+			response, err = h.search(readCtx, req, mode)
+			return err
+		})
+	} else {
+		response, err = h.search(ctx, req, mode)
+	}
+	if err != nil {
+		var operation *searchFailure
+		if errors.As(err, &operation) {
+			internalError(c, operation.message, operation.cause)
+		} else {
+			scopedReadError(c, err)
+		}
+		return
+	}
+	c.JSON(http.StatusOK, response)
+}
+
+type searchFailure struct {
+	message string
+	cause   error
+}
+
+func (e *searchFailure) Error() string { return e.message + ": " + e.cause.Error() }
+func (e *searchFailure) Unwrap() error { return e.cause }
+
+func (h *SearchHandler) search(ctx context.Context, req SearchRequest, mode string) (*SearchResponse, error) {
 
 	// 构建检索过滤：kind/language/repo 全部下沉到 SQL（JOIN symbols/files），
 	// 过滤在 LIMIT 前应用，保证返回数满 limit。
@@ -136,8 +187,7 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		// 纯关键词召回（无需 embedding）
 		kwResults, err := h.vectorRepo.KeywordSearch(ctx, req.Query, filters)
 		if err != nil {
-			internalError(c, "Failed to perform keyword search", err)
-			return
+			return nil, &searchFailure{message: "Failed to perform keyword search", cause: err}
 		}
 		// ts_rank 原始量纲不可控（可能远大于 1），除以本批 max 归一化到 [0,1]，
 		// 与 vector / hybrid 模式保持相似度同量纲（响应字段语义一致）。
@@ -160,15 +210,13 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		}
 	case "vector":
 		// 纯向量召回
-		embedding, err := h.embedder.GenerateEmbedding(ctx, req.Query)
+		embedding, err := retrieval.QueryEmbedding(ctx, h.embedder, req.Query)
 		if err != nil {
-			internalError(c, "Failed to generate embedding", err)
-			return
+			return nil, &searchFailure{message: "Failed to generate embedding", cause: err}
 		}
 		vecResults, err := h.vectorRepo.SimilaritySearchWithFilters(ctx, embedding, filters)
 		if err != nil {
-			internalError(c, "Failed to perform semantic search", err)
-			return
+			return nil, &searchFailure{message: "Failed to perform semantic search", cause: err}
 		}
 		hybridResults = make([]*models.HybridSearchResult, 0, len(vecResults))
 		for _, v := range vecResults {
@@ -178,16 +226,14 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		}
 	default:
 		// hybrid：向量 + 关键词 + 重排（默认）
-		embedding, err := h.embedder.GenerateEmbedding(ctx, req.Query)
+		embedding, err := retrieval.QueryEmbedding(ctx, h.embedder, req.Query)
 		if err != nil {
-			internalError(c, "Failed to generate embedding", err)
-			return
+			return nil, &searchFailure{message: "Failed to generate embedding", cause: err}
 		}
 		// 权重：向量为主 0.7，关键词为辅 0.3
 		hybridResults, err = h.vectorRepo.HybridSearch(ctx, req.Query, embedding, filters, 0.7, 0.3)
 		if err != nil {
-			internalError(c, "Failed to perform hybrid search", err)
-			return
+			return nil, &searchFailure{message: "Failed to perform hybrid search", cause: err}
 		}
 	}
 
@@ -210,5 +256,19 @@ func (h *SearchHandler) Search(c *gin.Context) {
 		Total:   len(results),
 	}
 
-	c.JSON(http.StatusOK, response)
+	if source.IsScoped(ctx) {
+		ids := make([]string, 0, len(results))
+		for _, result := range results {
+			ids = append(ids, result.SymbolID)
+		}
+		refs, err := models.ResolveScopedSourceRefs(ctx, ids)
+		if err != nil {
+			return nil, err
+		}
+		for i := range response.Results {
+			response.Results[i].SourceRef = refs[response.Results[i].SymbolID]
+		}
+		response.Scopes = source.Scopes(ctx)
+	}
+	return &response, nil
 }
