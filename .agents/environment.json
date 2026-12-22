@@ -1,0 +1,3 @@
+{
+  "install": "go mod download && make build && pnpm --dir web install --frozen-lockfile --config.strict-dep-builds=false"
+}
